@@ -1,10 +1,11 @@
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FlatList, Pressable, RefreshControl, ScrollView, View } from 'react-native';
 
 import { Button } from '@/components/actions';
-import { Badge, Card, Icon, type IconName } from '@/components/content';
+import { Card, Icon, type IconName } from '@/components/content';
 import { Alert, EmptyState, ErrorState, Loading } from '@/components/feedback';
 import { Row, SafeAreaScreen, Section } from '@/components/layout';
 import { AppHeader } from '@/components/navigation';
@@ -17,15 +18,15 @@ import { useConversationUnreadSummary } from '@/features/chat';
 import { useOrganization } from '@/features/organizations';
 import { useIncomingOrgStoreOrdersSummary } from '@/features/organizationStore/hooks';
 import { ApiError } from '@/services/api';
-import { useTheme, type ColorTokens } from '@/theme';
+import { useTheme } from '@/theme';
 
-import { ClinicPetSearch } from '../components';
+import { ClinicPetSearch, DashboardTile, type DashboardTone } from '../components';
 import { useClinicDashboard } from '../hooks';
 
 const RECENT_ANIMALS_COUNT = 5;
 const RECENT_CARD_WIDTH = 132;
 
-type Tone = { surface: keyof ColorTokens; accent: keyof ColorTokens };
+type Tone = DashboardTone;
 const TONES = {
   blue: { surface: 'dashboardBlueSurface', accent: 'dashboardBlueAccent' },
   mint: { surface: 'dashboardMintSurface', accent: 'dashboardMintAccent' },
@@ -185,6 +186,22 @@ export default function ClinicDashboardHomeScreen() {
                   color="success"
                 />
               ) : null}
+              {summary.data.clients ? (
+                <>
+                  <Stat
+                    value={summary.data.clients.breeders}
+                    label={t('stats.breeders')}
+                    color="info"
+                    onPress={() => go(Routes.clinicClients(orgId, 'BREEDER'))}
+                  />
+                  <Stat
+                    value={summary.data.clients.fields}
+                    label={t('stats.fields')}
+                    color="success"
+                    onPress={() => go(Routes.clinicClients(orgId, 'FIELD'))}
+                  />
+                </>
+              ) : null}
               <Stat value={summary.data.followersCount} label={t('stats.followers')} color="info" />
               <Stat
                 value={summary.data.rating ?? '—'}
@@ -329,52 +346,174 @@ export default function ClinicDashboardHomeScreen() {
             </Section>
           ) : null}
 
-          {/* --- Quick access -------------------------------------- */}
-          <Section spacing="lg">
-            <Text variant="bodyStrong" style={{ marginBottom: theme.spacing.md }}>
-              {t('quick.title')}
-            </Text>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.md }}>
-              {perms?.canCreateMedicalRecords ? (
-                <>
-                  <QuickTile
-                    icon="flash-outline"
-                    tone={TONES.blue}
-                    label={t('quick.quickReview')}
-                    count={summary.data.medical?.medicalAnimals}
-                    onPress={() => go(Routes.clinicQuickReview(orgId))}
-                  />
-                  <QuickTile
-                    icon="clipboard-outline"
-                    tone={TONES.mint}
-                    label={t('quick.fullExam')}
-                    count={summary.data.medical?.medicalAnimals}
-                    onPress={() => go(Routes.clinicFullExam(orgId))}
-                  />
-                </>
+          {/* --- الإدارة الطبية ------------------------------------ */}
+          <TileGroup title={t('groups.medical')}>
+            {perms?.canViewClients ? (
+              <>
+                <DashboardTile
+                  testID="tile-breeders"
+                  icon="people-outline"
+                  tone={TONES.blue}
+                  label={t('quick.breeders')}
+                  count={summary.data.clients?.breeders}
+                  onPress={() => go(Routes.clinicClients(orgId, 'BREEDER'))}
+                />
+                <DashboardTile
+                  testID="tile-fields"
+                  icon="leaf-outline"
+                  tone={TONES.mint}
+                  label={t('quick.fields')}
+                  count={summary.data.clients?.fields}
+                  onPress={() => go(Routes.clinicClients(orgId, 'FIELD'))}
+                />
+              </>
+            ) : null}
+            {perms?.canCreateMedicalRecords ? (
+              <>
+                <DashboardTile
+                  icon="flash-outline"
+                  tone={TONES.blue}
+                  label={t('quick.quickReview')}
+                  count={summary.data.medical?.medicalAnimals}
+                  onPress={() => go(Routes.clinicQuickReview(orgId))}
+                />
+                <DashboardTile
+                  icon="clipboard-outline"
+                  tone={TONES.mint}
+                  label={t('quick.fullExam')}
+                  count={summary.data.medical?.medicalAnimals}
+                  onPress={() => go(Routes.clinicFullExam(orgId))}
+                />
+              </>
+            ) : null}
+            {perms?.canViewVaccinations ? (
+              <DashboardTile
+                icon="shield-checkmark-outline"
+                tone={TONES.mint}
+                label={t('quick.vaccinations')}
+                count={summary.data.medical?.vaccinationAnimals}
+                badge={summary.data.medical?.vaccinationsDueToday}
+                onPress={() => go(Routes.clinicVaccinations(orgId))}
+              />
+            ) : null}
+            {perms?.canViewMedicalRecords ? (
+              <DashboardTile
+                icon="notifications-outline"
+                tone={TONES.amber}
+                label={t('quick.reminders')}
+                count={summary.data.medical?.reminderAnimals}
+                badge={summary.data.medical?.remindersToday}
+                onPress={() => go(Routes.clinicReminders(orgId))}
+              />
+            ) : null}
+            {perms?.canViewAnimals ? (
+              <DashboardTile
+                icon="paw-outline"
+                tone={TONES.amber}
+                label={t('quick.animals')}
+                count={summary.data.animals?.activeCount}
+                onPress={() => go(Routes.organizationAnimals(orgId))}
+              />
+            ) : null}
+            {perms?.canViewAnimals && isActive ? (
+              <DashboardTile
+                icon="qr-code-outline"
+                tone={TONES.mint}
+                label={t('quick.openPet')}
+                onPress={() => go(Routes.organizationAnimalsOpen(orgId))}
+              />
+            ) : null}
+            {perms?.canViewAppointments ? (
+              <DashboardTile
+                icon="calendar-outline"
+                tone={TONES.rose}
+                label={t('quick.appointments')}
+                badge={pending}
+                badgeLabel={t('quick.pendingBadge', { count: pending })}
+                onPress={() => go(Routes.clinicDashboardAppointments(orgId))}
+              />
+            ) : null}
+            {perms?.canViewMedicalRecords ? (
+              <DashboardTile
+                icon="settings-outline"
+                tone={TONES.violet}
+                label={t('quick.quickReviewSettings')}
+                onPress={() => go(Routes.clinicQuickReviewSettings(orgId))}
+              />
+            ) : null}
+            {/* Part 2 — breeder / field labs (design "التحاليل") + their due items. */}
+            {perms?.canViewClients && perms.canViewClientRecords ? (
+              <>
+                <DashboardTile
+                  testID="tile-client-labs"
+                  icon="flask-outline"
+                  tone={TONES.blue}
+                  label={t('quick.clientLabs')}
+                  onPress={() => go(Routes.clinicClientLabs(orgId))}
+                />
+                <DashboardTile
+                  testID="tile-medical-alerts"
+                  icon="alarm-outline"
+                  tone={TONES.amber}
+                  label={t('quick.medicalAlerts')}
+                  onPress={() => go(Routes.clinicMedicalAlerts(orgId))}
+                />
+              </>
+            ) : null}
+          </TileGroup>
+
+          {/* --- المتجر والطلبات (Clinic Store) ---------------------- */}
+          {storeOn &&
+          (perms?.canViewProducts || perms?.canViewStoreOrders || perms?.canAssignSupervisors) ? (
+            <TileGroup title={t('groups.store')}>
+              {perms?.canViewProducts ? (
+                <DashboardTile
+                  icon="cube-outline"
+                  tone={TONES.violet}
+                  label={tStore('dashboard.manageProducts')}
+                  onPress={() => go(Routes.organizationOfficeProducts(orgId))}
+                />
               ) : null}
-              {perms?.canViewVaccinations ? (
-                <QuickTile
+              {perms?.canViewStoreOrders ? (
+                <DashboardTile
+                  icon="receipt-outline"
+                  tone={TONES.amber}
+                  label={tStore('dashboard.incomingOrders')}
+                  badge={newOrders}
+                  badgeLabel={tStore('incoming.newCount', { count: newOrders })}
+                  onPress={() => go(Routes.orgStoreIncomingOrders(orgId))}
+                />
+              ) : null}
+              {perms?.canAssignSupervisors ? (
+                <DashboardTile
                   icon="shield-checkmark-outline"
                   tone={TONES.mint}
-                  label={t('quick.vaccinations')}
-                  count={summary.data.medical?.vaccinationAnimals}
-                  badge={summary.data.medical?.vaccinationsDueToday}
-                  onPress={() => go(Routes.clinicVaccinations(orgId))}
+                  label={tStore('dashboard.storeSupervisors')}
+                  onPress={() => go(Routes.orgStoreSupervisors(orgId))}
                 />
               ) : null}
-              {perms?.canViewMedicalRecords ? (
-                <QuickTile
-                  icon="notifications-outline"
-                  tone={TONES.amber}
-                  label={t('quick.reminders')}
-                  count={summary.data.medical?.reminderAnimals}
-                  badge={summary.data.medical?.remindersToday}
-                  onPress={() => go(Routes.clinicReminders(orgId))}
+            </TileGroup>
+          ) : null}
+
+          {/* --- الخدمات والتواصل ---------------------------------- */}
+          <TileGroup title={t('groups.services')}>
+            <DashboardTile
+              icon="chatbubbles-outline"
+              tone={TONES.blue}
+              label={t('quick.conversations')}
+              badge={unreadMessages}
+              badgeLabel={t('quick.unreadBadge', { count: unreadMessages })}
+              onPress={() => go(Routes.clinicDashboardConversations(orgId))}
+            />
+            {perms?.canSendBroadcast && isActive && !isExpired ? (
+              <>
+                <DashboardTile
+                  icon="paper-plane-outline"
+                  tone={TONES.violet}
+                  label={t('quick.broadcast')}
+                  onPress={() => go(Routes.clinicDashboardBroadcast(orgId))}
                 />
-              ) : null}
-              {perms?.canSendBroadcast && isActive && !isExpired ? (
-                <QuickTile
+                <DashboardTile
                   icon="megaphone-outline"
                   tone={TONES.rose}
                   label={t('quick.broadcastVisitors')}
@@ -385,101 +524,23 @@ export default function ClinicDashboardHomeScreen() {
                     })
                   }
                 />
-              ) : null}
-              {/* Followers sits beside "إرسال رسالة للمراجعين" (same gate as the Followers page). */}
-              {perms?.canSendBroadcast ? (
-                <QuickTile
-                  icon="heart-outline"
-                  tone={TONES.rose}
-                  label={t('quick.followers')}
-                  onPress={() => go(Routes.organizationFollowers(orgId))}
-                />
-              ) : null}
-              {perms?.canViewMedicalRecords ? (
-                <QuickTile
-                  icon="settings-outline"
-                  tone={TONES.violet}
-                  label={t('quick.quickReviewSettings')}
-                  onPress={() => go(Routes.clinicQuickReviewSettings(orgId))}
-                />
-              ) : null}
-              {perms?.canViewAnimals ? (
-                <QuickTile
-                  icon="paw-outline"
-                  tone={TONES.amber}
-                  label={t('quick.animals')}
-                  count={summary.data.animals?.activeCount}
-                  onPress={() => go(Routes.organizationAnimals(orgId))}
-                />
-              ) : null}
-              {perms?.canViewAnimals && isActive ? (
-                <QuickTile
-                  icon="qr-code-outline"
-                  tone={TONES.mint}
-                  label={t('quick.openPet')}
-                  onPress={() => go(Routes.organizationAnimalsOpen(orgId))}
-                />
-              ) : null}
-              {perms?.canViewAppointments ? (
-                <QuickTile
-                  icon="calendar-outline"
-                  tone={TONES.rose}
-                  label={t('quick.appointments')}
-                  badge={pending}
-                  badgeLabel={t('quick.pendingBadge', { count: pending })}
-                  onPress={() => go(Routes.clinicDashboardAppointments(orgId))}
-                />
-              ) : null}
-              {/* --- Clinic Store: products + incoming orders --- */}
-              {perms?.canViewProducts && storeOn ? (
-                <QuickTile
-                  icon="cube-outline"
-                  tone={TONES.violet}
-                  label={tStore('dashboard.manageProducts')}
-                  onPress={() => go(Routes.organizationOfficeProducts(orgId))}
-                />
-              ) : null}
-              {perms?.canViewStoreOrders && storeOn ? (
-                <QuickTile
-                  icon="receipt-outline"
-                  tone={TONES.amber}
-                  label={tStore('dashboard.incomingOrders')}
-                  badge={newOrders}
-                  badgeLabel={tStore('incoming.newCount', { count: newOrders })}
-                  onPress={() => go(Routes.orgStoreIncomingOrders(orgId))}
-                />
-              ) : null}
-              {perms?.canAssignSupervisors && storeOn ? (
-                <QuickTile
-                  icon="shield-checkmark-outline"
-                  tone={TONES.mint}
-                  label={tStore('dashboard.storeSupervisors')}
-                  onPress={() => go(Routes.orgStoreSupervisors(orgId))}
-                />
-              ) : null}
-              <QuickTile
-                icon="chatbubbles-outline"
-                tone={TONES.blue}
-                label={t('quick.conversations')}
-                badge={unreadMessages}
-                badgeLabel={t('quick.unreadBadge', { count: unreadMessages })}
-                onPress={() => go(Routes.clinicDashboardConversations(orgId))}
+              </>
+            ) : null}
+            {/* Followers sits beside "إرسال رسالة للمراجعين" (same gate as the Followers page). */}
+            {perms?.canSendBroadcast ? (
+              <DashboardTile
+                icon="heart-outline"
+                tone={TONES.rose}
+                label={t('quick.followers')}
+                onPress={() => go(Routes.organizationFollowers(orgId))}
               />
-              {perms?.canSendBroadcast && isActive && !isExpired ? (
-                <QuickTile
-                  icon="paper-plane-outline"
-                  tone={TONES.violet}
-                  label={t('quick.broadcast')}
-                  onPress={() => go(Routes.clinicDashboardBroadcast(orgId))}
-                />
-              ) : null}
-            </View>
-          </Section>
+            ) : null}
+          </TileGroup>
 
           {/* --- Quick settings (management) ----------------------- */}
           <Section spacing="lg">
             <Text variant="bodyStrong" style={{ marginBottom: theme.spacing.md }}>
-              {t('settings.title')}
+              {t('groups.management')}
             </Text>
             <View style={{ rowGap: theme.spacing.sm }}>
               {/* One Employees page for staff, veterinarians and supervisors. */}
@@ -513,6 +574,20 @@ export default function ClinicDashboardHomeScreen() {
         </ScrollView>
       )}
     </SafeAreaScreen>
+  );
+}
+
+function TileGroup({ title, children }: { title: string; children: ReactNode }) {
+  const theme = useTheme();
+  return (
+    <Section spacing="lg">
+      <Text variant="bodyStrong" style={{ marginBottom: theme.spacing.md }}>
+        {title}
+      </Text>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.md }}>
+        {children}
+      </View>
+    </Section>
   );
 }
 
@@ -580,61 +655,6 @@ function TodayStat({
         {value}
       </Text>
       <Caption style={{ textAlign: 'center' }}>{label}</Caption>
-    </Pressable>
-  );
-}
-
-function QuickTile({
-  icon,
-  tone,
-  label,
-  count,
-  badge,
-  badgeLabel,
-  onPress,
-}: {
-  icon: IconName;
-  tone: Tone;
-  label: string;
-  /** Neutral total under the label (e.g. number of animals). */
-  count?: number;
-  /** Red counter on the icon (unread / pending); hidden at 0. */
-  badge?: number;
-  badgeLabel?: string;
-  onPress: () => void;
-}) {
-  const theme = useTheme();
-  const n = badge ?? 0;
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={n > 0 && badgeLabel ? `${label}، ${badgeLabel}` : label}
-      onPress={onPress}
-      style={({ pressed }) => [
-        {
-          flexGrow: 1,
-          minWidth: '45%',
-          alignItems: 'center',
-          rowGap: theme.spacing.sm,
-          paddingVertical: theme.spacing.lg,
-          borderRadius: theme.radius.xl,
-          backgroundColor: theme.colors[tone.surface],
-        },
-        pressed && { opacity: 0.85 },
-      ]}
-    >
-      <View>
-        <Icon name={icon} size="iconLg" color={tone.accent} />
-        {n > 0 ? (
-          <View style={{ position: 'absolute', top: -6, insetInlineEnd: -12 }}>
-            <Badge label={n > 99 ? '99+' : String(n)} tone="danger" size="sm" />
-          </View>
-        ) : null}
-      </View>
-      <Text variant="label" style={{ textAlign: 'center' }}>
-        {label}
-      </Text>
-      {count !== undefined ? <Caption>{count}</Caption> : null}
     </Pressable>
   );
 }

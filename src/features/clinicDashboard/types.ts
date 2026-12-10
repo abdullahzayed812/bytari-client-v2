@@ -33,6 +33,19 @@ export interface ClinicDashboardPermissions {
   canManageStoreOrders?: boolean;
   /** Pick store supervisors among the staff (`supervisor.assign`). */
   canAssignSupervisors?: boolean;
+  /** Breeders + fields (`clinic.client.read` / `.manage`). */
+  canViewClients?: boolean;
+  canManageClients?: boolean;
+  /** Part 2 — breeder / field medical records (`clinic.medical.*`). */
+  canViewClientRecords?: boolean;
+  canCreateClientRecords?: boolean;
+  canUpdateClientRecords?: boolean;
+  canDeleteClientRecords?: boolean;
+  canManageClientTreatments?: boolean;
+  canManageClientVaccinations?: boolean;
+  canRequestClientLabs?: boolean;
+  canEnterClientLabResults?: boolean;
+  canViewClientNotes?: boolean;
 }
 
 export interface ClinicMedicalStats {
@@ -63,6 +76,8 @@ export interface ClinicDashboardSummary {
   animals: { activeCount: number } | null;
   medical: ClinicMedicalStats | null;
   appointments: ClinicAppointmentStats | null;
+  /** Active breeders / fields; `null` without `clinic.client.read`. */
+  clients?: { breeders: number; fields: number } | null;
   followersCount: number;
   rating: number | null;
   reviewsCount: number;

@@ -16,6 +16,9 @@ export interface FarmQrScannerModalProps {
   /** Called once with the join code of a valid Bytari farm QR. */
   onScanned: (joinCode: string) => void;
   onInvalid: () => void;
+  /** Payload parser; defaults to the farm join-code QR. */
+  parse?: (data: string) => string | null;
+  title?: string;
 }
 
 /**
@@ -28,6 +31,8 @@ export function FarmQrScannerModal({
   onClose,
   onScanned,
   onInvalid,
+  parse = parseFarmQrPayload,
+  title,
 }: FarmQrScannerModalProps) {
   const theme = useTheme();
   const { t } = useTranslation('farm');
@@ -37,7 +42,7 @@ export function FarmQrScannerModal({
 
   const onBarcode = ({ data }: BarcodeScanningResult) => {
     if (handled.current) return;
-    const code = parseFarmQrPayload(data);
+    const code = parse(data);
     if (!code) {
       if (lastInvalid.current !== data) {
         lastInvalid.current = data;
@@ -57,7 +62,7 @@ export function FarmQrScannerModal({
         lastInvalid.current = null;
         onClose();
       }}
-      title={t('qr.scanTitle')}
+      title={title ?? t('qr.scanTitle')}
     >
       {!permission ? (
         <Caption>{t('qr.checkingPermission')}</Caption>

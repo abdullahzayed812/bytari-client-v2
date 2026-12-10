@@ -483,6 +483,8 @@ export default {
     clinic_medical: 'السجلات الطبية',
     clinic_vaccinations: 'التطعيمات والتذكيرات',
     clinic_appointments: 'المواعيد',
+    clinic_clients: 'المربون والحقول',
+    clinic_client_medical: 'سجلات المربين والحقول الطبية',
     store_orders: 'طلبات المتجر',
     farm_batches: 'الدفعات',
     farm_daily_records: 'السجلات اليومية',
@@ -640,6 +642,50 @@ export default {
     'clinic.appointment.read': {
       label: 'عرض المواعيد',
       hint: 'الاطلاع على طلبات المواعيد المحجوزة في العيادة.',
+    },
+    'clinic.client.read': {
+      label: 'عرض المربين والحقول',
+      hint: 'الاطلاع على قوائم وملفات المربين والحقول.',
+    },
+    'clinic.client.manage': {
+      label: 'إدارة المربين والحقول',
+      hint: 'إضافة وتعديل وربط وأرشفة المربين والحقول وتخصيص أقسامهم.',
+    },
+    'clinic.medical.read': {
+      label: 'عرض سجلات المربين والحقول',
+      hint: 'الاطلاع على السجلات الطبية للمربين والحقول.',
+    },
+    'clinic.medical.create': {
+      label: 'إضافة سجلات المربين والحقول',
+      hint: 'إضافة سجلات طبية جديدة.',
+    },
+    'clinic.medical.update': {
+      label: 'تعديل سجلات المربين والحقول',
+      hint: 'تعديل السجلات الطبية وتغيير حالاتها.',
+    },
+    'clinic.medical.delete': {
+      label: 'حذف سجلات المربين والحقول',
+      hint: 'حذف السجلات الطبية.',
+    },
+    'clinic.medical.treatment.manage': {
+      label: 'العلاجات والوصفات',
+      hint: 'تسجيل العلاجات وكتابة الوصفات.',
+    },
+    'clinic.medical.vaccination.manage': {
+      label: 'اللقاحات والتذكيرات',
+      hint: 'تسجيل لقاحات القطعان والتذكيرات.',
+    },
+    'clinic.medical.lab.request': {
+      label: 'طلبات التحاليل',
+      hint: 'تسجيل التحاليل والعينات.',
+    },
+    'clinic.medical.lab.result': {
+      label: 'نتائج التحاليل',
+      hint: 'إدخال نتائج التحاليل وتقاريرها وتعديلها.',
+    },
+    'clinic.medical.notes.read': {
+      label: 'الملاحظات الخاصة',
+      hint: 'عرض وكتابة ملاحظات العيادة الخاصة.',
     },
     'clinic.appointment.manage': {
       label: 'إدارة المواعيد',

@@ -32,6 +32,7 @@ export default function PetOwnerSettingsScreen() {
   const toast = useToast();
   const { t } = useTranslation('settings');
   const { t: tn } = useTranslation('nav');
+  const { t: tClinics } = useTranslation('clinicClients');
 
   const language = usePreferencesStore((s) => s.language);
   const setLanguagePref = usePreferencesStore((s) => s.setLanguage);
@@ -136,6 +137,14 @@ export default function PetOwnerSettingsScreen() {
           icon="business-outline"
           label={t('rows.organizations')}
           onPress={() => router.push(Routes.organizations)}
+        />
+
+        {/* عياداتي — clinics that keep the user as a breeder (V18) */}
+        <Row
+          icon="medkit-outline"
+          label={tClinics('viewer.entry')}
+          sublabel={tClinics('viewer.entryHint')}
+          onPress={() => router.push(Routes.myClinics('BREEDER') as never)}
         />
 
         {/* مظهر التطبيق */}

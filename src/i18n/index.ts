@@ -37,6 +37,7 @@ export const NAMESPACES = [
   'chat',
   'clinicAppointments',
   'clinicDashboard',
+  'clinicClients',
   'contact',
   'settings',
   'profile',

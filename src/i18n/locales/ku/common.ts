@@ -4,6 +4,12 @@ const common: KuNamespace<'common'> = {
   appName: 'بیتەری',
   tagline: 'پلاتفۆرمی چاودێریی ڤێتێرنەری',
   comingSoon: 'ئەم تایبەتمەندییە بەم زووانە بەردەست دەبێت.',
+  navigation: {
+    pressBackAgainToExit: 'دووبارە دوگمەی گەڕانەوە دابگرە بۆ دەرچوون لە ئەپەکە',
+  },
+  pagination: {
+    loadMoreFailed: 'نەتوانرا زیاتر باربکرێت.',
+  },
   animalSections: {
     PETS: 'ئاژەڵە ماڵییەکان',
     SHEEP: 'مەڕ',

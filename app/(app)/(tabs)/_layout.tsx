@@ -19,13 +19,25 @@ import { useAppMode } from '@/hooks';
  * `iconFor`) — the one truly Pet-Owner-specific tab item, replaced with "my
  * veterinary organizations" in Veterinarian mode (Veterinary Office Dashboard
  * spec §2) — see `AnimalsTabScreen`.
+ *
+ * Back: React Navigation's default `backBehavior` is `firstRoute`, and the
+ * first declared tab is "account" — so Back on Home jumped to Account and
+ * only Back on Account left the app. Home (`index`) is the shell's root, so
+ * Back on any other tab returns to Home and Back on Home falls through to the
+ * root exit confirmation (`useAndroidExitConfirmation`). `initialRouteName`
+ * here is a navigator prop only — the declared (bar) order is unchanged.
  */
 export default function TabsLayout() {
   const { t } = useTranslation('nav');
   const { isVeterinarianMode } = useAppMode();
 
   return (
-    <Tabs tabBar={(props) => <BottomTabBar {...props} />} screenOptions={{ headerShown: false }}>
+    <Tabs
+      tabBar={(props) => <BottomTabBar {...props} />}
+      initialRouteName="index"
+      backBehavior="initialRoute"
+      screenOptions={{ headerShown: false }}
+    >
       <Tabs.Screen name="account" options={{ title: t('tabs.account') }} />
       <Tabs.Screen
         name="animals"

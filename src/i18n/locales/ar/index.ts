@@ -3,6 +3,7 @@ import ads from './ads';
 import auth from './auth';
 import chat from './chat';
 import clinicAppointments from './clinicAppointments';
+import clinicClients from './clinicClients';
 import clinicDashboard from './clinicDashboard';
 import common from './common';
 import contact from './contact';
@@ -68,6 +69,7 @@ export const ar = {
   chat,
   clinicAppointments,
   clinicDashboard,
+  clinicClients,
   contact,
   settings,
   profile,

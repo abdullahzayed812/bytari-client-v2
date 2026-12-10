@@ -53,6 +53,7 @@ import {
 export default function PoultryFarmDetailsScreen() {
   const theme = useTheme();
   const { t } = useTranslation('poultry');
+  const { t: tClinics } = useTranslation('clinicClients');
   const toast = useToast();
   const { isAdmin } = useCapabilities();
   const { organizationId } = useLocalSearchParams<{ organizationId: string }>();
@@ -363,6 +364,14 @@ export default function PoultryFarmDetailsScreen() {
                   onPress={() => router.push(Routes.poultryFarmSection(orgId, s.key))}
                 />
               ))}
+              {/* V12 "عيادات الحقل" — owner only (the server re-checks ownership). */}
+              {caps.isOwner ? (
+                <FarmSectionCard
+                  icon="medkit-outline"
+                  label={tClinics('viewer.fieldTitle')}
+                  onPress={() => router.push(Routes.myClinics('FIELD', orgId) as never)}
+                />
+              ) : null}
             </View>
           </View>
         ) : null}

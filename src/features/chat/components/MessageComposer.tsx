@@ -28,6 +28,8 @@ import {
   type OutgoingAttachment,
 } from '../types';
 
+const COMPOSER_INPUT_MAX_HEIGHT = 120;
+
 export interface MessageComposerProps {
   /** Disabled + a reason line when messaging is not possible (org inactive, etc.). */
   disabledReason?: string | null;
@@ -158,9 +160,13 @@ export function MessageComposer({
             onChangeText={setValue}
             placeholder={t('message.placeholder')}
             accessibilityLabel={t('message.placeholder')}
-            editable={!disabled && !sending}
+            // Stays editable while sending: toggling `editable` off blurs the
+            // field (Android closes the keyboard). `canSend` blocks double sends.
+            editable={!disabled}
             multiline
             numberOfLines={3}
+            // Grows with the text up to ~5 lines, then scrolls inside.
+            inputStyle={{ maxHeight: COMPOSER_INPUT_MAX_HEIGHT }}
             maxLength={MESSAGE_BODY_MAX}
           />
         </View>

@@ -189,6 +189,25 @@ export const CLINIC_PERMISSION_GROUPS = [
     key: 'clinic_appointments',
     permissions: ['clinic.appointment.read', 'clinic.appointment.manage'],
   },
+  // Clinic Dashboard V36 — breeders / fields and (Part 2) their medical records.
+  {
+    key: 'clinic_clients',
+    permissions: ['clinic.client.read', 'clinic.client.manage'],
+  },
+  {
+    key: 'clinic_client_medical',
+    permissions: [
+      'clinic.medical.read',
+      'clinic.medical.create',
+      'clinic.medical.update',
+      'clinic.medical.delete',
+      'clinic.medical.treatment.manage',
+      'clinic.medical.vaccination.manage',
+      'clinic.medical.lab.request',
+      'clinic.medical.lab.result',
+      'clinic.medical.notes.read',
+    ],
+  },
   // Clinic Store — products + incoming orders (same keys as an office's).
   {
     key: 'products',

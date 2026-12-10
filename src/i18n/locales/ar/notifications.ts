@@ -448,6 +448,26 @@ export default {
       title: 'تذكير بموعد',
       body: 'لديك موعد قادم في العيادة.',
     },
+    CLINIC_LINK_REQUESTED: {
+      title: 'طلب ربط من عيادة',
+      body: 'طلبت عيادة إضافتك إلى سجلاتها. يمكنك القبول أو الرفض.',
+    },
+    CLINIC_LINK_ACCEPTED: {
+      title: 'تم قبول الربط',
+      body: 'تم قبول طلب الربط مع العيادة.',
+    },
+    CLINIC_LINK_DECLINED: {
+      title: 'تم رفض الربط',
+      body: 'تم رفض طلب الربط مع العيادة.',
+    },
+    CLINIC_RECORD_SHARED: {
+      title: 'سجل جديد من العيادة',
+      body: 'شاركت العيادة سجلًا جديدًا معك.',
+    },
+    CLINIC_CLIENT_LEFT: {
+      title: 'مغادرة العيادة',
+      body: 'غادر أحد المربين أو الحقول العيادة.',
+    },
     VACCINATION_ADDED: {
       title: 'تم إضافة تطعيم جديد',
       body: 'أضافت العيادة تطعيمًا لحيوانك.',

@@ -23,6 +23,9 @@ export interface AnimalCardProps {
   status?: PublicationStatus;
 }
 
+/** The meta lines' text (age / sex / location): one step under `caption`. */
+const META_TEXT = { fontSize: 12, lineHeight: 16 } as const;
+
 /** Age label from the joined animal — falls back to the age-estimate bucket. */
 function ageLabel(
   animal: PublicPublication['animal'],
@@ -37,8 +40,8 @@ function ageLabel(
 }
 
 /**
- * The list-screen card — image, name/breed, and a 3-icon info row
- * (age / gender / location). The corner badge is the kind ("مفقود" /
+ * The list-screen card — image, name/breed, then age / gender on one line
+ * and the location on its own line below. The corner badge is the kind ("مفقود" /
  * "متاح للتبني" / "متاح للتزاوج"). A RESOLVED listing (FOUND / ADOPTED /
  * MATED / CLOSED) stays in the list with the same design (photo NOT dimmed)
  * and a clear status strip («تم التبني» / «تم التزاوج» / «تم العثور عليه»)
@@ -53,7 +56,12 @@ export function AnimalCard({ publication, kind, width, onPress, status }: Animal
   const meta = PUBLICATION_KIND_META[kind];
   const accent = theme.colors[meta.accent];
   const cover = animal.galleryUrls[0] ?? null;
-  const location = kind === 'LOST' ? publication.lostDistrict : publication.city;
+  // LOST: the district, falling back to the governorate (both required on
+  // create, but older rows may only carry one); ADOPTION / MATING: the city.
+  const location =
+    (kind === 'LOST'
+      ? publication.lostDistrict?.trim() || publication.lostGovernorate?.trim()
+      : publication.city?.trim()) || null;
   const age = ageLabel(animal, t);
   const resolution = publication.resolution ?? null;
   const statusColor = status
@@ -175,7 +183,25 @@ export function AnimalCard({ publication, kind, width, onPress, status }: Animal
         ) : null}
       </View>
 
-      <View style={{ padding: theme.spacing.md, rowGap: 4 }}>
+      {/*
+        Body — the same total height as before (name 26 + species 18 + meta
+        34 + spacing 24 = 102 + hairline). The meta block used to be ONE row
+        of age · sex · location with no shrinking: on a ~128dp content width
+        age + sex took ~114dp and pushed location past the card edge
+        (clipped by `overflow: hidden`, `maxWidth: 56` never applied). Now
+        age + sex share the first line and location gets its own full-width
+        line (ellipsis only when it really doesn't fit); the 16dp it adds is
+        taken back from the vertical spacing (padding 12/12 → 10/8, gaps
+        4 → 2, meta captions 13/18 → 12/16) so the card size is unchanged.
+      */}
+      <View
+        style={{
+          paddingHorizontal: theme.spacing.md,
+          paddingTop: 10,
+          paddingBottom: theme.spacing.sm,
+          rowGap: 2,
+        }}
+      >
         <Text variant="bodyStrong" numberOfLines={1} style={{ color: accent }}>
           {animal.name}
         </Text>
@@ -186,31 +212,41 @@ export function AnimalCard({ publication, kind, width, onPress, status }: Animal
 
         <View
           style={{
-            flexDirection: 'row',
-            justifyContent: 'space-between',
-            marginTop: theme.spacing.xs,
-            paddingTop: theme.spacing.xs,
+            marginTop: 2,
+            paddingTop: 2,
             borderTopWidth: theme.sizes.hairline,
             borderTopColor: theme.colors.divider,
           }}
         >
-          <View style={{ flexDirection: 'row', alignItems: 'center', columnGap: 3 }}>
-            <Icon name="calendar-outline" size="iconXs" color="textMuted" />
-            <Caption numberOfLines={1}>{age ?? '—'}</Caption>
-          </View>
-          <View style={{ flexDirection: 'row', alignItems: 'center', columnGap: 3 }}>
-            <Icon
-              name={animal.sex === 'FEMALE' ? 'female' : 'male'}
-              size="iconXs"
-              color="textMuted"
-            />
-            <Caption numberOfLines={1}>
-              {t(`sex.${animal.sex}`, { defaultValue: animal.sex })}
-            </Caption>
+          <View style={{ flexDirection: 'row', alignItems: 'center', columnGap: 8 }}>
+            <View
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                columnGap: 3,
+                flexShrink: 1,
+                minWidth: 0,
+              }}
+            >
+              <Icon name="calendar-outline" size="iconXs" color="textMuted" />
+              <Caption numberOfLines={1} style={META_TEXT}>
+                {age ?? '—'}
+              </Caption>
+            </View>
+            <View style={{ flexDirection: 'row', alignItems: 'center', columnGap: 3 }}>
+              <Icon
+                name={animal.sex === 'FEMALE' ? 'female' : 'male'}
+                size="iconXs"
+                color="textMuted"
+              />
+              <Caption numberOfLines={1} style={META_TEXT}>
+                {t(`sex.${animal.sex}`, { defaultValue: animal.sex })}
+              </Caption>
+            </View>
           </View>
           <View style={{ flexDirection: 'row', alignItems: 'center', columnGap: 3 }}>
             <Icon name="location-outline" size="iconXs" color="textMuted" />
-            <Caption numberOfLines={1} style={{ maxWidth: 56 }}>
+            <Caption numberOfLines={1} style={[META_TEXT, { flexShrink: 1 }]}>
               {location ?? '—'}
             </Caption>
           </View>

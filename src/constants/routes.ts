@@ -533,6 +533,29 @@ export const Routes = {
     `/(app)/clinic-dashboard/${organizationId}/full-exam` as const,
   clinicVaccinations: (organizationId: string) =>
     `/(app)/clinic-dashboard/${organizationId}/vaccinations` as const,
+  /** V36 breeders / fields list (`kind` = BREEDER | FIELD). */
+  clinicClients: (organizationId: string, kind: 'BREEDER' | 'FIELD') =>
+    `/(app)/clinic-dashboard/${organizationId}/clients?kind=${kind}` as const,
+  clinicClientDetail: (organizationId: string, clientId: string) =>
+    `/(app)/clinic-dashboard/${organizationId}/clients/${clientId}` as const,
+  clinicClientSettings: (organizationId: string, kind: 'BREEDER' | 'FIELD', clientId?: string) =>
+    `/(app)/clinic-dashboard/${organizationId}/clients/settings?kind=${kind}${clientId ? `&clientId=${clientId}` : ''}` as const,
+  /** Client side: "عياداتي" (breeder) / "عيادات الحقل" (farm owner). */
+  myClinics: (kind: 'BREEDER' | 'FIELD', farmId?: string) =>
+    `/(app)/my-clinics?kind=${kind}${farmId ? `&farmId=${farmId}` : ''}` as const,
+  myClinicRelation: (relationId: string) => `/(app)/my-clinics/${relationId}` as const,
+  /** Part 2 — one record section of a breeder / field (clinic side). */
+  clinicClientRecords: (organizationId: string, clientId: string, section: string) =>
+    `/(app)/clinic-dashboard/${organizationId}/clients/records?clientId=${clientId}&section=${section}` as const,
+  /** Part 2 — the clinic-wide "التحاليل" (breeders + fields). */
+  clinicClientLabs: (organizationId: string) =>
+    `/(app)/clinic-dashboard/${organizationId}/labs` as const,
+  /** Part 2 — "التنبيهات الطبية" (breeder / field appointments + reminders, 7 days). */
+  clinicMedicalAlerts: (organizationId: string) =>
+    `/(app)/clinic-dashboard/${organizationId}/medical-alerts` as const,
+  /** Part 2 — the client's read-only view of one shared record section. */
+  myClinicRecords: (relationId: string, section: string) =>
+    `/(app)/my-clinics/records?relationId=${relationId}&section=${section}` as const,
   clinicReminders: (organizationId: string) =>
     `/(app)/clinic-dashboard/${organizationId}/reminders` as const,
   orgAnimalMedicalHistory: (organizationId: string, animalId: string) =>

@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FlatList, KeyboardAvoidingView, Platform, View } from 'react-native';
+import { FlatList, View } from 'react-native';
 
 import { TextButton } from '@/components/actions';
 import { Icon } from '@/components/content';
@@ -13,7 +13,7 @@ import {
   SkeletonText,
   useToast,
 } from '@/components/feedback';
-import { SafeAreaScreen, Section } from '@/components/layout';
+import { ChatKeyboardView, SafeAreaScreen, Section } from '@/components/layout';
 import { AppHeader } from '@/components/navigation';
 import { BottomSheet } from '@/components/overlays';
 import { Text } from '@/components/typography';
@@ -200,11 +200,7 @@ export default function ChatRoomThreadScreen() {
         </View>
       ) : null}
 
-      <KeyboardAvoidingView
-        style={{ flex: 1 }}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        keyboardVerticalOffset={theme.sizes.headerHeight}
-      >
+      <ChatKeyboardView>
         {msgQ.isLoading ? (
           <Section spacing="xl">
             <SkeletonText lines={6} />
@@ -241,6 +237,7 @@ export default function ChatRoomThreadScreen() {
               rowGap: theme.spacing.md,
               flexGrow: 1,
             }}
+            keyboardShouldPersistTaps="handled"
             onEndReachedThreshold={0.3}
             onEndReached={() => {
               if (msgQ.hasNextPage && !msgQ.isFetchingNextPage) void msgQ.fetchNextPage();
@@ -254,7 +251,7 @@ export default function ChatRoomThreadScreen() {
           error={sendError}
           onSend={onSend}
         />
-      </KeyboardAvoidingView>
+      </ChatKeyboardView>
 
       <BottomSheet
         visible={menuMessageId != null}

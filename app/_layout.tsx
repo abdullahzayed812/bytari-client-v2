@@ -10,6 +10,7 @@ import { AppSplash, SPLASH_MIN_DURATION_MS } from '@/components/feedback';
 import { ImageEditorHost } from '@/components/media';
 import { isRTL } from '@/lib/rtl';
 import { AuthRedirector } from '@/navigation/AuthRedirector';
+import { useAndroidExitConfirmation } from '@/navigation/useAndroidExitConfirmation';
 import {
   AppProviders,
   NotificationsGate,
@@ -24,6 +25,8 @@ void SplashScreen.preventAutoHideAsync();
 function RootNavigator() {
   const theme = useTheme();
   const { ready } = useAppBootstrap();
+  // Android: double-press-to-exit when no navigator can go back.
+  useAndroidExitConfirmation();
   // Web: react-native-web resolves inline `start`/`end`/`marginStart`/… from
   // the nearest `dir` View (its locale context, default LTR), NOT from
   // `<html dir>` — without this every logical style is laid out LTR on web.

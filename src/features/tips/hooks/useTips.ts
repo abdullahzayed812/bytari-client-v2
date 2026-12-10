@@ -1,8 +1,14 @@
-import { useInfiniteQuery, useQuery, type InfiniteData } from '@tanstack/react-query';
+import {
+  useInfiniteQuery,
+  useQuery,
+  useQueryClient,
+  type InfiniteData,
+} from '@tanstack/react-query';
 import { useMemo } from 'react';
 
 import type { AnimalSection } from '@/constants/animalSections';
 import { AppConfig } from '@/constants/config';
+import { flattenUniqueById } from '@/hooks/useInfiniteLoadMore';
 import { ApiError } from '@/services/api';
 
 import { tipKeys, tipsApi } from '../api';
@@ -23,6 +29,17 @@ export function useTips(params: UseTipsParams = {}) {
   const pageSize = params.pageSize ?? AppConfig.defaultPageSize;
   const search = params.search?.trim() || undefined;
 
+  const queryKey = tipKeys.list({
+    page: 0,
+    pageSize,
+    search,
+    categoryId: params.categoryId,
+    priority: params.priority,
+    sections: params.sections,
+    bookmarked: params.bookmarked,
+  });
+  const queryClient = useQueryClient();
+
   const query = useInfiniteQuery<
     TipListPage,
     unknown,
@@ -30,15 +47,7 @@ export function useTips(params: UseTipsParams = {}) {
     ReturnType<typeof tipKeys.list>,
     number
   >({
-    queryKey: tipKeys.list({
-      page: 0,
-      pageSize,
-      search,
-      categoryId: params.categoryId,
-      priority: params.priority,
-      sections: params.sections,
-      bookmarked: params.bookmarked,
-    }),
+    queryKey,
     initialPageParam: 1,
     queryFn: ({ pageParam }) =>
       tipsApi.list({
@@ -57,12 +66,25 @@ export function useTips(params: UseTipsParams = {}) {
   });
 
   const tips = useMemo<TipListItem[]>(
-    () => query.data?.pages.flatMap((p) => p.items) ?? [],
+    // De-duplicated: offset pages can overlap when an item is published mid-scroll.
+    () => flattenUniqueById(query.data?.pages),
     [query.data],
   );
   const total = query.data?.pages[0]?.meta.total ?? 0;
 
-  return { ...query, tips, total };
+  /**
+   * Pull-to-refresh: restart from page 1. A plain `refetch()` on an infinite
+   * query re-requests EVERY loaded page in sequence; trimming the cache to the
+   * first page first means one request, and scrolling then pages again.
+   */
+  const refresh = () => {
+    queryClient.setQueryData<InfiniteData<TipListPage, number>>(queryKey, (data) =>
+      data ? { pages: data.pages.slice(0, 1), pageParams: data.pageParams.slice(0, 1) } : data,
+    );
+    return query.refetch();
+  };
+
+  return { ...query, refresh, tips, total };
 }
 
 /** The featured "نصيحة اليوم" (or `null`). */

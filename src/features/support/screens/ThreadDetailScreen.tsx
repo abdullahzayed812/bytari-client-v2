@@ -2,7 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FlatList, KeyboardAvoidingView, Platform, View } from 'react-native';
+import { FlatList, View } from 'react-native';
 
 import { TextButton } from '@/components/actions';
 import { Icon } from '@/components/content';
@@ -14,7 +14,7 @@ import {
   SkeletonText,
   useToast,
 } from '@/components/feedback';
-import { Row, Section, SafeAreaScreen } from '@/components/layout';
+import { ChatKeyboardView, Row, SafeAreaScreen, Section } from '@/components/layout';
 import { AppHeader } from '@/components/navigation';
 import { Caption } from '@/components/typography';
 import { Routes } from '@/constants/routes';
@@ -137,11 +137,7 @@ export default function ThreadDetailScreen() {
         right={thread ? <ThreadStatusBadge status={thread.status} size="md" /> : undefined}
       />
 
-      <KeyboardAvoidingView
-        style={{ flex: 1 }}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        keyboardVerticalOffset={theme.sizes.headerHeight}
-      >
+      <ChatKeyboardView>
         {thread ? (
           <View
             style={{
@@ -226,6 +222,9 @@ export default function ThreadDetailScreen() {
               msgQ.isFetchingNextPage ? <Loading label={t('common.loadingMore')} /> : null
             }
             onContentSizeChange={() => listRef.current?.scrollToEnd({ animated: false })}
+            // The keyboard / a growing composer shrinks the list: keep the latest message in view.
+            onLayout={() => listRef.current?.scrollToEnd({ animated: false })}
+            keyboardShouldPersistTaps="handled"
             contentContainerStyle={{
               padding: theme.screenPadding,
               rowGap: theme.spacing.md,
@@ -249,7 +248,7 @@ export default function ThreadDetailScreen() {
             attachmentProvider={attachmentProvider}
           />
         ) : null}
-      </KeyboardAvoidingView>
+      </ChatKeyboardView>
 
       <ConfirmationDialog
         visible={confirmClose}

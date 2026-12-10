@@ -497,6 +497,8 @@ const organizations: KuNamespace<'organizations'> = {
     clinic_medical: 'تۆمارە پزیشکییەکان',
     clinic_vaccinations: 'کوتان و بیرخستنەوەکان',
     clinic_appointments: 'چاوپێکەوتنەکان',
+    clinic_clients: 'بەخێوکەران و کێڵگەکان',
+    clinic_client_medical: 'تۆمارە پزیشکییەکانی بەخێوکەران و کێڵگەکان',
     store_orders: 'داواکارییەکانی فرۆشگا',
     farm_batches: 'دەستەکان',
     farm_daily_records: 'تۆمارە ڕۆژانەکان',
@@ -654,6 +656,50 @@ const organizations: KuNamespace<'organizations'> = {
     'clinic.appointment.read': {
       label: 'بینینی چاوپێکەوتنەکان',
       hint: 'بینینی داواکارییەکانی چاوپێکەوتن لە کلینیک.',
+    },
+    'clinic.client.read': {
+      label: 'بینینی بەخێوکەران و کێڵگەکان',
+      hint: 'بینینی لیست و فایلی بەخێوکەران و کێڵگەکان.',
+    },
+    'clinic.client.manage': {
+      label: 'بەڕێوەبردنی بەخێوکەران و کێڵگەکان',
+      hint: 'زیادکردن، دەستکاری، بەستنەوە و ئەرشیفکردن و ڕێکخستنی بەشەکان.',
+    },
+    'clinic.medical.read': {
+      label: 'بینینی تۆمارەکان',
+      hint: 'بینینی تۆمارە پزیشکییەکانی بەخێوکەران و کێڵگەکان.',
+    },
+    'clinic.medical.create': {
+      label: 'زیادکردنی تۆمار',
+      hint: 'زیادکردنی تۆماری پزیشکی نوێ.',
+    },
+    'clinic.medical.update': {
+      label: 'دەستکاری تۆمار',
+      hint: 'دەستکاری تۆمارە پزیشکییەکان و گۆڕینی دۆخیان.',
+    },
+    'clinic.medical.delete': {
+      label: 'سڕینەوەی تۆمار',
+      hint: 'سڕینەوەی تۆمارە پزیشکییەکان.',
+    },
+    'clinic.medical.treatment.manage': {
+      label: 'چارەسەر و ڕەچەتە',
+      hint: 'تۆمارکردنی چارەسەر و نووسینی ڕەچەتە.',
+    },
+    'clinic.medical.vaccination.manage': {
+      label: 'کوتان و بیرخستنەوە',
+      hint: 'تۆمارکردنی کوتانی ڕان و بیرخستنەوەکان.',
+    },
+    'clinic.medical.lab.request': {
+      label: 'داواکاری تاقیکردنەوە',
+      hint: 'تۆمارکردنی تاقیکردنەوە و نموونەکان.',
+    },
+    'clinic.medical.lab.result': {
+      label: 'ئەنجامی تاقیکردنەوە',
+      hint: 'نووسین و دەستکاری ئەنجام و ڕاپۆرتی تاقیکردنەوە.',
+    },
+    'clinic.medical.notes.read': {
+      label: 'تێبینی تایبەت',
+      hint: 'بینین و نووسینی تێبینییە تایبەتەکانی کلینیک.',
     },
     'clinic.appointment.manage': {
       label: 'بەڕێوەبردنی چاوپێکەوتنەکان',

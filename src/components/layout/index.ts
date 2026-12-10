@@ -5,5 +5,6 @@ export {
   type ScreenProps,
   type ScrollScreenProps,
 } from './Screen';
+export { ChatKeyboardView, type ChatKeyboardViewProps } from './ChatKeyboardView';
 export { Row, Column, Section, type SectionProps } from './Stack';
 export { ThreeUpRow, THREE_UP_COUNT } from './ThreeUpRow';

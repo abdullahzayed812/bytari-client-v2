@@ -1,5 +1,12 @@
 import { forwardRef, useState } from 'react';
-import { TextInput, View, type TextInputProps, type StyleProp, type ViewStyle } from 'react-native';
+import {
+  TextInput,
+  View,
+  type TextInputProps,
+  type StyleProp,
+  type TextStyle,
+  type ViewStyle,
+} from 'react-native';
 
 import { Icon, type IconName } from '@/components/content/Icon';
 import { Caption, Label, Text } from '@/components/typography';
@@ -17,6 +24,8 @@ export interface InputProps extends Omit<TextInputProps, 'style' | 'placeholderT
   leftSlot?: React.ReactNode;
   rightSlot?: React.ReactNode;
   containerStyle?: StyleProp<ViewStyle>;
+  /** Extra style for the inner TextInput (e.g. a `maxHeight` for a growing multiline field). */
+  inputStyle?: StyleProp<TextStyle>;
   required?: boolean;
 }
 
@@ -30,6 +39,7 @@ export const Input = forwardRef<TextInput, InputProps>(function Input(
     leftSlot,
     rightSlot,
     containerStyle,
+    inputStyle,
     required,
     onFocus,
     onBlur,
@@ -73,14 +83,17 @@ export const Input = forwardRef<TextInput, InputProps>(function Input(
           ref={ref}
           placeholderTextColor={theme.colors.textMuted}
           selectionColor={theme.colors.primary}
-          style={{
-            flex: 1,
-            paddingVertical: theme.spacing.sm,
-            fontFamily: theme.fontFamily.bodyRegular,
-            fontSize: theme.typography.body.fontSize,
-            color: theme.colors.textPrimary,
-            textAlign: isRTL() ? 'right' : 'left',
-          }}
+          style={[
+            {
+              flex: 1,
+              paddingVertical: theme.spacing.sm,
+              fontFamily: theme.fontFamily.bodyRegular,
+              fontSize: theme.typography.body.fontSize,
+              color: theme.colors.textPrimary,
+              textAlign: isRTL() ? 'right' : 'left',
+            },
+            inputStyle,
+          ]}
           onFocus={(e) => {
             setFocused(true);
             onFocus?.(e);

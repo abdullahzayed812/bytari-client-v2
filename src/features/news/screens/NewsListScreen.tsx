@@ -10,29 +10,26 @@ import { SafeAreaScreen } from '@/components/layout';
 import { AppHeader } from '@/components/navigation';
 import { parseAnimalSections } from '@/constants/animalSections';
 import { Routes } from '@/constants/routes';
-import { useContentCategories } from '@/features/content/hooks';
-import { StorePills, useStoreGrid, type StorePill } from '@/features/storeShared';
-import { useDebouncedValue } from '@/hooks';
+import { useStoreGrid } from '@/features/storeShared';
+import { useDebouncedValue, useInfiniteLoadMore } from '@/hooks';
 import { useTheme } from '@/theme';
 
 import { NewsGridCard } from '../components';
 import { useFeaturedNews, useNews, useNewsBookmark } from '../hooks';
 
-/** The references' dark-green active filter pill. */
-const PILL_ACCENT = { main: '#073D24', strong: '#052E1B', soft: '#E9F3E9', border: '#DCEEE0' };
-
 /**
  * Route `/news` — "آخر الأخبار", laid out after the reference: search, the
- * highlighted item banner, category pills ("الكل (n)" + categories, filtered
- * server-side) and a 3-up grid of compact cards (more columns on wide
- * screens) with infinite scroll.
+ * highlighted item banner and a continuous 3-up grid of compact cards (more columns on wide screens) —
+ * no category tabs — paged from the server as the user scrolls
+ * (`useInfiniteLoadMore`: one request per page, footer spinner, retry on
+ * a failed page, stops after the last page; pull-to-refresh restarts at
+ * page 1).
  */
 export default function NewsListScreen() {
   const theme = useTheme();
   const { t } = useTranslation('news');
   const [rawSearch, setRawSearch] = useState('');
   const search = useDebouncedValue(rawSearch);
-  const [categoryId, setCategoryId] = useState<string | undefined>();
   const grid = useStoreGrid({ padding: 12, gap: 8 });
 
   // `?section=POULTRY` / `SHEEP,CATTLE` — opened from a section landing: that
@@ -42,28 +39,17 @@ export default function NewsListScreen() {
   const { t: tc } = useTranslation('common');
   const sectionTitle = sections?.map((s) => tc(`animalSections.${s}`)).join(' / ');
 
-  const q = useNews({ search, sections, categoryId });
+  const q = useNews({ search, sections });
   const featured = useFeaturedNews({
-    enabled: search.trim().length === 0 && !sections && !categoryId,
+    enabled: search.trim().length === 0 && !sections,
   });
-  const categories = useContentCategories();
   const { toggleBookmark } = useNewsBookmark();
+
+  const loadMore = useInfiniteLoadMore(q);
 
   const goToItem = (id: string): void => router.push(Routes.newsDetail(id));
   const featuredItem = featured.data ?? null;
-  const showFeatured = Boolean(featuredItem) && search.trim().length === 0 && !categoryId;
-
-  const pills: StorePill[] = [
-    {
-      id: undefined,
-      label: categoryId ? t('list.all') : t('list.allWithCount', { count: q.total }),
-    },
-    // The categories table is shared with the magazine (`mag-*`) and books
-    // (`book-*`) — only general categories make sense as filters here.
-    ...(categories.data ?? [])
-      .filter((c) => !/^(mag|book)-/.test(c.slug))
-      .map((c) => ({ id: c.id, label: c.name })),
-  ];
+  const showFeatured = Boolean(featuredItem) && search.trim().length === 0;
 
   const header = (
     <View style={{ rowGap: 12, paddingBottom: 10 }}>
@@ -88,14 +74,6 @@ export default function NewsListScreen() {
             accessibilityLabel={t('card.open', { title: featuredItem.title })}
           />
         </View>
-      ) : null}
-      {pills.length > 1 ? (
-        <StorePills
-          items={pills}
-          selectedId={categoryId}
-          onSelect={setCategoryId}
-          accent={PILL_ACCENT}
-        />
       ) : null}
     </View>
   );
@@ -126,7 +104,9 @@ export default function NewsListScreen() {
               ))}
             </View>
           </View>
-        ) : q.isError ? (
+        ) : q.isError && !q.data ? (
+          // Only a failed FIRST page replaces the list; a failed next page keeps
+          // every loaded item and shows the footer retry instead.
           <View style={{ paddingTop: theme.spacing.sm }}>
             {header}
             <ErrorState error={q.error} onRetry={() => void q.refetch()} />
@@ -158,7 +138,17 @@ export default function NewsListScreen() {
               />
             }
             ListFooterComponent={
-              q.isFetchingNextPage ? <Loading label={t('list.loadingMore')} /> : null
+              q.isFetchingNextPage ? (
+                <Loading label={t('list.loadingMore')} />
+              ) : q.isFetchNextPageError ? (
+                <View style={{ paddingHorizontal: 16 }}>
+                  <ErrorState
+                    error={q.error}
+                    title={tc('pagination.loadMoreFailed')}
+                    onRetry={loadMore.retry}
+                  />
+                </View>
+              ) : null
             }
             contentContainerStyle={{
               paddingTop: theme.spacing.sm,
@@ -167,14 +157,17 @@ export default function NewsListScreen() {
               flexGrow: 1,
             }}
             onEndReachedThreshold={0.4}
-            onEndReached={() => {
-              if (q.hasNextPage && !q.isFetchingNextPage) void q.fetchNextPage();
-            }}
+            onEndReached={loadMore.onEndReached}
+            // Four rows per batch; the window keeps a few screens mounted around
+            // the viewport so fast scrolling stays smooth on long lists.
+            initialNumToRender={grid.columns * 4}
+            maxToRenderPerBatch={grid.columns * 4}
+            windowSize={7}
             refreshControl={
               <RefreshControl
                 refreshing={q.isRefetching && !q.isFetchingNextPage}
                 onRefresh={() => {
-                  void q.refetch();
+                  void q.refresh();
                   void featured.refetch();
                 }}
                 tintColor={theme.colors.primary}

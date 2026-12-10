@@ -118,6 +118,11 @@ export const NOTIFICATION_TYPE_META: Record<NotificationType, { icon: IconName; 
   CLINIC_APPOINTMENT_COMPLETED: { icon: 'calendar-outline', tone: 'success' },
   CLINIC_APPOINTMENT_CREATED: { icon: 'calendar-outline', tone: 'primary' },
   CLINIC_APPOINTMENT_REMINDER: { icon: 'alarm-outline', tone: 'warning' },
+  CLINIC_LINK_REQUESTED: { icon: 'link-outline', tone: 'info' },
+  CLINIC_LINK_ACCEPTED: { icon: 'checkmark-circle-outline', tone: 'success' },
+  CLINIC_LINK_DECLINED: { icon: 'close-circle-outline', tone: 'danger' },
+  CLINIC_CLIENT_LEFT: { icon: 'exit-outline', tone: 'warning' },
+  CLINIC_RECORD_SHARED: { icon: 'document-text-outline', tone: 'info' },
   VACCINATION_ADDED: { icon: 'shield-checkmark-outline', tone: 'success' },
   VACCINATION_DUE: { icon: 'shield-checkmark-outline', tone: 'warning' },
   REMINDER_ADDED: { icon: 'notifications-outline', tone: 'primary' },
@@ -527,6 +532,32 @@ function hrefByType(
       }
       const aid = id('appointmentId');
       return aid ? Routes.petOwnerAppointment(aid) : Routes.petOwnerAppointments;
+    }
+
+    // --- Clinic Dashboard V36: breeders / fields ---
+    // The invited account / field owner → "عياداتي" / "عيادات الحقل".
+    case 'CLINIC_LINK_REQUESTED': {
+      const fieldKind = pick(d, 'kind') === 'FIELD';
+      return Routes.myClinics(
+        fieldKind ? 'FIELD' : 'BREEDER',
+        fieldKind ? (id('farmOrganizationId') ?? undefined) : undefined,
+      ) as never;
+    }
+    // The clinic → that breeder / field profile (the screen re-authorizes).
+    case 'CLINIC_LINK_ACCEPTED':
+    case 'CLINIC_LINK_DECLINED':
+    case 'CLINIC_CLIENT_LEFT': {
+      const rid = id('relationId');
+      return orgId && rid ? (Routes.clinicClientDetail(orgId, rid) as never) : Routes.organizations;
+    }
+
+    // Part 2: a clinic shared a record → that section of the relation (the
+    // screen re-checks the relation; a former client sees "not shared").
+    case 'CLINIC_RECORD_SHARED': {
+      const rid = id('relationId');
+      const section = pick(d, 'section');
+      if (rid && section) return Routes.myClinicRecords(rid, section) as never;
+      return rid ? (Routes.myClinicRelation(rid) as never) : (Routes.myClinics('BREEDER') as never);
     }
 
     // Clinic veterinary care → the owner's Pet Details, where the per-section

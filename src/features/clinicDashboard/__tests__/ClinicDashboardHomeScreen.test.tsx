@@ -149,6 +149,30 @@ describe('ClinicDashboardHomeScreen', () => {
     expect(routerMock.push).toHaveBeenCalledWith('/(app)/organizations/c1/animals/a1');
   });
 
+  it('V36: breeders / fields counts + tiles open the client lists (only with clinic.client.read)', async () => {
+    getSummary.mockResolvedValue(
+      summary({
+        permissions: { ...all, canViewClients: true, canManageClients: true },
+        clients: { breeders: 3, fields: 2 },
+      }),
+    );
+    renderWithProviders(<ClinicDashboardHomeScreen />);
+    await waitFor(() => expect(screen.getByText('الإدارة الطبية')).toBeOnTheScreen());
+    expect(screen.getByText('الخدمات والتواصل')).toBeOnTheScreen();
+    expect(screen.getByText('إدارة العيادة')).toBeOnTheScreen();
+    fireEvent.press(screen.getByTestId('tile-breeders'));
+    expect(routerMock.push).toHaveBeenCalledWith('/(app)/clinic-dashboard/c1/clients?kind=BREEDER');
+    fireEvent.press(screen.getByTestId('tile-fields'));
+    expect(routerMock.push).toHaveBeenCalledWith('/(app)/clinic-dashboard/c1/clients?kind=FIELD');
+  });
+
+  it('V36: no breeders / fields entry without clinic.client.read', async () => {
+    renderWithProviders(<ClinicDashboardHomeScreen />);
+    await waitFor(() => expect(screen.getByText('عيادة الرحمة')).toBeOnTheScreen());
+    expect(screen.queryByTestId('tile-breeders')).toBeNull();
+    expect(screen.queryByTestId('tile-fields')).toBeNull();
+  });
+
   it('hides sections the backend withholds (e.g. STAFF: no animals / medical / broadcast)', async () => {
     getSummary.mockResolvedValue(
       summary({

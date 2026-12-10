@@ -3,6 +3,12 @@ export default {
   tagline: 'منصة الرعاية البيطرية',
   splashTagline: 'رعاية بيطرية متكاملة بلمسة واحدة',
   comingSoon: 'هذه الميزة ستتوفر قريباً.',
+  navigation: {
+    pressBackAgainToExit: 'اضغط رجوع مرة أخرى للخروج من التطبيق',
+  },
+  pagination: {
+    loadMoreFailed: 'تعذّر تحميل المزيد.',
+  },
   animalSections: {
     PETS: 'الحيوانات الأليفة',
     SHEEP: 'الأغنام',

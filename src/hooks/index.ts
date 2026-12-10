@@ -13,3 +13,9 @@ export {
   type LocationErrorReason,
   type UseCurrentLocationResult,
 } from './useCurrentLocation';
+export {
+  useInfiniteLoadMore,
+  flattenUniqueById,
+  type InfiniteLoadMore,
+  type InfiniteLoadMoreSource,
+} from './useInfiniteLoadMore';

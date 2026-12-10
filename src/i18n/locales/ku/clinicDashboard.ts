@@ -17,6 +17,8 @@ const clinicDashboard: KuNamespace<'clinicDashboard'> = {
     activeAnimals: 'ئاژەڵەکان',
     followers: 'شوێنکەوتووان',
     rating: 'هەڵسەنگاندن',
+    breeders: 'بەخێوکەران',
+    fields: 'کێڵگەکان',
   },
   search: {
     placeholder: 'بە ناو بەدوای ئاژەڵێکدا بگەڕێ…',
@@ -33,8 +35,18 @@ const clinicDashboard: KuNamespace<'clinicDashboard'> = {
     title: 'دوایین ئاژەڵەکان',
     viewAll: 'بینینی هەموو',
   },
+  groups: {
+    medical: 'بەڕێوەبردنی پزیشکی',
+    store: 'فرۆشگا و داواکارییەکان',
+    services: 'خزمەتگوزاری و پەیوەندی',
+    management: 'بەڕێوەبردنی کلینیک',
+  },
   quick: {
+    clientLabs: 'تاقیکردنەوەکان',
+    medicalAlerts: 'ئاگادارییە پزیشکییەکان',
     title: 'دەستگەیشتنی خێرا',
+    breeders: 'بەخێوکەران',
+    fields: 'کێڵگەکان',
     animals: 'هەموو ئاژەڵەکان',
     appointments: 'ژوانەکان',
     conversations: 'گفتوگۆکان',
