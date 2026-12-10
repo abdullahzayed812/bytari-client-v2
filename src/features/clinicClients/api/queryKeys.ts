@@ -31,6 +31,5 @@ export const myClinicRelationKeys = {
   farms: () => [...myClinicRelationKeys.all, 'farms'] as const,
   records: (relationId: string, section: string) =>
     [...myClinicRelationKeys.all, 'records', relationId, section] as const,
-  counters: (relationId: string) =>
-    [...myClinicRelationKeys.all, 'counters', relationId] as const,
+  counters: (relationId: string) => [...myClinicRelationKeys.all, 'counters', relationId] as const,
 };
