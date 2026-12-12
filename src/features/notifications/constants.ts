@@ -122,6 +122,11 @@ export const NOTIFICATION_TYPE_META: Record<NotificationType, { icon: IconName; 
   CLINIC_LINK_ACCEPTED: { icon: 'checkmark-circle-outline', tone: 'success' },
   CLINIC_LINK_DECLINED: { icon: 'close-circle-outline', tone: 'danger' },
   CLINIC_CLIENT_LEFT: { icon: 'exit-outline', tone: 'warning' },
+  OFFICE_LINK_REQUESTED: { icon: 'link-outline', tone: 'info' },
+  OFFICE_LINK_ACCEPTED: { icon: 'checkmark-circle-outline', tone: 'success' },
+  OFFICE_LINK_DECLINED: { icon: 'close-circle-outline', tone: 'danger' },
+  OFFICE_CUSTOMER_LEFT: { icon: 'exit-outline', tone: 'warning' },
+  CLIENT_ACCOUNT_UPDATED: { icon: 'wallet-outline', tone: 'info' },
   CLINIC_RECORD_SHARED: { icon: 'document-text-outline', tone: 'info' },
   VACCINATION_ADDED: { icon: 'shield-checkmark-outline', tone: 'success' },
   VACCINATION_DUE: { icon: 'shield-checkmark-outline', tone: 'warning' },
@@ -549,6 +554,23 @@ function hrefByType(
     case 'CLINIC_CLIENT_LEFT': {
       const rid = id('relationId');
       return orgId && rid ? (Routes.clinicClientDetail(orgId, rid) as never) : Routes.organizations;
+    }
+
+    // Client accounts — offices (V47 / V17) and the client's debt section.
+    case 'OFFICE_LINK_REQUESTED':
+      return Routes.myOffices() as never;
+    case 'OFFICE_LINK_ACCEPTED':
+    case 'OFFICE_LINK_DECLINED':
+    case 'OFFICE_CUSTOMER_LEFT': {
+      const rid = id('relationId');
+      return orgId && rid
+        ? (Routes.officeCustomerDetail(orgId, rid) as never)
+        : Routes.organizations;
+    }
+    // A new posting on the client's account → their "الديون" (re-authorized there).
+    case 'CLIENT_ACCOUNT_UPDATED': {
+      const rid = id('relationId');
+      return rid ? (Routes.myAccount(rid) as never) : (Routes.myClinics('BREEDER') as never);
     }
 
     // Part 2: a clinic shared a record → that section of the relation (the

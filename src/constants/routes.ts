@@ -556,6 +556,27 @@ export const Routes = {
   /** Part 2 — the client's read-only view of one shared record section. */
   myClinicRecords: (relationId: string, section: string) =>
     `/(app)/my-clinics/records?relationId=${relationId}&section=${section}` as const,
+  /** Client accounts — "الديون" page of a clinic / office (debtors + total). */
+  orgDebts: (organizationId: string) => `/(app)/org-accounts/${organizationId}` as const,
+  /** "تسديد دين" — the debts page with the payment form open. */
+  orgDebtsPay: (organizationId: string) => `/(app)/org-accounts/${organizationId}?pay=1` as const,
+  orgClientAccount: (organizationId: string, clientId: string, action?: 'pay' | 'charge') =>
+    `/(app)/org-accounts/${organizationId}/${clientId}${action ? `?action=${action}` : ''}` as const,
+  orgClientLedger: (organizationId: string, clientId: string) =>
+    `/(app)/org-accounts/${organizationId}/ledger?clientId=${clientId}` as const,
+  orgClientStatement: (organizationId: string, clientId: string) =>
+    `/(app)/org-accounts/${organizationId}/statement?clientId=${clientId}` as const,
+  /** The client's own account with one clinic / office. */
+  myAccount: (relationId: string) => `/(app)/my-accounts/${relationId}` as const,
+  myAccountPayments: (relationId: string) => `/(app)/my-accounts/${relationId}/payments` as const,
+  myAccountStatement: (relationId: string) => `/(app)/my-accounts/${relationId}/statement` as const,
+  /** V47 office customers ("الزبائن"). */
+  officeCustomers: (organizationId: string, archived?: boolean) =>
+    `/(app)/office-customers/${organizationId}${archived ? '?archived=1' : ''}` as const,
+  officeCustomerDetail: (organizationId: string, clientId: string) =>
+    `/(app)/office-customers/${organizationId}/${clientId}` as const,
+  /** V17 "مكاتبي البيطرية" — the customer's offices. */
+  myOffices: () => `/(app)/my-clinics?kind=CUSTOMER` as const,
   clinicReminders: (organizationId: string) =>
     `/(app)/clinic-dashboard/${organizationId}/reminders` as const,
   orgAnimalMedicalHistory: (organizationId: string, animalId: string) =>

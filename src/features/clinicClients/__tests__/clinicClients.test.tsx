@@ -77,14 +77,29 @@ describe('clinic clients — pure helpers', () => {
   it('clinic tiles skip viewer-only + unbuilt sections; ≤4 shortcuts; viewer tiles only what exists', () => {
     const all = sections({ contact: { quick: true }, owner_info: { shared: true } });
     const records = ['vacc', 'treat', 'animals', 'exam', 'lab', 'appoint', 'remind', 'rx', 'files'];
-    expect(clinicTiles(all).map((s) => s.key)).toEqual(['contact', ...records, 'notes']);
+    // Client accounts: "الديون", "تسجيل تسديد", "كشف الحساب" are real tiles now.
+    expect(clinicTiles(all).map((s) => s.key)).toEqual([
+      'contact',
+      'vacc',
+      'treat',
+      'debt',
+      ...records.slice(2),
+      'notes',
+      'finpay',
+      'finstatement',
+    ]);
     // A member who may not read records gets no dead record tiles.
     expect(clinicTiles(all, (k) => k === 'contact').map((s) => s.key)).toEqual(['contact']);
     expect(quickTiles(sections()).length).toBeLessThanOrEqual(4);
     // Notes are never a viewer tile (never shared).
     expect(viewerTiles(all).map((s) => s.key)).toEqual([
       'contact',
-      ...records,
+      'vacc',
+      'treat',
+      'debt',
+      ...records.slice(2),
+      'finstatement',
+      'owner_payments',
       'owner_info',
       'owner_catalog',
       'owner_orders',

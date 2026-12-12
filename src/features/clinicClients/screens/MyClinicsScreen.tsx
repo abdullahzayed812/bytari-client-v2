@@ -29,7 +29,10 @@ export default function MyClinicsScreen() {
   const { t } = useTranslation('clinicClients');
   const toast = useToast();
   const params = useLocalSearchParams<{ kind?: string; farmId?: string }>();
-  const kind: ClinicClientKind = params.kind === 'FIELD' ? 'FIELD' : 'BREEDER';
+  const kind: ClinicClientKind =
+    params.kind === 'FIELD' ? 'FIELD' : params.kind === 'CUSTOMER' ? 'CUSTOMER' : 'BREEDER';
+  const { t: ta } = useTranslation('clientAccounts');
+  const isOffice = kind === 'CUSTOMER';
 
   const farms = useMyFarms(kind === 'FIELD');
   const [farmId, setFarmId] = useState<string | undefined>(params.farmId);
@@ -38,7 +41,7 @@ export default function MyClinicsScreen() {
   }, [kind, farmId, farms.data]);
   const farm = farms.data?.find((f) => f.id === farmId);
 
-  const relations = useMyClinicRelations(kind, farmId, kind === 'BREEDER' || Boolean(farmId));
+  const relations = useMyClinicRelations(kind, farmId, kind !== 'FIELD' || Boolean(farmId));
   const { respond } = useMyClinicRelationMutations();
 
   const all = relations.data ?? [];
@@ -59,7 +62,11 @@ export default function MyClinicsScreen() {
       },
     );
 
-  const title = kind === 'FIELD' ? t('viewer.fieldTitle') : t('viewer.breederTitle');
+  const title = isOffice
+    ? ta('offices.title')
+    : kind === 'FIELD'
+      ? t('viewer.fieldTitle')
+      : t('viewer.breederTitle');
   const noFarms = kind === 'FIELD' && farms.data && farms.data.length === 0;
 
   return (
@@ -130,7 +137,9 @@ export default function MyClinicsScreen() {
               <Card key={r.relationId} variant="accent" padding="md">
                 <ClinicRow relation={r} />
                 <Caption style={{ marginTop: theme.spacing.sm }}>
-                  {t('viewer.invitationBody', { clinic: r.clinic.name })}
+                  {isOffice
+                    ? ta('offices.invitationBody', { office: r.clinic.name })
+                    : t('viewer.invitationBody', { clinic: r.clinic.name })}
                 </Caption>
                 <Row gap="sm" style={{ marginTop: theme.spacing.md }}>
                   <View style={{ flex: 1 }}>
@@ -159,9 +168,15 @@ export default function MyClinicsScreen() {
         {relations.data && !noFarms ? (
           linked.length === 0 && pending.length === 0 ? (
             <EmptyState
-              icon="medkit-outline"
-              title={t('viewer.empty')}
-              message={kind === 'FIELD' ? t('viewer.fieldEmptyHint') : t('viewer.emptyHint')}
+              icon={isOffice ? 'storefront-outline' : 'medkit-outline'}
+              title={isOffice ? ta('offices.empty') : t('viewer.empty')}
+              message={
+                isOffice
+                  ? ta('offices.emptyHint')
+                  : kind === 'FIELD'
+                    ? t('viewer.fieldEmptyHint')
+                    : t('viewer.emptyHint')
+              }
             />
           ) : (
             <View style={{ rowGap: theme.spacing.sm }}>
@@ -182,7 +197,9 @@ export default function MyClinicsScreen() {
 
         {previous.length > 0 ? (
           <View style={{ rowGap: theme.spacing.sm }}>
-            <Text variant="bodyStrong">{t('viewer.previous')}</Text>
+            <Text variant="bodyStrong">
+              {isOffice ? ta('offices.previous') : t('viewer.previous')}
+            </Text>
             <Caption>{t('viewer.previousHint')}</Caption>
             {previous.map((r) => (
               <Card
@@ -213,6 +230,8 @@ export function ClinicRow({
   previous?: boolean;
 }) {
   const { t } = useTranslation('clinicClients');
+  const { t: ta } = useTranslation('clientAccounts');
+  const office = r.kind === 'CUSTOMER' || r.clinic.type === 'VETERINARY_OFFICE';
   return (
     <Row gap="md">
       <Avatar uri={r.clinic.logoUrl} name={r.clinic.name} size="avatarMd" />
@@ -225,7 +244,13 @@ export function ClinicRow({
           <Badge
             size="sm"
             tone={previous ? 'neutral' : 'primary'}
-            label={previous ? t('viewer.previousBadge') : t('viewer.clinicTag')}
+            label={
+              previous
+                ? t('viewer.previousBadge')
+                : office
+                  ? ta('offices.officeTag')
+                  : t('viewer.clinicTag')
+            }
           />
         </View>
       </View>

@@ -149,6 +149,20 @@ export const OFFICE_PERMISSION_GROUPS = [
     key: 'store_orders',
     permissions: ['store.order.read', 'store.order.manage'],
   },
+  // V47 — customers ("الزبائن") and their accounts ("الديون" / "تسديد دين").
+  {
+    key: 'office_customers',
+    permissions: ['office.customer.read', 'office.customer.manage'],
+  },
+  {
+    key: 'client_accounts',
+    permissions: [
+      'client.account.read',
+      'client.account.charge',
+      'client.account.payment',
+      'client.account.reverse',
+    ],
+  },
   {
     key: 'followers',
     permissions: ['organization.broadcast.send'],
@@ -206,6 +220,16 @@ export const CLINIC_PERMISSION_GROUPS = [
       'clinic.medical.lab.request',
       'clinic.medical.lab.result',
       'clinic.medical.notes.read',
+    ],
+  },
+  // Breeder / field accounts — debts, payments, statements.
+  {
+    key: 'client_accounts',
+    permissions: [
+      'client.account.read',
+      'client.account.charge',
+      'client.account.payment',
+      'client.account.reverse',
     ],
   },
   // Clinic Store — products + incoming orders (same keys as an office's).
@@ -452,6 +476,15 @@ export interface OrgCapabilities {
   canViewStoreOrders: boolean;
   /** Clinic / office store — change an order's status (`store.order.manage`). */
   canManageStoreOrders: boolean;
+  /** Client accounts — debts, payments, statements (`client.account.*`). */
+  canViewClientAccounts: boolean;
+  canChargeClientAccounts: boolean;
+  canRecordClientPayments: boolean;
+  /** Reversing a posted entry — no role by default (owner / explicit grant). */
+  canReverseClientEntries: boolean;
+  /** V47 office customers (`office.customer.read` / `.manage`). */
+  canViewOfficeCustomers: boolean;
+  canManageOfficeCustomers: boolean;
 }
 
 /**
@@ -520,6 +553,14 @@ export function orgCapabilities(
     // (known only through `myPermissions`).
     canViewStoreOrders: privileged,
     canManageStoreOrders: privileged,
+    // Mirrors the server role grants: vets + staff run collections; reversal
+    // stays owner-only unless explicitly granted.
+    canViewClientAccounts: privileged || isVet || isStaff,
+    canChargeClientAccounts: privileged || isVet || isStaff,
+    canRecordClientPayments: privileged || isVet || isStaff,
+    canReverseClientEntries: privileged,
+    canViewOfficeCustomers: privileged || isVet || isStaff,
+    canManageOfficeCustomers: privileged || isVet || isStaff,
   };
 }
 
@@ -585,6 +626,12 @@ function capabilitiesFromPermissions(
     canSendBroadcast: has('organization.broadcast.send'),
     canViewStoreOrders: has('store.order.read'),
     canManageStoreOrders: has('store.order.manage'),
+    canViewClientAccounts: has('client.account.read'),
+    canChargeClientAccounts: has('client.account.charge'),
+    canRecordClientPayments: has('client.account.payment'),
+    canReverseClientEntries: has('client.account.reverse'),
+    canViewOfficeCustomers: has('office.customer.read'),
+    canManageOfficeCustomers: has('office.customer.manage'),
   };
 }
 

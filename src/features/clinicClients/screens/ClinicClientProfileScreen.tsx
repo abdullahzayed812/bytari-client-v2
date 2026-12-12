@@ -28,11 +28,11 @@ import {
   ContactSheet,
   SectionTile,
 } from '../components';
-import { clinicTiles } from '../constants';
+import { ACCOUNT_SECTIONS, clinicTiles } from '../constants';
 import { clinicClientErrorMessage } from '../errors';
 import { useClinicClient, useClinicClientMutations } from '../hooks';
 import { isRecordSection, recordAccess } from '../recordAccess';
-import type { ClinicClient } from '../types';
+import type { ClinicClientSectionKey, ClinicClient } from '../types';
 
 /**
  * Route `/clinic-dashboard/[organizationId]/clients/[clientId]` — the full
@@ -85,10 +85,22 @@ export default function ClinicClientProfileScreen() {
   }
 
   const archived = Boolean(c.archivedAt);
-  const tiles = clinicTiles(
-    c.sections,
-    (key) => !isRecordSection(key) || recordAccess(perms, key).read,
+  // Account tiles need `client.account.read`; "تسجيل تسديد" needs `.payment`.
+  const canOpenAccount = (key: ClinicClientSectionKey) =>
+    key === 'finpay' ? Boolean(perms?.canRecordPayments) : Boolean(perms?.canViewAccounts);
+  const tiles = clinicTiles(c.sections, (key) =>
+    ACCOUNT_SECTIONS.has(key)
+      ? canOpenAccount(key)
+      : !isRecordSection(key) || recordAccess(perms, key).read,
   );
+  const openTile = (key: ClinicClientSectionKey) => {
+    if (key === 'debt') router.push(Routes.orgClientAccount(orgId, c.id) as never);
+    else if (key === 'finpay') router.push(Routes.orgClientAccount(orgId, c.id, 'pay') as never);
+    else if (key === 'finstatement') router.push(Routes.orgClientStatement(orgId, c.id) as never);
+    else if (isRecordSection(key))
+      router.push(Routes.clinicClientRecords(orgId, c.id, key) as never);
+    else setContact(true);
+  };
   const canResend = !archived || c.archiveReason !== 'CLINIC';
   const resend = () => {
     if (c.kind === 'FIELD' && c.farm) {
@@ -141,15 +153,7 @@ export default function ClinicClientProfileScreen() {
           </Row>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.sm }}>
             {tiles.map((s) => (
-              <SectionTile
-                key={s.key}
-                sectionKey={s.key}
-                onPress={() =>
-                  isRecordSection(s.key)
-                    ? router.push(Routes.clinicClientRecords(orgId, c.id, s.key) as never)
-                    : setContact(true)
-                }
-              />
+              <SectionTile key={s.key} sectionKey={s.key} onPress={() => openTile(s.key)} />
             ))}
           </View>
         </View>
@@ -169,7 +173,13 @@ export default function ClinicClientProfileScreen() {
                   leftIcon="options-outline"
                   label={t('profile.customize')}
                   onPress={() =>
-                    router.push(Routes.clinicClientSettings(orgId, c.kind, c.id) as never)
+                    router.push(
+                      Routes.clinicClientSettings(
+                        orgId,
+                        c.kind as 'BREEDER' | 'FIELD',
+                        c.id,
+                      ) as never,
+                    )
                   }
                 />
               </>

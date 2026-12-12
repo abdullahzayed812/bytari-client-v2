@@ -33,6 +33,7 @@ export default function PetOwnerSettingsScreen() {
   const { t } = useTranslation('settings');
   const { t: tn } = useTranslation('nav');
   const { t: tClinics } = useTranslation('clinicClients');
+  const { t: tAcc } = useTranslation('clientAccounts');
 
   const language = usePreferencesStore((s) => s.language);
   const setLanguagePref = usePreferencesStore((s) => s.setLanguage);
@@ -145,6 +146,14 @@ export default function PetOwnerSettingsScreen() {
           label={tClinics('viewer.entry')}
           sublabel={tClinics('viewer.entryHint')}
           onPress={() => router.push(Routes.myClinics('BREEDER') as never)}
+        />
+
+        {/* مكاتبي البيطرية — offices that keep the user as a customer (V17) */}
+        <Row
+          icon="storefront-outline"
+          label={tAcc('offices.title')}
+          sublabel={tAcc('offices.entryHint')}
+          onPress={() => router.push(Routes.myOffices() as never)}
         />
 
         {/* مظهر التطبيق */}

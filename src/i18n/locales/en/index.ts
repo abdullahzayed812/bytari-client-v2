@@ -1,5 +1,7 @@
 import type { TranslationResources } from '../ar';
 
+import clientAccounts from './clientAccounts';
+
 /**
  * English resources — structurally identical to `ar` (typed by
  * `TranslationResources`), so a missing key is a compile error. English is a
@@ -3278,6 +3280,8 @@ export const en: TranslationResources = {
       clinic_appointments: 'Appointments',
       clinic_clients: 'Breeders & fields',
       clinic_client_medical: 'Breeder & field medical records',
+      client_accounts: 'Client accounts & debts',
+      office_customers: 'Office customers',
       store_orders: 'Store orders',
       farm_batches: 'Batches',
       farm_daily_records: 'Daily records',
@@ -3479,6 +3483,30 @@ export const en: TranslationResources = {
       'clinic.medical.notes.read': {
         label: 'Private notes',
         hint: 'View and write the clinic’s private notes.',
+      },
+      'client.account.read': {
+        label: 'View accounts & debts',
+        hint: 'See client balances, statements and payments.',
+      },
+      'client.account.charge': {
+        label: 'Record a debt',
+        hint: 'Add a new debt to a client account.',
+      },
+      'client.account.payment': {
+        label: 'Record a payment',
+        hint: 'Record an amount paid by the client.',
+      },
+      'client.account.reverse': {
+        label: 'Reverse an entry',
+        hint: 'Cancel a posted entry with a reversing entry (the original stays).',
+      },
+      'office.customer.read': {
+        label: 'View customers',
+        hint: 'See the office customer list and profiles.',
+      },
+      'office.customer.manage': {
+        label: 'Manage customers',
+        hint: 'Add, edit, archive and link customers to the app.',
       },
       'clinic.appointment.manage': {
         label: 'Manage appointments',
@@ -5916,6 +5944,7 @@ export const en: TranslationResources = {
       deleted: 'Appointment deleted.',
     },
   },
+  clientAccounts,
   clinicClients: {
     kinds: {
       BREEDER: {
@@ -7465,6 +7494,26 @@ export const en: TranslationResources = {
       CLINIC_CLIENT_LEFT: {
         title: 'Left the clinic',
         body: 'A breeder or field left the clinic.',
+      },
+      OFFICE_LINK_REQUESTED: {
+        title: 'Link request from a veterinary office',
+        body: 'A veterinary office asked to link its file about you to your account. You can accept or decline.',
+      },
+      OFFICE_LINK_ACCEPTED: {
+        title: 'Link accepted',
+        body: 'The customer linked their file to their account.',
+      },
+      OFFICE_LINK_DECLINED: {
+        title: 'Link declined',
+        body: 'The customer declined the link request.',
+      },
+      OFFICE_CUSTOMER_LEFT: {
+        title: 'Customer left',
+        body: 'A customer left the office.',
+      },
+      CLIENT_ACCOUNT_UPDATED: {
+        title: 'Your account was updated',
+        body: 'A new entry was recorded on your account. Open Debts for details.',
       },
       VACCINATION_ADDED: {
         title: 'New vaccination added',

@@ -38,6 +38,7 @@ export const NAMESPACES = [
   'clinicAppointments',
   'clinicDashboard',
   'clinicClients',
+  'clientAccounts',
   'contact',
   'settings',
   'profile',

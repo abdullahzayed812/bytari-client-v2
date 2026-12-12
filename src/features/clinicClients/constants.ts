@@ -60,6 +60,19 @@ export const LOCKED_SECTIONS: Record<ClinicClientKind, ReadonlySet<ClinicClientS
     'finbill',
   ]),
   FIELD: new Set(['notes', 'finpay', 'finbill']),
+  CUSTOMER: new Set([
+    'animals',
+    'vacc',
+    'treat',
+    'exam',
+    'lab',
+    'rx',
+    'files',
+    'notes',
+    'remind',
+    'finpay',
+    'finbill',
+  ]),
 };
 
 export const MAX_QUICK_SECTIONS = 4;
@@ -83,6 +96,10 @@ export const CLINIC_IMPLEMENTED_SECTIONS: ReadonlySet<ClinicClientSectionKey> = 
   'rx',
   'files',
   'notes',
+  // Client accounts — "الديون", "تسجيل تسديد", "كشف الحساب".
+  'debt',
+  'finpay',
+  'finstatement',
 ]);
 export const VIEWER_IMPLEMENTED_SECTIONS: ReadonlySet<ClinicClientSectionKey> = new Set([
   'contact',
@@ -99,6 +116,18 @@ export const VIEWER_IMPLEMENTED_SECTIONS: ReadonlySet<ClinicClientSectionKey> = 
   'remind',
   'rx',
   'files',
+  // Client accounts — the client's debts, payments and statement.
+  'debt',
+  'owner_payments',
+  'finstatement',
+]);
+
+/** Account sections: opened by the client-accounts screens (and gated by `client.account.read`). */
+export const ACCOUNT_SECTIONS: ReadonlySet<ClinicClientSectionKey> = new Set([
+  'debt',
+  'finpay',
+  'finstatement',
+  'owner_payments',
 ]);
 
 /**

@@ -485,6 +485,8 @@ export default {
     clinic_appointments: 'المواعيد',
     clinic_clients: 'المربون والحقول',
     clinic_client_medical: 'سجلات المربين والحقول الطبية',
+    client_accounts: 'حسابات العملاء والديون',
+    office_customers: 'زبائن المكتب',
     store_orders: 'طلبات المتجر',
     farm_batches: 'الدفعات',
     farm_daily_records: 'السجلات اليومية',
@@ -686,6 +688,30 @@ export default {
     'clinic.medical.notes.read': {
       label: 'الملاحظات الخاصة',
       hint: 'عرض وكتابة ملاحظات العيادة الخاصة.',
+    },
+    'client.account.read': {
+      label: 'عرض الحسابات والديون',
+      hint: 'عرض أرصدة العملاء وكشوف الحساب والتسديدات.',
+    },
+    'client.account.charge': {
+      label: 'تسجيل دين',
+      hint: 'إضافة دين جديد على حساب عميل.',
+    },
+    'client.account.payment': {
+      label: 'تسجيل تسديد',
+      hint: 'تسجيل مبلغ مسدد من العميل.',
+    },
+    'client.account.reverse': {
+      label: 'عكس قيد',
+      hint: 'إلغاء قيد مسجل بقيد عكسي (يبقى السجل الأصلي).',
+    },
+    'office.customer.read': {
+      label: 'عرض الزبائن',
+      hint: 'عرض قائمة زبائن المكتب وملفاتهم.',
+    },
+    'office.customer.manage': {
+      label: 'إدارة الزبائن',
+      hint: 'إضافة الزبائن وتعديلهم وأرشفتهم وربطهم بالتطبيق.',
     },
     'clinic.appointment.manage': {
       label: 'إدارة المواعيد',

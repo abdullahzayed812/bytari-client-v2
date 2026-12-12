@@ -23,8 +23,11 @@ export function ClientCard({
   onOpen,
   onSection,
   canOpen,
+  tag,
 }: {
   client: ClinicClient;
+  /** Chip text in place of the animal types (office customers: "نوع المستخدم"). */
+  tag?: string | null;
   onOpen: () => void;
   onSection: (key: ClinicClientSectionKey) => void;
   /** Hide tiles the caller may not open (Part 2 record permissions). */
@@ -51,7 +54,7 @@ export function ClientCard({
               {client.displayName}
             </Text>
             <Row gap="xs" style={{ flexWrap: 'wrap' }}>
-              {client.animalTypes ? (
+              {(tag ?? client.animalTypes) ? (
                 <View
                   style={{
                     paddingHorizontal: theme.spacing.sm,
@@ -61,7 +64,7 @@ export function ClientCard({
                   }}
                 >
                   <Caption color="primary" numberOfLines={1}>
-                    {client.animalTypes}
+                    {tag ?? client.animalTypes}
                   </Caption>
                 </View>
               ) : null}

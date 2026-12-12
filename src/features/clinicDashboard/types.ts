@@ -36,6 +36,11 @@ export interface ClinicDashboardPermissions {
   /** Breeders + fields (`clinic.client.read` / `.manage`). */
   canViewClients?: boolean;
   canManageClients?: boolean;
+  /** Breeder / field accounts (`client.account.*`). */
+  canViewAccounts?: boolean;
+  canChargeAccounts?: boolean;
+  canRecordPayments?: boolean;
+  canReverseEntries?: boolean;
   /** Part 2 — breeder / field medical records (`clinic.medical.*`). */
   canViewClientRecords?: boolean;
   canCreateClientRecords?: boolean;

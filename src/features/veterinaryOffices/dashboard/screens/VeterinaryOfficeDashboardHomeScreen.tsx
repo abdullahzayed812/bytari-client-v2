@@ -117,6 +117,7 @@ export default function VeterinaryOfficeDashboardHomeScreen() {
   const { t } = useTranslation('veterinaryOfficeDashboard');
   const { t: tOffice } = useTranslation('veterinaryOffices');
   const { t: tStore } = useTranslation('organizationStore');
+  const { t: tAcc } = useTranslation('clientAccounts');
   const toast = useToast();
   const { organizationId } = useLocalSearchParams<{ organizationId: string }>();
   const orgId = organizationId ?? '';
@@ -375,6 +376,28 @@ export default function VeterinaryOfficeDashboardHomeScreen() {
                       {t('home.quickActionsTitle')}
                     </Text>
                     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.md }}>
+                      {/* V47 — customers, their debts and "تسديد دين". */}
+                      {orgCaps.canViewOfficeCustomers ? (
+                        <QuickAction
+                          icon="people-circle-outline"
+                          label={tAcc('tiles.customers')}
+                          onPress={() => router.push(Routes.officeCustomers(orgId) as never)}
+                        />
+                      ) : null}
+                      {orgCaps.canViewClientAccounts ? (
+                        <QuickAction
+                          icon="wallet-outline"
+                          label={tAcc('tiles.debts')}
+                          onPress={() => router.push(Routes.orgDebts(orgId) as never)}
+                        />
+                      ) : null}
+                      {orgCaps.canRecordClientPayments ? (
+                        <QuickAction
+                          icon="cash-outline"
+                          label={tAcc('tiles.payDebt')}
+                          onPress={() => router.push(Routes.orgDebtsPay(orgId) as never)}
+                        />
+                      ) : null}
                       {orgCaps.canEditOrganization ? (
                         <QuickAction
                           icon="settings-outline"

@@ -51,6 +51,7 @@ export default function ClinicDashboardHomeScreen() {
   const theme = useTheme();
   const { t } = useTranslation('clinicDashboard');
   const { t: tStore } = useTranslation('organizationStore');
+  const { t: tAcc } = useTranslation('clientAccounts');
   const { organizationId } = useLocalSearchParams<{ organizationId: string }>();
   const orgId = organizationId ?? '';
 
@@ -461,6 +462,28 @@ export default function ClinicDashboardHomeScreen() {
               </>
             ) : null}
           </TileGroup>
+
+          {/* --- الحسابات: breeder / field debts and payments -------- */}
+          {perms?.canViewAccounts ? (
+            <TileGroup title={tAcc('tiles.group')}>
+              <DashboardTile
+                testID="tile-debts"
+                icon="wallet-outline"
+                tone={TONES.amber}
+                label={tAcc('tiles.debts')}
+                onPress={() => go(Routes.orgDebts(orgId))}
+              />
+              {perms.canRecordPayments ? (
+                <DashboardTile
+                  testID="tile-pay-debt"
+                  icon="cash-outline"
+                  tone={TONES.mint}
+                  label={tAcc('tiles.payDebt')}
+                  onPress={() => go(Routes.orgDebtsPay(orgId))}
+                />
+              ) : null}
+            </TileGroup>
+          ) : null}
 
           {/* --- المتجر والطلبات (Clinic Store) ---------------------- */}
           {storeOn &&

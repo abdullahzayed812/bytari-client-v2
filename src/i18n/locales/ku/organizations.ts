@@ -499,6 +499,8 @@ const organizations: KuNamespace<'organizations'> = {
     clinic_appointments: 'چاوپێکەوتنەکان',
     clinic_clients: 'بەخێوکەران و کێڵگەکان',
     clinic_client_medical: 'تۆمارە پزیشکییەکانی بەخێوکەران و کێڵگەکان',
+    client_accounts: 'هەژماری کڕیاران و قەرزەکان',
+    office_customers: 'کڕیارانی نووسینگە',
     store_orders: 'داواکارییەکانی فرۆشگا',
     farm_batches: 'دەستەکان',
     farm_daily_records: 'تۆمارە ڕۆژانەکان',
@@ -700,6 +702,30 @@ const organizations: KuNamespace<'organizations'> = {
     'clinic.medical.notes.read': {
       label: 'تێبینی تایبەت',
       hint: 'بینین و نووسینی تێبینییە تایبەتەکانی کلینیک.',
+    },
+    'client.account.read': {
+      label: 'بینینی هەژمار و قەرزەکان',
+      hint: 'بینینی باڵانسی کڕیاران و کەشفی حیساب و پارەدانەکان.',
+    },
+    'client.account.charge': {
+      label: 'تۆمارکردنی قەرز',
+      hint: 'زیادکردنی قەرزێکی نوێ بۆ هەژماری کڕیار.',
+    },
+    'client.account.payment': {
+      label: 'تۆمارکردنی پارەدان',
+      hint: 'تۆمارکردنی بڕە پارەیەک کە کڕیار دایناوە.',
+    },
+    'client.account.reverse': {
+      label: 'هەڵوەشاندنەوەی تۆمار',
+      hint: 'هەڵوەشاندنەوەی تۆمارێک بە تۆمارێکی پێچەوانە (ڕەسەنەکە دەمێنێت).',
+    },
+    'office.customer.read': {
+      label: 'بینینی کڕیاران',
+      hint: 'بینینی لیست و فایلی کڕیارانی نووسینگە.',
+    },
+    'office.customer.manage': {
+      label: 'بەڕێوەبردنی کڕیاران',
+      hint: 'زیادکردن، دەستکاری، ئەرشیفکردن و بەستنەوەی کڕیاران بە ئەپەکە.',
     },
     'clinic.appointment.manage': {
       label: 'بەڕێوەبردنی چاوپێکەوتنەکان',

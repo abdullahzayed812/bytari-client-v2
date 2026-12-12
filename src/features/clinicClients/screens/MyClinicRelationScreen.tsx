@@ -17,6 +17,7 @@ import { SafeAreaScreen } from '@/components/layout';
 import { AppHeader } from '@/components/navigation';
 import { Caption, Text } from '@/components/typography';
 import { Routes } from '@/constants/routes';
+import { useMyAccount } from '@/features/clientAccounts/hooks';
 import { isRTL } from '@/lib/rtl';
 import { ApiError } from '@/services/api';
 import { useTheme } from '@/theme';
@@ -48,11 +49,17 @@ export default function MyClinicRelationScreen() {
   const current = query.data?.linkStatus === 'LINKED' && !query.data.previous;
   // Unread shared records + items due within 7 days, per section (design counters).
   const counters = useViewerCounters(relationId ?? '', current);
+  // The debt section's unread postings (only fetched when the clinic shares it).
+  const debtShared = current && Boolean(query.data?.sections.some((s) => s.key === 'debt'));
+  const account = useMyAccount(relationId, debtShared);
   const badgeFor = (key: ClinicClientSectionKey): number | undefined => {
+    if (key === 'debt') return account.data?.unread ? account.data.unread : undefined;
     const c = counters.data?.find((x) => x.section === key);
     const n = c ? c.unread + c.due : 0;
     return n > 0 ? n : undefined;
   };
+  const { t: ta } = useTranslation('clientAccounts');
+  const isOffice = query.data?.kind === 'CUSTOMER';
 
   const r = query.data;
   if (query.error instanceof ApiError && query.error.status === 404) {
@@ -92,6 +99,15 @@ export default function MyClinicRelationScreen() {
       case 'owner_orders':
         router.push(Routes.orgStoreOrders);
         return;
+      case 'debt':
+        router.push(Routes.myAccount(r.relationId) as never);
+        return;
+      case 'owner_payments':
+        router.push(Routes.myAccountPayments(r.relationId) as never);
+        return;
+      case 'finstatement':
+        router.push(Routes.myAccountStatement(r.relationId) as never);
+        return;
       default:
         if (isRecordSection(key)) router.push(Routes.myClinicRecords(r.relationId, key) as never);
     }
@@ -122,7 +138,7 @@ export default function MyClinicRelationScreen() {
               size="sm"
               variant="danger"
               leftIcon="exit-outline"
-              label={t('viewer.leave')}
+              label={isOffice ? ta('offices.leave') : t('viewer.leave')}
               onPress={() => setConfirmLeave(true)}
             />
           </View>
@@ -165,9 +181,9 @@ export default function MyClinicRelationScreen() {
       />
       <ConfirmationDialog
         visible={confirmLeave}
-        title={t('viewer.leaveTitle')}
-        message={t('viewer.leaveBody')}
-        confirmLabel={t('viewer.leave')}
+        title={isOffice ? ta('offices.leaveTitle') : t('viewer.leaveTitle')}
+        message={isOffice ? ta('offices.leaveBody') : t('viewer.leaveBody')}
+        confirmLabel={isOffice ? ta('offices.leave') : t('viewer.leave')}
         cancelLabel={tc('actions.cancel')}
         destructive
         loading={leave.isPending}

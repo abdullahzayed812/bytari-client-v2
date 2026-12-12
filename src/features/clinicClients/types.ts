@@ -6,7 +6,16 @@
  *   /organizations/:organizationId/clinic-clients*   (clinic side)
  *   /me/clinic-relations*                            (client side)
  */
-export type ClinicClientKind = 'BREEDER' | 'FIELD';
+export type ClinicClientKind = 'BREEDER' | 'FIELD' | 'CUSTOMER';
+/** V47 office customer "نوع المستخدم" (CUSTOMER only). */
+export const OFFICE_CUSTOMER_TYPES = [
+  'VETERINARIAN',
+  'FIELD_OWNER',
+  'BREEDER',
+  'VET_OFFICE',
+  'OTHER',
+] as const;
+export type OfficeCustomerType = (typeof OFFICE_CUSTOMER_TYPES)[number];
 export type ClinicClientLinkStatus = 'UNLINKED' | 'PENDING' | 'LINKED' | 'DECLINED' | 'LEFT';
 export type ClinicClientArchiveReason = 'CLINIC' | 'CLIENT_LEFT' | 'LINK_DECLINED';
 
@@ -52,6 +61,8 @@ export interface ClinicClient {
   phone: string | null;
   address: string | null;
   animalTypes: string | null;
+  /** CUSTOMER only — the office's "نوع المستخدم". */
+  customerType?: OfficeCustomerType | null;
   /** Internal — clinic only. */
   clinicNote: string | null;
   photoUrl: string | null;
@@ -113,6 +124,8 @@ export interface ClientRelation {
     address: string | null;
     phone: string | null;
     logoUrl: string | null;
+    /** CLINIC or VETERINARY_OFFICE. */
+    type?: string;
   };
   farm: { id: string; name: string; publicCode: string } | null;
   sections: SectionSetting[];

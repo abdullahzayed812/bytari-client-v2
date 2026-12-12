@@ -2,6 +2,7 @@ import admin from './admin';
 import ads from './ads';
 import auth from './auth';
 import chat from './chat';
+import clientAccounts from './clientAccounts';
 import clinicAppointments from './clinicAppointments';
 import clinicClients from './clinicClients';
 import clinicDashboard from './clinicDashboard';
@@ -70,6 +71,7 @@ export const ar = {
   clinicAppointments,
   clinicDashboard,
   clinicClients,
+  clientAccounts,
   contact,
   settings,
   profile,
