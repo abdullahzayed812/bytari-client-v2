@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Share, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Button } from '@/components/actions';
-import { Alert, EmptyState, ErrorState, Loading } from '@/components/feedback';
+import { Alert, EmptyState, ErrorState, Loading, useToast } from '@/components/feedback';
 import { Row } from '@/components/layout';
 import { Caption, Text } from '@/components/typography';
 import { DateFieldInput, isValidIsoDate } from '@/features/farmShared';
+import { shareText } from '@/lib';
 import { useTheme } from '@/theme';
 import { formatDate } from '@/utils/format';
 
@@ -73,6 +74,8 @@ export function StatementBody({
   const theme = useTheme();
   const { t } = useTranslation('clientAccounts');
   const tt = t as unknown as (k: string) => string;
+  const { t: tc } = useTranslation('common');
+  const toast = useToast();
   const money = useMoney();
   const s = query.data;
   if (query.isLoading) return <Loading />;
@@ -99,7 +102,12 @@ export function StatementBody({
       `${t('statement.closing')}: ${money(s.closingBalance)}`,
       `${t('statement.current')}: ${money(s.currentBalance)}`,
     ];
-    void Share.share({ message: lines.join('\n') });
+    // Web without a share sheet → clipboard; never throws (see `shareText`).
+    void shareText(lines.join('\n')).then((outcome) => {
+      if (outcome === 'copied') toast.show({ tone: 'success', message: tc('share.copied') });
+      else if (outcome === 'unavailable')
+        toast.show({ tone: 'info', message: tc('share.unavailable') });
+    });
   };
 
   return (

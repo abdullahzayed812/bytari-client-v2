@@ -13,10 +13,11 @@ import { clientAccountsApi, myClientAccountsApi } from '../api';
 import { compareAmounts, groupDigits, normalizeAmount } from '../money';
 import OrgClientAccountScreen from '../screens/OrgClientAccountScreen';
 import OrgClientLedgerScreen from '../screens/OrgClientLedgerScreen';
-import { ViewerDebtScreen } from '../screens/ViewerScreens';
+import { ViewerDebtScreen, ViewerStatementScreen } from '../screens/ViewerScreens';
 import type { AccountEntry, OrgAccount, ViewerAccount } from '../types';
 
 jest.mock('expo-router', () => require('@/test-utils/routerMock').expoRouter);
+jest.mock('@/lib/share', () => ({ shareText: jest.fn() }));
 
 const org = (myRole: string, myPermissions?: string[]) =>
   ({ id: 'o1', type: 'CLINIC', name: 'عيادة الرحمة', myRole, myPermissions }) as never;
@@ -285,5 +286,31 @@ describe('ViewerDebtScreen — the client view', () => {
     mine.mockRejectedValue(new ApiError({ status: 404, code: 'NOT_FOUND', message: 'x' }));
     renderWithProviders(<ViewerDebtScreen />);
     await waitFor(() => expect(screen.getByText('هذا القسم غير متاح حالياً.')).toBeOnTheScreen());
+  });
+});
+
+describe('statement share', () => {
+  it('a device / browser without sharing shows a message instead of crashing', async () => {
+    const { shareText } = jest.requireMock('@/lib/share') as { shareText: jest.Mock };
+    shareText.mockResolvedValue('unavailable');
+    setSearchParams({ relationId: 'r1' });
+    jest.spyOn(myClinicRelationsApi, 'get').mockRejectedValue(new Error('x'));
+    jest.spyOn(myClientAccountsApi, 'statement').mockResolvedValue({
+      currency: 'IQD',
+      from: null,
+      to: null,
+      openingBalance: '0',
+      closingBalance: '5000',
+      currentBalance: '5000',
+      rows: [],
+      truncated: false,
+    });
+    renderWithProviders(<ViewerStatementScreen />);
+    await waitFor(() => expect(screen.getByText('مشاركة الكشف')).toBeOnTheScreen());
+    fireEvent.press(screen.getByText('مشاركة الكشف'));
+    await waitFor(() => expect(shareText).toHaveBeenCalled());
+    await waitFor(() =>
+      expect(screen.getByText('المشاركة غير مدعومة في هذا المتصفح')).toBeOnTheScreen(),
+    );
   });
 });
