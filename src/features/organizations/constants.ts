@@ -164,6 +164,20 @@ export const OFFICE_PERMISSION_GROUPS = [
     ],
   },
   {
+    key: 'inventory',
+    permissions: [
+      'inventory.item.read',
+      'inventory.item.manage',
+      'inventory.item.delete',
+      'inventory.cost.read',
+      'inventory.stock.adjust',
+    ],
+  },
+  {
+    key: 'sales',
+    permissions: ['sale.read', 'sale.create', 'sale.return'],
+  },
+  {
     key: 'followers',
     permissions: ['organization.broadcast.send'],
   },
@@ -231,6 +245,20 @@ export const CLINIC_PERMISSION_GROUPS = [
       'client.account.payment',
       'client.account.reverse',
     ],
+  },
+  {
+    key: 'inventory',
+    permissions: [
+      'inventory.item.read',
+      'inventory.item.manage',
+      'inventory.item.delete',
+      'inventory.cost.read',
+      'inventory.stock.adjust',
+    ],
+  },
+  {
+    key: 'sales',
+    permissions: ['sale.read', 'sale.create', 'sale.return'],
   },
   // Clinic Store — products + incoming orders (same keys as an office's).
   {
@@ -485,6 +513,18 @@ export interface OrgCapabilities {
   /** V47 office customers (`office.customer.read` / `.manage`). */
   canViewOfficeCustomers: boolean;
   canManageOfficeCustomers: boolean;
+  /** Private stock (`inventory.item.read` / `.manage` / `.delete`). */
+  canViewInventory: boolean;
+  canManageInventory: boolean;
+  canDeleteInventory: boolean;
+  /** Purchase prices — no role by default (owner / explicit grant). */
+  canViewInventoryCost: boolean;
+  /** Stock count correction — no role by default. */
+  canAdjustInventory: boolean;
+  /** Sales receipts + returns (`sale.read` / `.create` / `.return`). */
+  canViewSales: boolean;
+  canCreateSale: boolean;
+  canReturnSale: boolean;
 }
 
 /**
@@ -561,6 +601,16 @@ export function orgCapabilities(
     canReverseClientEntries: privileged,
     canViewOfficeCustomers: privileged || isVet || isStaff,
     canManageOfficeCustomers: privileged || isVet || isStaff,
+    // Mirrors the server role grants: vets + staff sell, return and keep
+    // stock; cost, count corrections and permanent delete stay with the owner.
+    canViewInventory: privileged || isVet || isStaff,
+    canManageInventory: privileged || isVet || isStaff,
+    canDeleteInventory: privileged,
+    canViewInventoryCost: privileged,
+    canAdjustInventory: privileged,
+    canViewSales: privileged || isVet || isStaff,
+    canCreateSale: privileged || isVet || isStaff,
+    canReturnSale: privileged || isVet || isStaff,
   };
 }
 
@@ -632,6 +682,14 @@ function capabilitiesFromPermissions(
     canReverseClientEntries: has('client.account.reverse'),
     canViewOfficeCustomers: has('office.customer.read'),
     canManageOfficeCustomers: has('office.customer.manage'),
+    canViewInventory: has('inventory.item.read'),
+    canManageInventory: has('inventory.item.manage'),
+    canDeleteInventory: has('inventory.item.delete'),
+    canViewInventoryCost: has('inventory.cost.read'),
+    canAdjustInventory: has('inventory.stock.adjust'),
+    canViewSales: has('sale.read'),
+    canCreateSale: has('sale.create'),
+    canReturnSale: has('sale.return'),
   };
 }
 

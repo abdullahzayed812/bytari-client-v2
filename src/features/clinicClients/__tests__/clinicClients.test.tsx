@@ -77,7 +77,8 @@ describe('clinic clients — pure helpers', () => {
   it('clinic tiles skip viewer-only + unbuilt sections; ≤4 shortcuts; viewer tiles only what exists', () => {
     const all = sections({ contact: { quick: true }, owner_info: { shared: true } });
     const records = ['vacc', 'treat', 'animals', 'exam', 'lab', 'appoint', 'remind', 'rx', 'files'];
-    // Client accounts: "الديون", "تسجيل تسديد", "كشف الحساب" are real tiles now.
+    // Client accounts ("الديون", "تسجيل تسديد", "كشف الحساب") and sales
+    // ("المواد المباعة", "الوصولات") are real tiles now.
     expect(clinicTiles(all).map((s) => s.key)).toEqual([
       'contact',
       'vacc',
@@ -85,6 +86,8 @@ describe('clinic clients — pure helpers', () => {
       'debt',
       ...records.slice(2),
       'notes',
+      'finitems',
+      'finreceipts',
       'finpay',
       'finstatement',
     ]);
@@ -98,6 +101,7 @@ describe('clinic clients — pure helpers', () => {
       'treat',
       'debt',
       ...records.slice(2),
+      'finreceipts',
       'finstatement',
       'owner_payments',
       'owner_info',

@@ -18,6 +18,7 @@ import { AppHeader } from '@/components/navigation';
 import { Caption, Heading, Text } from '@/components/typography';
 import { Routes } from '@/constants/routes';
 import { useClinicDashboard } from '@/features/clinicDashboard/hooks';
+import { useSalesCaps } from '@/features/sales/useSalesCaps';
 import { ApiError } from '@/services/api';
 import { useTheme } from '@/theme';
 
@@ -29,7 +30,7 @@ import {
   ProfileIdBadge,
   SectionTile,
 } from '../components';
-import { ACCOUNT_SECTIONS, clinicTiles } from '../constants';
+import { ACCOUNT_SECTIONS, SALES_SECTIONS, clinicTiles } from '../constants';
 import { clinicClientErrorMessage } from '../errors';
 import { useClinicClient, useClinicClientMutations } from '../hooks';
 import { isRecordSection, recordAccess } from '../recordAccess';
@@ -52,6 +53,7 @@ export default function ClinicClientProfileScreen() {
   const orgId = organizationId ?? '';
   const query = useClinicClient(orgId, clientId);
   const perms = useClinicDashboard(orgId).data?.permissions;
+  const sales = useSalesCaps(orgId);
   const canManage = Boolean(perms?.canManageClients);
   const m = useClinicClientMutations(orgId);
 
@@ -90,14 +92,18 @@ export default function ClinicClientProfileScreen() {
   const canOpenAccount = (key: ClinicClientSectionKey) =>
     key === 'finpay' ? Boolean(perms?.canRecordPayments) : Boolean(perms?.canViewAccounts);
   const tiles = clinicTiles(c.sections, (key) =>
-    ACCOUNT_SECTIONS.has(key)
-      ? canOpenAccount(key)
-      : !isRecordSection(key) || recordAccess(perms, key).read,
+    SALES_SECTIONS.has(key)
+      ? sales.canViewSales
+      : ACCOUNT_SECTIONS.has(key)
+        ? canOpenAccount(key)
+        : !isRecordSection(key) || recordAccess(perms, key).read,
   );
   const openTile = (key: ClinicClientSectionKey) => {
     if (key === 'debt') router.push(Routes.orgClientAccount(orgId, c.id) as never);
     else if (key === 'finpay') router.push(Routes.orgClientAccount(orgId, c.id, 'pay') as never);
     else if (key === 'finstatement') router.push(Routes.orgClientStatement(orgId, c.id) as never);
+    else if (key === 'finitems') router.push(Routes.orgClientItems(orgId, c.id) as never);
+    else if (key === 'finreceipts') router.push(Routes.orgReceipts(orgId, c.id) as never);
     else if (isRecordSection(key))
       router.push(Routes.clinicClientRecords(orgId, c.id, key) as never);
     else setContact(true);

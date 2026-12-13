@@ -108,6 +108,9 @@ export default function MyClinicRelationScreen() {
       case 'finstatement':
         router.push(Routes.myAccountStatement(r.relationId) as never);
         return;
+      case 'finreceipts':
+        router.push(Routes.myReceipts(r.relationId) as never);
+        return;
       default:
         if (isRecordSection(key)) router.push(Routes.myClinicRecords(r.relationId, key) as never);
     }

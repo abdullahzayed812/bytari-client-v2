@@ -1,0 +1,343 @@
+import { organizationsApi } from '@/features/organizations/api';
+import {
+  CLINIC_PERMISSION_GROUPS,
+  OFFICE_PERMISSION_GROUPS,
+  orgCapabilities,
+} from '@/features/organizations/constants';
+import { fireEvent, renderWithProviders, screen, waitFor } from '@/test-utils/render';
+import { resetRouterMock, routerMock, setSearchParams } from '@/test-utils/routerMock';
+
+import { salesApi } from '../api';
+import { lineTotal, minusFloor, normalizePrice, parseCount, parseQty, sumAmounts } from '../money';
+import { receiptHtml } from '../receiptPrint';
+import InventoryListScreen from '../screens/InventoryListScreen';
+import NewSaleScreen from '../screens/NewSaleScreen';
+import ReceiptScreen from '../screens/ReceiptScreen';
+import type { InventoryItem, Receipt, SellableItem } from '../types';
+
+jest.mock('expo-router', () => require('@/test-utils/routerMock').expoRouter);
+jest.mock('expo-print', () => ({ printAsync: jest.fn().mockResolvedValue(undefined) }));
+jest.mock('expo-camera', () => ({
+  CameraView: () => null,
+  useCameraPermissions: () => [{ granted: true }, jest.fn()],
+}));
+
+const org = (myRole: string, myPermissions?: string[], type = 'CLINIC') =>
+  ({
+    id: 'o1',
+    type,
+    name: 'عيادة الرحمة',
+    status: 'ACTIVE',
+    myRole,
+    myPermissions,
+    details: { address: 'بغداد', phone: '0770', subscriptionStatus: 'ACTIVE' },
+  }) as never;
+
+const item: InventoryItem = {
+  id: 'i1',
+  name: 'أوكسي تتراسايكلين',
+  itemType: 'VET_DRUG',
+  unit: 'علبة',
+  barcode: '6291001',
+  salePrice: '12500',
+  purchasePrice: null,
+  lowStockThreshold: null,
+  activeIngredient: null,
+  company: 'Vetco',
+  concentration: null,
+  packageSize: null,
+  notes: null,
+  imageUrl: null,
+  archived: false,
+  totalQuantity: 8,
+  batchCount: 2,
+  nearestExpiry: '2027-01-10',
+  expiredQuantity: 0,
+  lowStock: false,
+  outOfStock: false,
+  expiringSoon: false,
+  version: 1,
+  createdAt: '',
+  updatedAt: '',
+};
+const sellable: SellableItem = {
+  ...item,
+  batches: [
+    {
+      id: 'b1',
+      batchNo: 'A1',
+      expiryDate: '2027-01-10',
+      quantity: 3,
+      expired: false,
+      expiringSoon: false,
+    },
+    {
+      id: 'b2',
+      batchNo: 'A2',
+      expiryDate: '2027-06-01',
+      quantity: 5,
+      expired: false,
+      expiringSoon: false,
+    },
+  ],
+};
+
+describe('sales money — whole dinars, no floats', () => {
+  it('accepts a 0 price and Arabic digits; quantities are positive integers', () => {
+    expect(normalizePrice('0')).toBe('0');
+    expect(normalizePrice('١٢٬٥٠٠')).toBe('12500');
+    expect(normalizePrice('12.5')).toBeNull();
+    expect(normalizePrice('')).toBeNull();
+    expect(parseQty('3')).toBe(3);
+    expect(parseQty('0')).toBeNull();
+    expect(parseQty('1.5')).toBeNull();
+    expect(parseCount('0')).toBe(0);
+    expect(lineTotal('12500', 3)).toBe('37500');
+    expect(sumAmounts(['37500', '1000'])).toBe('38500');
+    expect(minusFloor('1000', '1500')).toBe('0');
+  });
+});
+
+describe('capabilities mirror the server grants', () => {
+  it('vets/staff sell, return and keep stock; cost, corrections and delete stay with the owner', () => {
+    expect(orgCapabilities('STAFF', false)).toMatchObject({
+      canViewInventory: true,
+      canManageInventory: true,
+      canCreateSale: true,
+      canReturnSale: true,
+      canViewInventoryCost: false,
+      canAdjustInventory: false,
+      canDeleteInventory: false,
+    });
+    expect(orgCapabilities('OWNER', false).canViewInventoryCost).toBe(true);
+    expect(orgCapabilities('SUPERVISOR', false).canCreateSale).toBe(false);
+    expect(orgCapabilities('SUPERVISOR', false, ['sale.read']).canViewSales).toBe(true);
+    const keys = (g: readonly { permissions: readonly string[] }[]) =>
+      g.flatMap((x) => [...x.permissions]);
+    for (const groups of [CLINIC_PERMISSION_GROUPS, OFFICE_PERMISSION_GROUPS]) {
+      expect(keys(groups)).toEqual(
+        expect.arrayContaining(['inventory.cost.read', 'inventory.stock.adjust', 'sale.return']),
+      );
+    }
+  });
+});
+
+describe('receipt print', () => {
+  it('escapes user text, pads to 7 rows, never prints a cost', () => {
+    const html = receiptHtml(
+      {
+        org: { name: '<b>عيادة</b>', logoUrl: 'javascript:alert(1)' },
+        receiptNo: 7,
+        saleDate: '2026-12-13',
+        customer: 'أبو "علي"',
+        lines: [{ name: 'دواء <x>', quantity: 2, unitPrice: '5000', lineTotal: '10000' }],
+        total: '10000',
+        paidAmount: '4000',
+        debtAmount: '6000',
+        dueDate: '2026-12-30',
+        note: null,
+      },
+      {
+        services: 's',
+        receiptNo: 'n',
+        date: 'd',
+        customer: 'c',
+        columns: ['a', 'b', 'c', 'd'],
+        total: 't',
+        paid: 'p',
+        remaining: 'r',
+        dueDate: 'due',
+        note: 'note',
+        sign: 'sign',
+        signature: 'sig',
+        money: (a) => `${a} IQD`,
+        dir: 'rtl',
+      },
+    );
+    expect(html).toContain('&lt;b&gt;عيادة&lt;/b&gt;');
+    expect(html).toContain('دواء &lt;x&gt;');
+    expect(html).not.toContain('javascript:');
+    expect(html).toContain('size: A5');
+    expect(html.match(/<tr class="b">/g)).toHaveLength(6);
+    expect(html).toContain('10,000');
+    expect(html).toContain('2026-12-30');
+  });
+});
+
+describe('InventoryListScreen', () => {
+  const get = jest.spyOn(organizationsApi, 'get');
+  const items = jest.spyOn(salesApi, 'items');
+  beforeEach(() => {
+    resetRouterMock();
+    setSearchParams({ organizationId: 'o1' });
+    items.mockReset().mockResolvedValue({
+      items: [item],
+      meta: { page: 1, pageSize: 20, total: 1, totalPages: 1 },
+    });
+  });
+
+  it('staff see the stock rows, "مادة جديدة" and the alerts tab filter', async () => {
+    get.mockReset().mockResolvedValue(org('STAFF'));
+    renderWithProviders(<InventoryListScreen />);
+    await waitFor(() => expect(screen.getByTestId('item-i1')).toBeOnTheScreen());
+    expect(screen.getByTestId('items-new')).toBeOnTheScreen();
+    fireEvent.press(screen.getByTestId('item-sell-i1'));
+    expect(routerMock.push).toHaveBeenCalledWith(expect.stringContaining('/new?itemId=i1'));
+    fireEvent.press(screen.getByTestId('items-tab-alerts'));
+    await waitFor(() =>
+      expect(items).toHaveBeenLastCalledWith('o1', expect.objectContaining({ status: 'alerts' })),
+    );
+  });
+
+  it('no inventory permission → locked page, no request', async () => {
+    get.mockReset().mockResolvedValue(org('SUPERVISOR', []));
+    renderWithProviders(<InventoryListScreen />);
+    await waitFor(() => expect(screen.getByText('ليس لديك صلاحية لهذا القسم.')).toBeOnTheScreen());
+    expect(items).not.toHaveBeenCalled();
+  });
+});
+
+describe('NewSaleScreen — the paper receipt', () => {
+  const get = jest.spyOn(organizationsApi, 'get');
+  const sell = jest.spyOn(salesApi, 'sellable');
+  const create = jest.spyOn(salesApi, 'createReceipt');
+  beforeEach(() => {
+    resetRouterMock();
+    setSearchParams({ organizationId: 'o1' });
+    get.mockReset().mockResolvedValue(org('STAFF'));
+    sell.mockReset().mockResolvedValue([sellable]);
+    create.mockReset().mockResolvedValue({ id: 'r1', receiptNo: 12 } as never);
+  });
+
+  it('adds the earliest batch, totals it, and posts a cash receipt with a request id', async () => {
+    renderWithProviders(<NewSaleScreen />);
+    await waitFor(() => expect(screen.getByTestId('sale-pick-i1')).toBeOnTheScreen());
+    fireEvent.press(screen.getByTestId('sale-pick-i1'));
+    fireEvent.press(screen.getByTestId('sale-pick-i1'));
+    await waitFor(() => expect(screen.getByTestId('sale-total')).toHaveTextContent('25,000'));
+    fireEvent.press(screen.getByTestId('sale-save'));
+    await waitFor(() => expect(create).toHaveBeenCalled());
+    const [, input] = create.mock.calls[0]!;
+    expect(input).toMatchObject({
+      clientId: null,
+      paidAmount: '25000',
+      lines: [{ itemId: 'i1', batchId: 'b1', quantity: 2, unitPrice: '12500' }],
+    });
+    expect(input.requestId).toMatch(/^[0-9a-f-]{36}$/);
+    await waitFor(() =>
+      expect(routerMock.replace).toHaveBeenCalledWith(expect.stringContaining('receiptId=r1')),
+    );
+  });
+
+  it('a credit sale without a client is refused client-side', async () => {
+    renderWithProviders(<NewSaleScreen />);
+    await waitFor(() => expect(screen.getByTestId('sale-pick-i1')).toBeOnTheScreen());
+    fireEvent.press(screen.getByTestId('sale-pick-i1'));
+    fireEvent.press(screen.getByTestId('sale-method-CREDIT'));
+    fireEvent.press(screen.getByTestId('sale-save'));
+    await waitFor(() =>
+      expect(screen.getByText('البيع الآجل أو الجزئي يحتاج اسم عميل')).toBeOnTheScreen(),
+    );
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  it('more than the batch holds is flagged before posting', async () => {
+    renderWithProviders(<NewSaleScreen />);
+    await waitFor(() => expect(screen.getByTestId('sale-pick-i1')).toBeOnTheScreen());
+    fireEvent.press(screen.getByTestId('sale-pick-i1'));
+    const qty = await screen.findByTestId(/^sale-qty-/);
+    fireEvent.changeText(qty, '4');
+    expect(screen.getByText('المتوفر 3')).toBeOnTheScreen();
+    fireEvent.press(screen.getByTestId('sale-save'));
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  it('a manual line posts as manual with its own price', async () => {
+    renderWithProviders(<NewSaleScreen />);
+    await waitFor(() => expect(screen.getByTestId('sale-manual')).toBeOnTheScreen());
+    fireEvent.press(screen.getByTestId('sale-manual'));
+    fireEvent.changeText(screen.getByTestId('manual-name'), 'كشف ميداني');
+    fireEvent.changeText(screen.getByTestId('manual-price'), '15000');
+    fireEvent.press(screen.getByTestId('manual-add'));
+    fireEvent.press(screen.getByTestId('sale-save'));
+    await waitFor(() => expect(create).toHaveBeenCalled());
+    expect(create.mock.calls[0]![1].lines).toEqual([
+      { manual: true, name: 'كشف ميداني', quantity: 1, unitPrice: '15000' },
+    ]);
+  });
+});
+
+describe('ReceiptScreen', () => {
+  const get = jest.spyOn(organizationsApi, 'get');
+  const getReceipt = jest.spyOn(salesApi, 'receipt');
+  const ret = jest.spyOn(salesApi, 'createReturn');
+  const receipt: Receipt = {
+    id: 'r1',
+    receiptNo: 12,
+    clientId: 'c1',
+    customerName: 'أبو علي',
+    saleDate: '2026-12-13',
+    total: '25000',
+    paidAmount: '5000',
+    debtAmount: '20000',
+    remaining: '20000',
+    returnedTotal: '0',
+    paymentMethod: 'PARTIAL',
+    dueDate: '2026-12-30',
+    createdByName: 'سارة',
+    createdAt: '',
+    note: null,
+    returns: [],
+    lines: [
+      {
+        id: 'l1',
+        lineNo: 1,
+        manual: false,
+        itemId: 'i1',
+        batchId: 'b1',
+        name: 'أوكسي تتراسايكلين',
+        unit: 'علبة',
+        itemType: 'VET_DRUG',
+        batchNo: 'A1',
+        expiryDate: null,
+        quantity: 2,
+        unitPrice: '12500',
+        unitCost: null,
+        lineTotal: '25000',
+        returnedQuantity: 0,
+        returnableQuantity: 2,
+      },
+    ],
+  };
+  beforeEach(() => {
+    resetRouterMock();
+    setSearchParams({ organizationId: 'o1', receiptId: 'r1' });
+    getReceipt.mockReset().mockResolvedValue(receipt);
+    ret.mockReset().mockResolvedValue(receipt);
+  });
+
+  it('shows the paper and records a restocked return within the returnable quantity', async () => {
+    get.mockReset().mockResolvedValue(org('STAFF'));
+    renderWithProviders(<ReceiptScreen />);
+    await waitFor(() => expect(screen.getByTestId('receipt-total')).toHaveTextContent('25,000'));
+    fireEvent.press(screen.getByTestId('receipt-return'));
+    fireEvent.changeText(screen.getByTestId('return-qty-l1'), '3');
+    fireEvent.changeText(screen.getByTestId('return-reason'), 'تالف');
+    fireEvent.press(screen.getByTestId('return-save'));
+    expect(ret).not.toHaveBeenCalled();
+    fireEvent.changeText(screen.getByTestId('return-qty-l1'), '1');
+    fireEvent.press(screen.getByTestId('return-save'));
+    await waitFor(() => expect(ret).toHaveBeenCalled());
+    expect(ret.mock.calls[0]![2]).toMatchObject({
+      reason: 'تالف',
+      lines: [{ lineId: 'l1', quantity: 1, restock: true }],
+    });
+  });
+
+  it('a read-only grant sees the receipt but cannot return', async () => {
+    get.mockReset().mockResolvedValue(org('SUPERVISOR', ['sale.read']));
+    renderWithProviders(<ReceiptScreen />);
+    await waitFor(() => expect(screen.getByTestId('receipt-total')).toBeOnTheScreen());
+    expect(screen.queryByTestId('receipt-return')).toBeNull();
+  });
+});

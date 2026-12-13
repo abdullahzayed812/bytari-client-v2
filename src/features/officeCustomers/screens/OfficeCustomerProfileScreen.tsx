@@ -88,13 +88,19 @@ export default function OfficeCustomerProfileScreen() {
 
   const canManage = caps.canManageOfficeCustomers;
   const archived = Boolean(c.archivedAt);
-  const tiles = officeTiles(c.sections, { canViewAccounts: acc.canView, canPay: acc.canPay });
+  const tiles = officeTiles(c.sections, {
+    canViewAccounts: acc.canView,
+    canPay: acc.canPay,
+    canViewSales: caps.canViewSales,
+  });
   const ok = (message: string) => () => toast.show({ tone: 'success', message });
   const fail = (e: unknown) => toast.show({ tone: 'danger', message: clinicClientErrorMessage(e) });
   const open = (key: ClinicClientSectionKey) => {
     if (key === 'debt') router.push(Routes.orgClientAccount(orgId, c.id) as never);
     else if (key === 'finpay') router.push(Routes.orgClientAccount(orgId, c.id, 'pay') as never);
     else if (key === 'finstatement') router.push(Routes.orgClientStatement(orgId, c.id) as never);
+    else if (key === 'finitems') router.push(Routes.orgClientItems(orgId, c.id) as never);
+    else if (key === 'finreceipts') router.push(Routes.orgReceipts(orgId, c.id) as never);
     else setContact(true);
   };
 

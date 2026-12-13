@@ -1,6 +1,7 @@
 import type { TranslationResources } from '../ar';
 
 import clientAccounts from './clientAccounts';
+import sales from './sales';
 
 /**
  * English resources — structurally identical to `ar` (typed by
@@ -3281,6 +3282,8 @@ export const en: TranslationResources = {
       clinic_clients: 'Breeders & fields',
       clinic_client_medical: 'Breeder & field medical records',
       client_accounts: 'Client accounts & debts',
+      inventory: 'Items & stock',
+      sales: 'Sales & returns',
       office_customers: 'Office customers',
       store_orders: 'Store orders',
       farm_batches: 'Batches',
@@ -3499,6 +3502,38 @@ export const en: TranslationResources = {
       'client.account.reverse': {
         label: 'Reverse an entry',
         hint: 'Cancel a posted entry with a reversing entry (the original stays).',
+      },
+      'inventory.item.read': {
+        label: 'View items & stock',
+        hint: 'See the private items, their quantities and batches.',
+      },
+      'inventory.item.manage': {
+        label: 'Manage items',
+        hint: 'Add and edit items, add batches, archive and restore.',
+      },
+      'inventory.item.delete': {
+        label: 'Delete items permanently',
+        hint: 'Permanently delete an archived item (receipts and history stay).',
+      },
+      'inventory.cost.read': {
+        label: 'Purchase price',
+        hint: 'See and set purchase prices.',
+      },
+      'inventory.stock.adjust': {
+        label: 'Correct stock',
+        hint: 'Correct a batch quantity after a count, with a reason.',
+      },
+      'sale.read': {
+        label: 'View sales',
+        hint: 'See receipts and returns.',
+      },
+      'sale.create': {
+        label: 'New sale',
+        hint: 'Issue a cash, partial or credit receipt.',
+      },
+      'sale.return': {
+        label: 'Record a return',
+        hint: 'Record a return against a receipt.',
       },
       'office.customer.read': {
         label: 'View customers',
@@ -5945,6 +5980,7 @@ export const en: TranslationResources = {
     },
   },
   clientAccounts,
+  sales,
   clinicClients: {
     kinds: {
       BREEDER: {

@@ -28,6 +28,7 @@ import poultryMarket from './poultryMarket';
 import profile from './profile';
 import publications from './publications';
 import registration from './registration';
+import sales from './sales';
 import settings from './settings';
 import sheepCattleFarm from './sheepCattleFarm';
 import showcase from './showcase';
@@ -75,6 +76,7 @@ export const ku: DeepPartial<TranslationResources> = {
   clinicDashboard,
   clinicClients,
   clientAccounts,
+  sales,
   content,
   globalChat,
   notifications,

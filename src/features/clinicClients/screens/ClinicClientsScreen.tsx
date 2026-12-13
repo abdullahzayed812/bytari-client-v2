@@ -11,10 +11,12 @@ import { AppHeader } from '@/components/navigation';
 import { Caption, Text } from '@/components/typography';
 import { Routes } from '@/constants/routes';
 import { useClinicDashboard } from '@/features/clinicDashboard/hooks';
+import { useSalesCaps } from '@/features/sales/useSalesCaps';
 import { ApiError } from '@/services/api';
 import { useTheme } from '@/theme';
 
 import { AddClientSheet, BreederFormSheet, ClientCard, ContactSheet } from '../components';
+import { SALES_SECTIONS } from '../constants';
 import { useClinicClients } from '../hooks';
 import { isRecordSection, recordAccess } from '../recordAccess';
 import type { ClinicClient, ClinicClientKind, ClinicClientSectionKey } from '../types';
@@ -47,12 +49,17 @@ export default function ClinicClientsScreen() {
 
   const onSection = (client: ClinicClient, key: ClinicClientSectionKey) => {
     if (key === 'contact') setContact(client);
+    else if (key === 'finitems') router.push(Routes.orgClientItems(orgId, client.id) as never);
+    else if (key === 'finreceipts') router.push(Routes.orgReceipts(orgId, client.id) as never);
     else if (isRecordSection(key))
       router.push(Routes.clinicClientRecords(orgId, client.id, key) as never);
     else router.push(Routes.clinicClientDetail(orgId, client.id) as never);
   };
+  const sales = useSalesCaps(orgId);
   const canOpen = (key: ClinicClientSectionKey): boolean =>
-    !isRecordSection(key) || recordAccess(perms, key).read;
+    SALES_SECTIONS.has(key)
+      ? sales.canViewSales
+      : !isRecordSection(key) || recordAccess(perms, key).read;
 
   return (
     <SafeAreaScreen>

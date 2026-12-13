@@ -52,13 +52,19 @@ export default function OfficeCustomersScreen() {
       </SafeAreaScreen>
     );
   }
-  const tileCaps = { canViewAccounts: acc.canView, canPay: acc.canPay };
+  const tileCaps = {
+    canViewAccounts: acc.canView,
+    canPay: acc.canPay,
+    canViewSales: caps.canViewSales,
+  };
   const onSection = (clientId: string, key: ClinicClientSectionKey) => {
     if (key === 'debt') router.push(Routes.orgClientAccount(orgId, clientId) as never);
     else if (key === 'finpay')
       router.push(Routes.orgClientAccount(orgId, clientId, 'pay') as never);
     else if (key === 'finstatement')
       router.push(Routes.orgClientStatement(orgId, clientId) as never);
+    else if (key === 'finitems') router.push(Routes.orgClientItems(orgId, clientId) as never);
+    else if (key === 'finreceipts') router.push(Routes.orgReceipts(orgId, clientId) as never);
     else router.push(Routes.officeCustomerDetail(orgId, clientId) as never);
   };
 

@@ -486,6 +486,8 @@ export default {
     clinic_clients: 'المربون والحقول',
     clinic_client_medical: 'سجلات المربين والحقول الطبية',
     client_accounts: 'حسابات العملاء والديون',
+    inventory: 'المواد والمخزون',
+    sales: 'المبيعات والمرتجعات',
     office_customers: 'زبائن المكتب',
     store_orders: 'طلبات المتجر',
     farm_batches: 'الدفعات',
@@ -704,6 +706,38 @@ export default {
     'client.account.reverse': {
       label: 'عكس قيد',
       hint: 'إلغاء قيد مسجل بقيد عكسي (يبقى السجل الأصلي).',
+    },
+    'inventory.item.read': {
+      label: 'عرض المواد والمخزون',
+      hint: 'عرض المواد الخاصة وكمياتها وتشغيلاتها.',
+    },
+    'inventory.item.manage': {
+      label: 'إدارة المواد',
+      hint: 'إضافة المواد وتعديلها وإضافة التشغيلات وأرشفتها.',
+    },
+    'inventory.item.delete': {
+      label: 'حذف المواد نهائياً',
+      hint: 'حذف مادة مؤرشفة نهائياً (تبقى الوصولات والسجل).',
+    },
+    'inventory.cost.read': {
+      label: 'سعر الشراء',
+      hint: 'عرض أسعار الشراء وتعديلها.',
+    },
+    'inventory.stock.adjust': {
+      label: 'تصحيح الكمية',
+      hint: 'تعديل رصيد تشغيلة بعد الجرد مع ذكر السبب.',
+    },
+    'sale.read': {
+      label: 'عرض المبيعات',
+      hint: 'عرض الوصولات والمرتجعات.',
+    },
+    'sale.create': {
+      label: 'بيع جديد',
+      hint: 'إصدار وصل بيع نقدي أو جزئي أو آجل.',
+    },
+    'sale.return': {
+      label: 'تسجيل مرتجع',
+      hint: 'تسجيل مرتجع على وصل بيع.',
     },
     'office.customer.read': {
       label: 'عرض الزبائن',

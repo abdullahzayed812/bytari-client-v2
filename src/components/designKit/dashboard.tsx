@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import type { ComponentProps, ReactNode } from 'react';
+import { createContext, useContext, useState, type ComponentProps, type ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { Icon } from '@/components/content';
@@ -45,13 +45,36 @@ export function CounterBadge({ count }: { count?: number }) {
   );
 }
 
-/** `.dashgrid` — three equal columns, 10px gaps (rows wrap; a short last row keeps tile width). */
-export function DashGrid({ children }: { children: ReactNode }) {
-  return <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>{children}</View>;
-}
+const GRID_GAP = 10;
+const GRID_COLUMNS = 3;
 
-/** Width of one `.dashgrid` cell (3 per row, 10px gaps). */
-export const DASH_CELL = '31.4%' as const;
+/** Width of one `.dashgrid` cell before the grid has measured itself. */
+export const DASH_CELL = '31%' as const;
+
+/** The measured cell width of the enclosing DashGrid (px), or the % fallback. */
+const DashCellContext = createContext<number | `${number}%`>(DASH_CELL);
+
+/**
+ * `.dashgrid` — three equal columns, 10px gaps (rows wrap; a short last row
+ * keeps tile width). The cell width is measured in px: a fixed percentage plus
+ * px gaps overflowed narrow (~360px) phones and wrapped to 2 columns.
+ */
+export function DashGrid({ children }: { children: ReactNode }) {
+  const [cell, setCell] = useState<number | `${number}%`>(DASH_CELL);
+  return (
+    <View
+      onLayout={(e) => {
+        const w = e.nativeEvent.layout.width;
+        if (w <= 0) return;
+        const next = Math.floor((w - GRID_GAP * (GRID_COLUMNS - 1)) / GRID_COLUMNS);
+        setCell((prev) => (prev === next ? prev : next));
+      }}
+      style={{ flexDirection: 'row', flexWrap: 'wrap', gap: GRID_GAP }}
+    >
+      <DashCellContext.Provider value={cell}>{children}</DashCellContext.Provider>
+    </View>
+  );
+}
 
 /**
  * `.v5tile` — soft→white (150°) card with a tinted border, the gradient icon
@@ -66,7 +89,7 @@ export function DashTile({
   badge,
   badgeLabel,
   onPress,
-  width = DASH_CELL,
+  width,
   compact,
   testID,
 }: {
@@ -84,6 +107,7 @@ export function DashTile({
   testID?: string;
 }) {
   const t = useTone(tone);
+  const cell = useContext(DashCellContext);
   const n = badge ?? 0;
   return (
     <Pressable
@@ -91,7 +115,10 @@ export function DashTile({
       accessibilityRole="button"
       accessibilityLabel={n > 0 && badgeLabel ? `${label}، ${badgeLabel}` : label}
       onPress={onPress}
-      style={({ pressed }) => ({ width, transform: [{ scale: pressed ? 0.96 : 1 }] })}
+      style={({ pressed }) => ({
+        width: width ?? cell,
+        transform: [{ scale: pressed ? 0.96 : 1 }],
+      })}
     >
       <LinearGradient
         colors={[t.soft, t.surface]}
@@ -155,6 +182,7 @@ export function DashStat({
   testID?: string;
 }) {
   const t = useTone(tone);
+  const cell = useContext(DashCellContext);
   return (
     <Pressable
       testID={testID}
@@ -163,7 +191,7 @@ export function DashStat({
       accessibilityRole={onPress ? 'button' : undefined}
       accessibilityLabel={`${label}: ${value}`}
       style={({ pressed }) => ({
-        width: DASH_CELL,
+        width: cell,
         minHeight: 74,
         borderRadius: 14,
         borderWidth: 1,

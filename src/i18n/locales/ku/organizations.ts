@@ -500,6 +500,8 @@ const organizations: KuNamespace<'organizations'> = {
     clinic_clients: 'بەخێوکەران و کێڵگەکان',
     clinic_client_medical: 'تۆمارە پزیشکییەکانی بەخێوکەران و کێڵگەکان',
     client_accounts: 'هەژماری کڕیاران و قەرزەکان',
+    inventory: 'کاڵا و کۆگا',
+    sales: 'فرۆشتن و گەڕاوەکان',
     office_customers: 'کڕیارانی نووسینگە',
     store_orders: 'داواکارییەکانی فرۆشگا',
     farm_batches: 'دەستەکان',
@@ -718,6 +720,38 @@ const organizations: KuNamespace<'organizations'> = {
     'client.account.reverse': {
       label: 'هەڵوەشاندنەوەی تۆمار',
       hint: 'هەڵوەشاندنەوەی تۆمارێک بە تۆمارێکی پێچەوانە (ڕەسەنەکە دەمێنێت).',
+    },
+    'inventory.item.read': {
+      label: 'بینینی کاڵا و کۆگا',
+      hint: 'بینینی کاڵا تایبەتەکان و بڕ و وەجبەکانیان.',
+    },
+    'inventory.item.manage': {
+      label: 'بەڕێوەبردنی کاڵا',
+      hint: 'زیادکردن و دەستکاریکردنی کاڵا و وەجبە و ئەرشیفکردن.',
+    },
+    'inventory.item.delete': {
+      label: 'سڕینەوەی هەمیشەیی',
+      hint: 'سڕینەوەی کاڵایەکی ئەرشیفکراو (پسوولە و تۆمار دەمێنن).',
+    },
+    'inventory.cost.read': {
+      label: 'نرخی کڕین',
+      hint: 'بینین و دانانی نرخی کڕین.',
+    },
+    'inventory.stock.adjust': {
+      label: 'ڕاستکردنەوەی بڕ',
+      hint: 'ڕاستکردنەوەی بڕی وەجبەیەک دوای ژماردن بە هۆکارەوە.',
+    },
+    'sale.read': {
+      label: 'بینینی فرۆشتن',
+      hint: 'بینینی پسوولە و گەڕاوەکان.',
+    },
+    'sale.create': {
+      label: 'فرۆشتنی نوێ',
+      hint: 'دەرکردنی پسوولەی نەقد یان بەشێک یان قەرز.',
+    },
+    'sale.return': {
+      label: 'تۆمارکردنی گەڕاوە',
+      hint: 'تۆمارکردنی گەڕاوە لەسەر پسوولەیەک.',
     },
     'office.customer.read': {
       label: 'بینینی کڕیاران',

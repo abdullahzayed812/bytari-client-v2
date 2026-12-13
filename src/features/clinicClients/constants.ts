@@ -100,6 +100,9 @@ export const CLINIC_IMPLEMENTED_SECTIONS: ReadonlySet<ClinicClientSectionKey> = 
   'debt',
   'finpay',
   'finstatement',
+  // Sales — "المواد المباعة", "الوصولات".
+  'finitems',
+  'finreceipts',
 ]);
 export const VIEWER_IMPLEMENTED_SECTIONS: ReadonlySet<ClinicClientSectionKey> = new Set([
   'contact',
@@ -120,6 +123,14 @@ export const VIEWER_IMPLEMENTED_SECTIONS: ReadonlySet<ClinicClientSectionKey> = 
   'debt',
   'owner_payments',
   'finstatement',
+  // Sales — the client's receipts.
+  'finreceipts',
+]);
+
+/** Sales sections: opened by the sales screens (and gated by `sale.read`). */
+export const SALES_SECTIONS: ReadonlySet<ClinicClientSectionKey> = new Set([
+  'finitems',
+  'finreceipts',
 ]);
 
 /** Account sections: opened by the client-accounts screens (and gated by `client.account.read`). */

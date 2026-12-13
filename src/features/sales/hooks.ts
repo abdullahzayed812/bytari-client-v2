@@ -1,0 +1,214 @@
+import {
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type InfiniteData,
+} from '@tanstack/react-query';
+import { useMemo } from 'react';
+
+import { clientAccountKeys } from '@/features/clientAccounts/api/queryKeys';
+import type { ApiError } from '@/services/api';
+
+import { mySalesApi, salesApi, salesKeys } from './api';
+import type {
+  ClientItem,
+  CreateItemInput,
+  CreateReceiptInput,
+  CreateReturnInput,
+  InventoryItem,
+  InventoryItemDetail,
+  ItemStatusFilter,
+  ItemType,
+  Page,
+  Receipt,
+  ReceiptSummary,
+  SaleReturn,
+  SellableItem,
+  UpdateItemInput,
+  ViewerReceipt,
+} from './types';
+
+const PAGE_SIZE = 20;
+
+function useFlat<T>(data: InfiniteData<Page<T>> | undefined): T[] {
+  return useMemo(() => data?.pages.flatMap((p) => p.items) ?? [], [data]);
+}
+
+function usePaged<T, K extends readonly unknown[]>(
+  key: K,
+  fetch: (page: number) => Promise<Page<T>>,
+  enabled: boolean,
+) {
+  const query = useInfiniteQuery<Page<T>, ApiError, InfiniteData<Page<T>>, K, number>({
+    queryKey: key,
+    initialPageParam: 1,
+    queryFn: ({ pageParam }) => fetch(pageParam),
+    getNextPageParam: (last) =>
+      last.meta.page < last.meta.totalPages ? last.meta.page + 1 : undefined,
+    enabled,
+    staleTime: 10_000,
+  });
+  return { ...query, items: useFlat(query.data) };
+}
+
+/** "المواد والمخزون" — active / alerts / archived items, searchable by name or barcode. */
+export function useInventoryItems(
+  organizationId: string,
+  filters: { search?: string; status: ItemStatusFilter; itemType?: ItemType },
+  enabled = true,
+) {
+  const f = { ...filters, search: filters.search?.trim() || undefined };
+  return usePaged<InventoryItem, ReturnType<typeof salesKeys.items>>(
+    salesKeys.items(organizationId, f),
+    (page) => salesApi.items(organizationId, { ...f, page, pageSize: PAGE_SIZE }),
+    Boolean(organizationId) && enabled,
+  );
+}
+
+export function useInventoryItem(organizationId: string, itemId: string | undefined) {
+  return useQuery<InventoryItemDetail, ApiError>({
+    queryKey: salesKeys.item(organizationId, itemId ?? 'none'),
+    queryFn: () => salesApi.item(organizationId, itemId as string),
+    enabled: Boolean(organizationId && itemId),
+  });
+}
+
+/** The sale screen's item search (sellable items with their batches, FEFO). */
+export function useSellableItems(organizationId: string, search: string, enabled = true) {
+  const s = search.trim();
+  return useQuery<SellableItem[], ApiError>({
+    queryKey: salesKeys.sellable(organizationId, s),
+    queryFn: () => salesApi.sellable(organizationId, s || undefined),
+    enabled: Boolean(organizationId) && enabled,
+    staleTime: 5_000,
+  });
+}
+
+export function useReceipts(
+  organizationId: string,
+  filters: { search?: string; clientId?: string; withDebt?: boolean },
+  enabled = true,
+) {
+  const f = { ...filters, search: filters.search?.trim() || undefined };
+  return usePaged<ReceiptSummary, ReturnType<typeof salesKeys.receipts>>(
+    salesKeys.receipts(organizationId, f),
+    (page) => salesApi.receipts(organizationId, { ...f, page, pageSize: PAGE_SIZE }),
+    Boolean(organizationId) && enabled,
+  );
+}
+
+export function useReceipt(organizationId: string, receiptId: string | undefined) {
+  return useQuery<Receipt, ApiError>({
+    queryKey: salesKeys.receipt(organizationId, receiptId ?? 'none'),
+    queryFn: () => salesApi.receipt(organizationId, receiptId as string),
+    enabled: Boolean(organizationId && receiptId),
+  });
+}
+
+export function useReturns(organizationId: string, search: string, enabled = true) {
+  const s = search.trim();
+  return usePaged<SaleReturn, ReturnType<typeof salesKeys.returns>>(
+    salesKeys.returns(organizationId, s),
+    (page) =>
+      salesApi.returns(organizationId, { search: s || undefined, page, pageSize: PAGE_SIZE }),
+    Boolean(organizationId) && enabled,
+  );
+}
+
+export function useClientItems(organizationId: string, clientId: string, enabled = true) {
+  return usePaged<ClientItem, ReturnType<typeof salesKeys.clientItems>>(
+    salesKeys.clientItems(organizationId, clientId),
+    (page) => salesApi.clientItems(organizationId, clientId, { page, pageSize: PAGE_SIZE }),
+    Boolean(organizationId && clientId) && enabled,
+  );
+}
+
+export function useMyReceipts(relationId: string, enabled = true) {
+  return usePaged<ViewerReceipt, ReturnType<typeof salesKeys.mine>>(
+    salesKeys.mine(relationId),
+    (page) => mySalesApi.receipts(relationId, { page, pageSize: PAGE_SIZE }),
+    Boolean(relationId) && enabled,
+  );
+}
+
+/**
+ * Writes. A receipt / return carries the form's `requestId` (one per opened
+ * form) so a retry replays instead of selling twice. Every success refreshes
+ * the org's stock, receipts and — since a sale or return can move a debt —
+ * its client accounts.
+ */
+export function useSalesMutations(organizationId: string) {
+  const qc = useQueryClient();
+  const done = () => {
+    void qc.invalidateQueries({ queryKey: salesKeys.org(organizationId) });
+    void qc.invalidateQueries({ queryKey: clientAccountKeys.org(organizationId) });
+  };
+  const createItem = useMutation<InventoryItemDetail, ApiError, CreateItemInput>({
+    mutationFn: (input) => salesApi.createItem(organizationId, input),
+    onSuccess: done,
+  });
+  const updateItem = useMutation<
+    InventoryItemDetail,
+    ApiError,
+    { itemId: string; input: UpdateItemInput }
+  >({
+    mutationFn: ({ itemId, input }) => salesApi.updateItem(organizationId, itemId, input),
+    onSuccess: done,
+  });
+  const addBatch = useMutation<
+    InventoryItemDetail,
+    ApiError,
+    {
+      itemId: string;
+      input: { batchNo?: string | null; expiryDate?: string | null; quantity: number };
+    }
+  >({
+    mutationFn: ({ itemId, input }) => salesApi.addBatch(organizationId, itemId, input),
+    onSuccess: done,
+  });
+  const correctStock = useMutation<
+    InventoryItemDetail,
+    ApiError,
+    { itemId: string; batchId: string; input: { quantity: number; reason: string } }
+  >({
+    mutationFn: ({ itemId, batchId, input }) =>
+      salesApi.correctStock(organizationId, itemId, batchId, input),
+    onSuccess: done,
+  });
+  const archive = useMutation<InventoryItemDetail, ApiError, string>({
+    mutationFn: (itemId) => salesApi.archive(organizationId, itemId),
+    onSuccess: done,
+  });
+  const restore = useMutation<InventoryItemDetail, ApiError, string>({
+    mutationFn: (itemId) => salesApi.restore(organizationId, itemId),
+    onSuccess: done,
+  });
+  const remove = useMutation<void, ApiError, string>({
+    mutationFn: (itemId) => salesApi.remove(organizationId, itemId),
+    onSuccess: done,
+  });
+  const createReceipt = useMutation<Receipt, ApiError, CreateReceiptInput>({
+    mutationFn: (input) => salesApi.createReceipt(organizationId, input),
+    onSuccess: done,
+  });
+  const createReturn = useMutation<
+    Receipt,
+    ApiError,
+    { receiptId: string; input: CreateReturnInput }
+  >({
+    mutationFn: ({ receiptId, input }) => salesApi.createReturn(organizationId, receiptId, input),
+    onSuccess: done,
+  });
+  return {
+    createItem,
+    updateItem,
+    addBatch,
+    correctStock,
+    archive,
+    restore,
+    remove,
+    createReceipt,
+    createReturn,
+  };
+}

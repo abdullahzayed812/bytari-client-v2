@@ -5,6 +5,8 @@ import { subscriptionsApi } from '@/features/subscriptions';
 import { fireEvent, renderWithProviders, screen, waitFor } from '@/test-utils/render';
 import { resetRouterMock, routerMock, setSearchParams } from '@/test-utils/routerMock';
 
+import { salesApi } from '@/features/sales';
+
 import { veterinaryOfficeDashboardApi, veterinaryOfficeProductsApi } from '../dashboard/api';
 import VeterinaryOfficeDashboardHomeScreen from '../dashboard/screens/VeterinaryOfficeDashboardHomeScreen';
 
@@ -24,13 +26,8 @@ function office(over: Record<string, unknown> = {}) {
   } as never;
 }
 
-const MANAGEMENT = [
-  'إضافة منتج',
-  'الإعدادات',
-  'المنتجات المخفية',
-  'إرسال رسالة للمتابعين',
-  'الموظفون',
-];
+// The home shows only the products link card (V47); "إضافة منتج" lives on the products page.
+const MANAGEMENT = ['الإعدادات', 'المنتجات المخفية', 'إرسال رسالة للمتابعين', 'الموظفون'];
 
 describe('VeterinaryOfficeDashboardHomeScreen — sections follow the member’s permissions', () => {
   const getOrg = jest.spyOn(organizationsApi, 'get');
@@ -58,6 +55,10 @@ describe('VeterinaryOfficeDashboardHomeScreen — sections follow the member’s
     jest
       .spyOn(subscriptionsApi, 'info')
       .mockResolvedValue({ subject: 'VETERINARY_OFFICE', freeTrialDays: 30 } as never);
+    jest.spyOn(salesApi, 'items').mockResolvedValue({
+      items: [],
+      meta: { page: 1, pageSize: 20, total: 2, totalPages: 1 },
+    });
   });
   afterAll(() => jest.restoreAllMocks());
 
@@ -73,14 +74,39 @@ describe('VeterinaryOfficeDashboardHomeScreen — sections follow the member’s
     expect(routerMock.push).toHaveBeenCalledWith('/(app)/organizations/o1/employees');
   });
 
+  it('V47 sales tiles and the stock-alerts strip follow the sale / inventory grants', async () => {
+    getOrg.mockResolvedValue(office());
+    const { unmount } = renderWithProviders(<VeterinaryOfficeDashboardHomeScreen />);
+    await waitFor(() => expect(screen.getByTestId('tile-new-sale')).toBeOnTheScreen());
+    for (const id of ['tile-add-item', 'tile-items', 'tile-sales', 'tile-returns'])
+      expect(screen.getByTestId(id)).toBeOnTheScreen();
+    await waitFor(() =>
+      expect(
+        screen.getByText('لديك 2 مادة منخفضة الكمية أو قريبة من انتهاء الصلاحية.'),
+      ).toBeOnTheScreen(),
+    );
+    expect(screen.queryByTestId('office-tab-bar')).toBeNull();
+    fireEvent.press(screen.getByTestId('tile-new-sale'));
+    expect(routerMock.push).toHaveBeenCalledWith('/(app)/org-sales/o1/new');
+    unmount();
+    getOrg.mockResolvedValue(
+      office({ myRole: 'SUPERVISOR', myPermissions: ['organization.read', 'sale.read'] }),
+    );
+    renderWithProviders(<VeterinaryOfficeDashboardHomeScreen />);
+    await waitFor(() => expect(screen.getByTestId('tile-sales')).toBeOnTheScreen());
+    expect(screen.queryByTestId('tile-new-sale')).toBeNull();
+    expect(screen.queryByTestId('tile-items')).toBeNull();
+  });
+
   it('a STAFF member (product.read only) sees the products and chats, nothing to manage', async () => {
     getOrg.mockResolvedValue(
       office({ myRole: 'STAFF', myPermissions: ['organization.read', 'product.read'] }),
     );
     renderWithProviders(<VeterinaryOfficeDashboardHomeScreen />);
     await waitFor(() => expect(screen.getByText('المحادثات')).toBeOnTheScreen());
-    await waitFor(() => expect(listProducts).toHaveBeenCalled());
-    expect(screen.getAllByText('المنتجات').length).toBeGreaterThan(0);
+    expect(screen.getByTestId('office-products-card')).toBeOnTheScreen();
+    fireEvent.press(screen.getByTestId('office-products-card'));
+    expect(routerMock.push).toHaveBeenCalledWith(expect.stringContaining('o1'));
     for (const label of MANAGEMENT) expect(screen.queryByText(label)).toBeNull();
   });
 
@@ -93,7 +119,7 @@ describe('VeterinaryOfficeDashboardHomeScreen — sections follow the member’s
     );
     renderWithProviders(<VeterinaryOfficeDashboardHomeScreen />);
     await waitFor(() => expect(screen.getByText('إرسال رسالة للمتابعين')).toBeOnTheScreen());
-    expect(screen.queryByText('إضافة منتج')).toBeNull();
+    expect(screen.queryByTestId('office-products-card')).toBeNull();
     expect(screen.queryByText('الموظفون')).toBeNull();
     expect(listProducts).not.toHaveBeenCalled();
     expect(getSummary).not.toHaveBeenCalled();

@@ -566,6 +566,32 @@ export const Routes = {
     `/(app)/org-accounts/${organizationId}/ledger?clientId=${clientId}` as const,
   orgClientStatement: (organizationId: string, clientId: string) =>
     `/(app)/org-accounts/${organizationId}/statement?clientId=${clientId}` as const,
+  /** Inventory & sales (slice A) — "المواد والمخزون", "بيع جديد", "الوصولات", "المرتجعات". */
+  orgItems: (organizationId: string, status?: 'alerts' | 'archived') =>
+    `/(app)/org-sales/${organizationId}/items${status ? `?status=${status}` : ''}` as const,
+  orgItemNew: (organizationId: string) => `/(app)/org-sales/${organizationId}/items/new` as const,
+  orgItem: (organizationId: string, itemId: string) =>
+    `/(app)/org-sales/${organizationId}/items/${itemId}` as const,
+  orgItemEdit: (organizationId: string, itemId: string) =>
+    `/(app)/org-sales/${organizationId}/items/edit?itemId=${itemId}` as const,
+  orgNewSale: (organizationId: string, opts: { clientId?: string; itemId?: string } = {}) => {
+    const q = [
+      opts.clientId ? `clientId=${opts.clientId}` : '',
+      opts.itemId ? `itemId=${opts.itemId}` : '',
+    ]
+      .filter(Boolean)
+      .join('&');
+    return `/(app)/org-sales/${organizationId}/new${q ? `?${q}` : ''}` as const;
+  },
+  orgReceipts: (organizationId: string, clientId?: string) =>
+    `/(app)/org-sales/${organizationId}${clientId ? `?clientId=${clientId}` : ''}` as const,
+  orgReceipt: (organizationId: string, receiptId: string, action?: 'return') =>
+    `/(app)/org-sales/${organizationId}/receipt?receiptId=${receiptId}${action ? `&action=${action}` : ''}` as const,
+  orgReturns: (organizationId: string) => `/(app)/org-sales/${organizationId}/returns` as const,
+  orgClientItems: (organizationId: string, clientId: string) =>
+    `/(app)/org-sales/${organizationId}/client-items?clientId=${clientId}` as const,
+  /** The client's own receipts with one clinic / office. */
+  myReceipts: (relationId: string) => `/(app)/my-accounts/${relationId}/receipts` as const,
   /** The client's own account with one clinic / office. */
   myAccount: (relationId: string) => `/(app)/my-accounts/${relationId}` as const,
   myAccountPayments: (relationId: string) => `/(app)/my-accounts/${relationId}/payments` as const,

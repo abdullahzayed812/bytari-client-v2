@@ -126,6 +126,7 @@ export function SectionHero({
   title,
   subtitle,
   description,
+  chevron,
   testID,
 }: {
   tone: Tone;
@@ -133,6 +134,8 @@ export function SectionHero({
   title: string;
   subtitle?: string | null;
   description?: string | null;
+  /** Trailing chevron when the hero is a link card (V47 "المنتجات المعروضة"). */
+  chevron?: boolean;
   testID?: string;
 }) {
   const t = useTone(tone);
@@ -160,6 +163,9 @@ export function SectionHero({
             <Text style={{ color: INK.muted, fontSize: 11 }}>{description}</Text>
           ) : null}
         </View>
+        {chevron ? (
+          <Icon name="chevron-forward" directional size="iconSm" color="textMuted" />
+        ) : null}
       </Row>
     </LinearGradient>
   );

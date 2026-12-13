@@ -1,18 +1,16 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { FlatList, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import {
   DashGrid,
   DashSectionHead,
   DashTile,
-  DesignButton,
   EmptyBox,
   OrgProfileCard,
   SectionHero,
 } from '@/components/designKit';
-import { ErrorState, Loading, useToast } from '@/components/feedback';
-import { SearchInput } from '@/components/forms';
+import { ErrorState, Loading } from '@/components/feedback';
 import { ScrollScreen, Section } from '@/components/layout';
 import { Routes } from '@/constants/routes';
 import { useConversationUnreadSummary } from '@/features/chat';
@@ -22,36 +20,22 @@ import {
   useOrganizationSubscriptionRenewals,
 } from '@/features/organizations';
 import { useIncomingOrgStoreOrdersSummary } from '@/features/organizationStore/hooks';
+import { StockAlertsStrip } from '@/features/sales';
 import { SubscriptionTrialCard } from '@/features/subscriptions';
 import { useCapabilities } from '@/hooks';
 import { useTheme } from '@/theme';
 import { formatDate } from '@/utils/format';
 
-import type { VeterinaryOfficeProduct } from '../../types';
-import { veterinaryOfficeErrorMessage } from '../../validation/schemas';
-import {
-  VeterinaryOfficeDashboardShell,
-  VeterinaryOfficeProductManageCard,
-  VeterinaryOfficeStatusCard,
-} from '../components';
-import {
-  useDeleteVeterinaryOfficeProduct,
-  useUpdateVeterinaryOfficeProduct,
-  useVeterinaryOfficeProducts,
-  useVeterinaryOfficeDashboard,
-} from '../hooks';
-
-const PRODUCT_PREVIEW_COUNT = 6;
-const PRODUCT_CARD_WIDTH = 160;
+import { VeterinaryOfficeDashboardShell, VeterinaryOfficeStatusCard } from '../components';
+import { useVeterinaryOfficeDashboard } from '../hooks';
 
 /** Route `/vet-office-dashboard/[organizationId]` — the Dashboard home. */
 export default function VeterinaryOfficeDashboardHomeScreen() {
   const theme = useTheme();
   const { t } = useTranslation('veterinaryOfficeDashboard');
-  const { t: tOffice } = useTranslation('veterinaryOffices');
   const { t: tStore } = useTranslation('organizationStore');
   const { t: tAcc } = useTranslation('clientAccounts');
-  const toast = useToast();
+  const { t: tSales } = useTranslation('sales');
   const { organizationId } = useLocalSearchParams<{ organizationId: string }>();
   const orgId = organizationId ?? '';
 
@@ -72,12 +56,6 @@ export default function VeterinaryOfficeDashboardHomeScreen() {
   const summary = useVeterinaryOfficeDashboard(orgId, {
     enabled: Boolean(org.data) && !isLocked && canViewProducts,
   });
-  const products = useVeterinaryOfficeProducts(orgId, {
-    status: 'ACTIVE',
-    hidden: false,
-    pageSize: PRODUCT_PREVIEW_COUNT,
-    enabled: Boolean(org.data) && !isLocked && canViewProducts,
-  });
   const unread = useConversationUnreadSummary(orgId, { enabled: Boolean(orgId) && canOperate });
   // Veterinary Office Store — incoming orders (`store.order.read`).
   const orderSummary = useIncomingOrgStoreOrdersSummary(orgId, {
@@ -85,29 +63,6 @@ export default function VeterinaryOfficeDashboardHomeScreen() {
   });
   const newOrders = orderSummary.data?.newCount ?? 0;
   const unreadMessages = unread.data?.unreadMessages ?? 0;
-  const update = useUpdateVeterinaryOfficeProduct(orgId);
-  const del = useDeleteVeterinaryOfficeProduct(orgId);
-
-  const preview = products.products.slice(0, PRODUCT_PREVIEW_COUNT);
-
-  const onToggleHidden = (product: VeterinaryOfficeProduct) => {
-    update.mutate(
-      { productId: product.id, body: { isHidden: !product.isHidden } },
-      {
-        onError: (error) =>
-          toast.show({ tone: 'danger', message: veterinaryOfficeErrorMessage(error, tOffice) }),
-      },
-    );
-  };
-  const onDelete = (product: VeterinaryOfficeProduct) => {
-    del.mutate(
-      { productId: product.id },
-      {
-        onError: (error) =>
-          toast.show({ tone: 'danger', message: veterinaryOfficeErrorMessage(error, tOffice) }),
-      },
-    );
-  };
 
   return (
     <VeterinaryOfficeDashboardShell organizationId={orgId} active="home">
@@ -178,8 +133,10 @@ export default function VeterinaryOfficeDashboardHomeScreen() {
               <>
                 {canViewProducts ? (
                   <>
-                    {/* V47 "المنتجات المعروضة" — the products entry card. */}
+                    {/* V47 "المنتجات المعروضة" — only the link card on the home; search,
+                        add and the product list live on the products page it opens. */}
                     <Pressable
+                      testID="office-products-card"
                       accessibilityRole="button"
                       accessibilityLabel={t('home.productsTitle')}
                       onPress={() => router.push(Routes.vetOfficeDashboardProducts(orgId))}
@@ -190,88 +147,57 @@ export default function VeterinaryOfficeDashboardHomeScreen() {
                         icon="storefront-outline"
                         title={t('home.productsTitle')}
                         subtitle={t('home.productsHeroSubtitle')}
+                        chevron
                       />
                     </Pressable>
-                    <View style={{ flexDirection: 'row', columnGap: 8, marginTop: 12 }}>
-                      <Pressable
-                        style={{ flex: 1 }}
-                        onPress={() => router.push(Routes.vetOfficeDashboardProducts(orgId))}
-                      >
-                        <View pointerEvents="none">
-                          <SearchInput
-                            value=""
-                            onChangeText={() => undefined}
-                            editable={false}
-                            placeholder={t('home.searchPlaceholder')}
-                            accessibilityLabel={t('home.searchPlaceholder')}
-                            fieldStyle={{
-                              borderRadius: 15,
-                              minHeight: 46,
-                              borderColor: '#e4ebe7',
-                              backgroundColor: '#fff',
-                            }}
-                          />
-                        </View>
-                      </Pressable>
-                      {canOperate && canManageProducts ? (
-                        <DesignButton
-                          tone="green"
-                          icon="add"
-                          label={t('home.addProductCta')}
-                          onPress={() => router.push(Routes.organizationOfficeProductCreate(orgId))}
-                          style={{ flex: 0, minHeight: 46, minWidth: 124 }}
-                        />
-                      ) : null}
-                    </View>
-                    <DashSectionHead
-                      title={t('home.productsTitle')}
-                      action={preview.length > 0 ? t('home.viewAll') : undefined}
-                      onAction={() => router.push(Routes.vetOfficeDashboardProducts(orgId))}
-                    />
-                    {products.isLoading ? (
-                      <Loading />
-                    ) : preview.length === 0 ? (
-                      <EmptyBox icon="cube-outline" text={t('home.emptyProducts')} />
-                    ) : (
-                      <FlatList
-                        data={preview}
-                        keyExtractor={(p) => p.id}
-                        horizontal
-                        showsHorizontalScrollIndicator={false}
-                        ItemSeparatorComponent={() => <View style={{ width: theme.spacing.md }} />}
-                        renderItem={({ item: p }) => (
-                          <VeterinaryOfficeProductManageCard
-                            product={p}
-                            width={PRODUCT_CARD_WIDTH}
-                            onPress={() =>
-                              router.push(Routes.organizationOfficeProduct(orgId, p.id))
-                            }
-                            onEdit={() =>
-                              router.push(Routes.organizationOfficeProductEdit(orgId, p.id))
-                            }
-                            onDelete={() => onDelete(p)}
-                            onToggleHidden={() => onToggleHidden(p)}
-                            readOnly={!canOperate || !canManageProducts}
-                          />
-                        )}
-                      />
-                    )}
                   </>
                 ) : null}
 
                 {canOperate ? (
                   <>
                     {/* --- إدارة المكتب (V47) ------------------------------- */}
+                    {orgCaps.canViewInventory ? <StockAlertsStrip organizationId={orgId} /> : null}
                     {orgCaps.canViewOfficeCustomers ||
                     orgCaps.canViewClientAccounts ||
                     orgCaps.canViewStoreOrders ||
+                    orgCaps.canViewInventory ||
+                    orgCaps.canViewSales ||
+                    orgCaps.canCreateSale ||
                     canManageProducts ? (
                       <>
                         <DashSectionHead
                           title={t('home.groupOffice')}
                           hint={t('home.groupOfficeHint')}
                         />
+                        {/* V47 order: بيع جديد · إضافة مادة · تسديد دين · الزبائن ·
+                            الطلبات الواردة · الديون · المواد والمخزون · المبيعات · المرتجعات */}
                         <DashGrid>
+                          {orgCaps.canCreateSale ? (
+                            <DashTile
+                              testID="tile-new-sale"
+                              tone="green"
+                              icon="cart-outline"
+                              label={tSales('tiles.newSale')}
+                              onPress={() => router.push(Routes.orgNewSale(orgId) as never)}
+                            />
+                          ) : null}
+                          {orgCaps.canManageInventory ? (
+                            <DashTile
+                              testID="tile-add-item"
+                              tone="blue"
+                              icon="add-circle-outline"
+                              label={tSales('tiles.addItem')}
+                              onPress={() => router.push(Routes.orgItemNew(orgId) as never)}
+                            />
+                          ) : null}
+                          {orgCaps.canRecordClientPayments ? (
+                            <DashTile
+                              tone="orange"
+                              icon="cash-outline"
+                              label={tAcc('tiles.payDebt')}
+                              onPress={() => router.push(Routes.orgDebtsPay(orgId) as never)}
+                            />
+                          ) : null}
                           {orgCaps.canViewOfficeCustomers ? (
                             <DashTile
                               tone="green"
@@ -298,12 +224,31 @@ export default function VeterinaryOfficeDashboardHomeScreen() {
                               onPress={() => router.push(Routes.orgDebts(orgId) as never)}
                             />
                           ) : null}
-                          {orgCaps.canRecordClientPayments ? (
+                          {orgCaps.canViewInventory ? (
                             <DashTile
-                              tone="orange"
-                              icon="cash-outline"
-                              label={tAcc('tiles.payDebt')}
-                              onPress={() => router.push(Routes.orgDebtsPay(orgId) as never)}
+                              testID="tile-items"
+                              tone="teal"
+                              icon="cube-outline"
+                              label={tSales('tiles.items')}
+                              onPress={() => router.push(Routes.orgItems(orgId) as never)}
+                            />
+                          ) : null}
+                          {orgCaps.canViewSales ? (
+                            <DashTile
+                              testID="tile-sales"
+                              tone="purple"
+                              icon="receipt-outline"
+                              label={tSales('tiles.sales')}
+                              onPress={() => router.push(Routes.orgReceipts(orgId) as never)}
+                            />
+                          ) : null}
+                          {orgCaps.canViewSales ? (
+                            <DashTile
+                              testID="tile-returns"
+                              tone="pink"
+                              icon="return-down-back-outline"
+                              label={tSales('tiles.returns')}
+                              onPress={() => router.push(Routes.orgReturns(orgId) as never)}
                             />
                           ) : null}
                           {canManageProducts ? (

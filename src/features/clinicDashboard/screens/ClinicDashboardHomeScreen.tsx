@@ -22,6 +22,7 @@ import { useOrganizationAnimals } from '@/features/animals/hooks';
 import { useConversationUnreadSummary } from '@/features/chat';
 import { useOrganization } from '@/features/organizations';
 import { useIncomingOrgStoreOrdersSummary } from '@/features/organizationStore/hooks';
+import { StockAlertsStrip, useSalesCaps } from '@/features/sales';
 import { ApiError } from '@/services/api';
 import { useTheme } from '@/theme';
 import { formatDate } from '@/utils/format';
@@ -49,12 +50,14 @@ export default function ClinicDashboardHomeScreen() {
   const { t: tStore } = useTranslation('organizationStore');
   const { t: tAcc } = useTranslation('clientAccounts');
   const { t: tAnimals } = useTranslation('orgAnimals');
+  const { t: tSales } = useTranslation('sales');
   const { organizationId } = useLocalSearchParams<{ organizationId: string }>();
   const orgId = organizationId ?? '';
 
   const org = useOrganization(orgId);
   const summary = useClinicDashboard(orgId);
   const perms = summary.data?.permissions;
+  const sales = useSalesCaps(orgId);
   const isActive = org.data?.status === 'ACTIVE';
   // An expired subscription locks every member (the operational gate shows
   // the expired screen); kept here for a cached profile that just expired.
@@ -202,6 +205,10 @@ export default function ClinicDashboardHomeScreen() {
                 onPress={() => go(Routes.clinicDashboardAppointments(orgId))}
               />
             </View>
+          ) : null}
+
+          {isActive && !isExpired && sales.canViewItems ? (
+            <StockAlertsStrip organizationId={orgId} />
           ) : null}
 
           {/* --- Owned-pet search + QR / ID lookup (the primary action) --- */}
@@ -421,25 +428,72 @@ export default function ClinicDashboardHomeScreen() {
             ) : null}
           </DashGrid>
 
-          {/* --- الحسابات: breeder / field debts and payments -------------- */}
-          {perms?.canViewAccounts ? (
+          {/* --- الإدارة المالية والمخزون (V36): sales, stock, debts ------- */}
+          {sales.canSell || sales.canViewItems || sales.canViewSales || perms?.canViewAccounts ? (
             <>
-              <DashSectionHead title={tAcc('tiles.group')} />
+              <DashSectionHead title={tSales('tiles.financeGroup')} />
               <DashGrid>
-                <DashTile
-                  testID="tile-debts"
-                  tone="orange"
-                  icon="wallet-outline"
-                  label={tAcc('tiles.debts')}
-                  onPress={() => go(Routes.orgDebts(orgId))}
-                />
-                {perms.canRecordPayments ? (
+                {sales.canSell ? (
+                  <DashTile
+                    testID="tile-new-sale"
+                    tone="green"
+                    icon="cart-outline"
+                    label={tSales('tiles.newSale')}
+                    onPress={() => go(Routes.orgNewSale(orgId))}
+                  />
+                ) : null}
+                {sales.canManageItems ? (
+                  <DashTile
+                    testID="tile-add-item"
+                    tone="blue"
+                    icon="add-circle-outline"
+                    label={tSales('tiles.addItem')}
+                    onPress={() => go(Routes.orgItemNew(orgId))}
+                  />
+                ) : null}
+                {sales.canViewItems ? (
+                  <DashTile
+                    testID="tile-items"
+                    tone="teal"
+                    icon="cube-outline"
+                    label={tSales('tiles.items')}
+                    onPress={() => go(Routes.orgItems(orgId))}
+                  />
+                ) : null}
+                {sales.canViewSales ? (
+                  <DashTile
+                    testID="tile-receipts"
+                    tone="purple"
+                    icon="receipt-outline"
+                    label={tSales('tiles.receipts')}
+                    onPress={() => go(Routes.orgReceipts(orgId))}
+                  />
+                ) : null}
+                {perms?.canViewAccounts ? (
+                  <DashTile
+                    testID="tile-debts"
+                    tone="orange"
+                    icon="wallet-outline"
+                    label={tAcc('tiles.debts')}
+                    onPress={() => go(Routes.orgDebts(orgId))}
+                  />
+                ) : null}
+                {perms?.canViewAccounts && perms.canRecordPayments ? (
                   <DashTile
                     testID="tile-pay-debt"
                     tone="orange"
                     icon="cash-outline"
                     label={tAcc('tiles.payDebt')}
                     onPress={() => go(Routes.orgDebtsPay(orgId))}
+                  />
+                ) : null}
+                {sales.canViewSales ? (
+                  <DashTile
+                    testID="tile-returns"
+                    tone="pink"
+                    icon="return-down-back-outline"
+                    label={tSales('tiles.returns')}
+                    onPress={() => go(Routes.orgReturns(orgId))}
                   />
                 ) : null}
               </DashGrid>

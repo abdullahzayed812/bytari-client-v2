@@ -39,6 +39,7 @@ export const NAMESPACES = [
   'clinicDashboard',
   'clinicClients',
   'clientAccounts',
+  'sales',
   'contact',
   'settings',
   'profile',
