@@ -158,11 +158,8 @@ describe('ClinicClientsScreen', () => {
     );
     fireEvent.press(screen.getByRole('button', { name: 'إضافة مربي' }));
     fireEvent.press(screen.getByRole('button', { name: 'البحث عن حساب بيطري' }));
-    fireEvent.changeText(
-      screen.getByLabelText('البريد الإلكتروني أو رقم الهاتف'),
-      'saad@example.com',
-    );
-    fireEvent.press(screen.getByRole('button', { name: 'بحث' }));
+    fireEvent.changeText(screen.getByTestId('link-query'), 'saad@example.com');
+    fireEvent.press(screen.getByTestId('link-search'));
     await waitFor(() => expect(screen.getByText('سعد')).toBeOnTheScreen());
     expect(lookup).toHaveBeenCalledWith('c1', 'saad@example.com');
     fireEvent.press(screen.getByRole('button', { name: 'إرسال طلب الربط' }));

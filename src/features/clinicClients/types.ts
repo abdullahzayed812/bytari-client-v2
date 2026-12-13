@@ -67,7 +67,8 @@ export interface ClinicClient {
   clinicNote: string | null;
   photoUrl: string | null;
   linkStatus: ClinicClientLinkStatus;
-  linkedUser: { id: string; name: string } | null;
+  /** `publicCode` ("ID: …") only while LINKED. */
+  linkedUser: { id: string; name: string; publicCode?: string | null } | null;
   /** Chat target (linked account / field owner) — only while LINKED. */
   contactUserId: string | null;
   farm: { id: string; name: string; publicCode: string; species: string | null } | null;
@@ -99,7 +100,8 @@ export interface ExistingRelationRef {
 }
 
 export interface AccountLookupResult {
-  account: { id: string; name: string } | null;
+  /** `publicCode` = the account's permanent ID, so staff can confirm the match. */
+  account: { id: string; name: string; publicCode?: string | null } | null;
   existing: ExistingRelationRef | null;
 }
 

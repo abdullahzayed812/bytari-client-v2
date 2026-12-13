@@ -121,7 +121,7 @@ describe('OfficeCustomerProfileScreen — linking needs the customer’s consent
     await waitFor(() => expect(screen.getByTestId('customer-link')).toBeOnTheScreen());
     fireEvent.press(screen.getByTestId('customer-link'));
     fireEvent.changeText(screen.getByTestId('link-query'), 'ahmad@example.com');
-    fireEvent.press(screen.getByText('بحث'));
+    fireEvent.press(screen.getByTestId('link-search'));
     await waitFor(() => expect(screen.getByTestId('link-send')).toBeOnTheScreen());
     fireEvent.press(screen.getByTestId('link-send'));
     await waitFor(() => expect(link).toHaveBeenCalledWith('o1', { userId: 'u9', clientId: 'k1' }));
@@ -136,7 +136,7 @@ describe('OfficeCustomerProfileScreen — linking needs the customer’s consent
     await waitFor(() => expect(screen.getByTestId('customer-link')).toBeOnTheScreen());
     fireEvent.press(screen.getByTestId('customer-link'));
     fireEvent.changeText(screen.getByTestId('link-query'), '07709999999');
-    fireEvent.press(screen.getByText('بحث'));
+    fireEvent.press(screen.getByTestId('link-search'));
     await waitFor(() =>
       expect(screen.getByText('هذا الحساب مرتبط بملف آخر لدى المكتب.')).toBeOnTheScreen(),
     );

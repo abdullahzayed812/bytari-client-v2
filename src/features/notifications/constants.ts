@@ -127,6 +127,8 @@ export const NOTIFICATION_TYPE_META: Record<NotificationType, { icon: IconName; 
   OFFICE_LINK_DECLINED: { icon: 'close-circle-outline', tone: 'danger' },
   OFFICE_CUSTOMER_LEFT: { icon: 'exit-outline', tone: 'warning' },
   CLIENT_ACCOUNT_UPDATED: { icon: 'wallet-outline', tone: 'info' },
+  CLIENT_ACCOUNT_DUE: { icon: 'alarm-outline', tone: 'warning' },
+  CLIENT_ACCOUNT_DUE_ORG: { icon: 'alarm-outline', tone: 'warning' },
   CLINIC_RECORD_SHARED: { icon: 'document-text-outline', tone: 'info' },
   VACCINATION_ADDED: { icon: 'shield-checkmark-outline', tone: 'success' },
   VACCINATION_DUE: { icon: 'shield-checkmark-outline', tone: 'warning' },
@@ -568,9 +570,17 @@ function hrefByType(
         : Routes.organizations;
     }
     // A new posting on the client's account → their "الديون" (re-authorized there).
-    case 'CLIENT_ACCOUNT_UPDATED': {
+    case 'CLIENT_ACCOUNT_UPDATED':
+    // "موعد تسديد" — the client's own debt reached its due date.
+    case 'CLIENT_ACCOUNT_DUE': {
       const rid = id('relationId');
       return rid ? (Routes.myAccount(rid) as never) : (Routes.myClinics('BREEDER') as never);
+    }
+
+    // "تسديد مستحق" — staff: that client's debt page (re-authorized there).
+    case 'CLIENT_ACCOUNT_DUE_ORG': {
+      const cid = id('clientId');
+      return orgId && cid ? (Routes.orgClientAccount(orgId, cid) as never) : Routes.organizations;
     }
 
     // Part 2: a clinic shared a record → that section of the relation (the

@@ -26,6 +26,7 @@ import {
   BreederFormSheet,
   ClientStatusPill,
   ContactSheet,
+  ProfileIdBadge,
   SectionTile,
 } from '../components';
 import { ACCOUNT_SECTIONS, clinicTiles } from '../constants';
@@ -305,6 +306,11 @@ function ProfileHeader({ client: c }: { client: ClinicClient }) {
           ) : null}
           {c.linkedUser && c.linkStatus === 'LINKED' ? (
             <Caption>{t('profile.linkedTo', { name: c.linkedUser.name })}</Caption>
+          ) : null}
+          {c.linkStatus === 'LINKED' && c.linkedUser?.publicCode ? (
+            <View style={{ alignSelf: 'flex-start' }}>
+              <ProfileIdBadge code={c.linkedUser.publicCode} />
+            </View>
           ) : null}
           {c.clinicNote ? (
             <View style={{ marginTop: theme.spacing.xs }}>

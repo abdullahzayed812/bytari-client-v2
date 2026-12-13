@@ -8,12 +8,8 @@ import { SafeAreaScreen } from '@/components/layout';
 import { AppHeader } from '@/components/navigation';
 import { useTheme } from '@/theme';
 
-import {
-  AccountHero,
-  StatementBody,
-  StatementPeriodPicker,
-  type StatementPeriod,
-} from '../components';
+import { StatementBody, StatementPeriodPicker, type StatementPeriod } from '../components';
+import { SectionHero } from '../design';
 import { useOrgAccount, useOrgStatement } from '../hooks';
 import { useAccountCaps } from '../useAccountCaps';
 
@@ -47,18 +43,19 @@ export default function OrgClientStatementScreen() {
       <ScrollView
         contentContainerStyle={{
           padding: theme.screenPadding,
-          rowGap: theme.spacing.md,
+          rowGap: 12,
           paddingBottom: theme.spacing.huge,
         }}
       >
-        <AccountHero
-          icon="list-outline"
+        <SectionHero
+          tone="teal"
+          icon="document-text-outline"
           title={t('statement.title')}
           subtitle={name}
           description={t('statement.description')}
         />
         <StatementPeriodPicker value={period} onApply={setPeriod} />
-        <StatementBody query={q} title={`${t('statement.title')} — ${name}`} />
+        <StatementBody query={q} variant="org" heading={`${t('statement.title')} — ${name}`} />
       </ScrollView>
     </SafeAreaScreen>
   );

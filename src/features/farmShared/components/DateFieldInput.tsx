@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
-import { Input } from '@/components/forms';
+import { Input, type InputProps } from '@/components/forms';
 import { isValidIsoDate } from '@/utils';
 
 /** Re-exported for the farm screens' submit gates — padded or unpadded, real calendar dates only. */
@@ -12,6 +12,10 @@ export interface DateFieldInputProps {
   onChangeText: (value: string) => void;
   placeholder?: string;
   required?: boolean;
+  /** Passed through to `Input` (design-tinted fields). */
+  fieldStyle?: InputProps['fieldStyle'];
+  labelColor?: string;
+  testID?: string;
 }
 
 /**
@@ -25,6 +29,9 @@ export function DateFieldInput({
   onChangeText,
   placeholder = '2026-9-1',
   required,
+  fieldStyle,
+  labelColor,
+  testID,
 }: DateFieldInputProps) {
   const { t } = useTranslation('poultry');
   const invalid = value.length > 0 && !isValidIsoDate(value);
@@ -40,6 +47,9 @@ export function DateFieldInput({
       autoCorrect={false}
       keyboardType="numbers-and-punctuation"
       required={required}
+      fieldStyle={fieldStyle}
+      labelColor={labelColor}
+      testID={testID}
     />
   );
 }

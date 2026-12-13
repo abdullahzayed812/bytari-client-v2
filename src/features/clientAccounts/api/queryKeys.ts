@@ -1,8 +1,8 @@
 export const clientAccountKeys = {
   all: ['client-accounts'] as const,
   org: (organizationId: string) => [...clientAccountKeys.all, 'org', organizationId] as const,
-  debtors: (organizationId: string, search?: string) =>
-    [...clientAccountKeys.org(organizationId), 'debtors', search ?? ''] as const,
+  debtors: (organizationId: string, search?: string, overdue?: boolean) =>
+    [...clientAccountKeys.org(organizationId), 'debtors', search ?? '', overdue ? 1 : 0] as const,
   summary: (organizationId: string) =>
     [...clientAccountKeys.org(organizationId), 'summary'] as const,
   account: (organizationId: string, clientId: string) =>
@@ -14,8 +14,8 @@ export const clientAccountKeys = {
       from ?? '',
       to ?? '',
     ] as const,
-  entries: (organizationId: string, clientId: string) =>
-    [...clientAccountKeys.account(organizationId, clientId), 'entries'] as const,
+  entries: (organizationId: string, clientId: string, filters: object = {}) =>
+    [...clientAccountKeys.account(organizationId, clientId), 'entries', filters] as const,
   mine: (relationId: string) => [...clientAccountKeys.all, 'mine', relationId] as const,
   minePayments: (relationId: string) =>
     [...clientAccountKeys.mine(relationId), 'payments'] as const,

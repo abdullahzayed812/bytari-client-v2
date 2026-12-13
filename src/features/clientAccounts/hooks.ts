@@ -13,7 +13,9 @@ import type { ApiError } from '@/services/api';
 import { clientAccountKeys, clientAccountsApi, myClientAccountsApi } from './api';
 import type {
   AccountEntry,
+  AdjustmentInput,
   ChargeInput,
+  EntryFilters,
   DebtSummary,
   Debtor,
   OrgAccount,
@@ -32,7 +34,12 @@ function useFlat<T>(data: InfiniteData<Page<T>> | undefined): T[] {
 }
 
 /** "الديون" page — accounts with an outstanding balance, largest first. */
-export function useDebtors(organizationId: string, search?: string, enabled = true) {
+export function useDebtors(
+  organizationId: string,
+  search?: string,
+  enabled = true,
+  overdue = false,
+) {
   const s = search?.trim() || undefined;
   const query = useInfiniteQuery<
     Page<Debtor>,
@@ -41,11 +48,12 @@ export function useDebtors(organizationId: string, search?: string, enabled = tr
     ReturnType<typeof clientAccountKeys.debtors>,
     number
   >({
-    queryKey: clientAccountKeys.debtors(organizationId, s),
+    queryKey: clientAccountKeys.debtors(organizationId, s, overdue),
     initialPageParam: 1,
     queryFn: ({ pageParam }) =>
       clientAccountsApi.debtors(organizationId, {
         search: s,
+        overdue,
         page: pageParam,
         pageSize: PAGE_SIZE,
       }),
@@ -74,8 +82,13 @@ export function useOrgAccount(organizationId: string, clientId: string | undefin
   });
 }
 
-/** Full ledger of one account (newest first), including reversals. */
-export function useAccountEntries(organizationId: string, clientId: string, enabled = true) {
+/** Full ledger of one account (newest first), including reversals; filterable. */
+export function useAccountEntries(
+  organizationId: string,
+  clientId: string,
+  enabled = true,
+  filters: EntryFilters = {},
+) {
   const query = useInfiniteQuery<
     Page<AccountEntry>,
     ApiError,
@@ -83,10 +96,14 @@ export function useAccountEntries(organizationId: string, clientId: string, enab
     ReturnType<typeof clientAccountKeys.entries>,
     number
   >({
-    queryKey: clientAccountKeys.entries(organizationId, clientId),
+    queryKey: clientAccountKeys.entries(organizationId, clientId, filters),
     initialPageParam: 1,
     queryFn: ({ pageParam }) =>
-      clientAccountsApi.entries(organizationId, clientId, { page: pageParam, pageSize: PAGE_SIZE }),
+      clientAccountsApi.entries(organizationId, clientId, {
+        page: pageParam,
+        pageSize: PAGE_SIZE,
+        ...filters,
+      }),
     getNextPageParam: (last) =>
       last.meta.page < last.meta.totalPages ? last.meta.page + 1 : undefined,
     enabled: Boolean(organizationId && clientId) && enabled,
@@ -125,6 +142,10 @@ export function useAccountMutations(organizationId: string) {
     mutationFn: ({ clientId, input }) => clientAccountsApi.pay(organizationId, clientId, input),
     onSuccess: done,
   });
+  const adjust = useMutation<AccountEntry, ApiError, { clientId: string; input: AdjustmentInput }>({
+    mutationFn: ({ clientId, input }) => clientAccountsApi.adjust(organizationId, clientId, input),
+    onSuccess: done,
+  });
   const reverse = useMutation<
     AccountEntry,
     ApiError,
@@ -134,7 +155,7 @@ export function useAccountMutations(organizationId: string) {
       clientAccountsApi.reverse(organizationId, clientId, entryId, input),
     onSuccess: done,
   });
-  return { charge, pay, reverse };
+  return { charge, pay, adjust, reverse };
 }
 
 // --- the client's own view ------------------------------------------------

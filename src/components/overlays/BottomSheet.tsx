@@ -9,6 +9,8 @@ export interface BottomSheetProps {
   visible: boolean;
   onClose: () => void;
   title?: string;
+  /** Title colour override (a design's section-coloured sheet heading). */
+  titleColor?: string;
   children: ReactNode;
 }
 
@@ -17,7 +19,7 @@ export interface BottomSheetProps {
  * library dependency. A draggable variant can replace this behind the same API
  * later without touching call sites.
  */
-export function BottomSheet({ visible, onClose, title, children }: BottomSheetProps) {
+export function BottomSheet({ visible, onClose, title, titleColor, children }: BottomSheetProps) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
 
@@ -64,7 +66,11 @@ export function BottomSheet({ visible, onClose, title, children }: BottomSheetPr
             }}
           />
           {title ? (
-            <Text variant="title" weight="bold">
+            <Text
+              variant="title"
+              weight="bold"
+              style={titleColor ? { color: titleColor } : undefined}
+            >
               {title}
             </Text>
           ) : null}

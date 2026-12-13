@@ -88,6 +88,12 @@ export interface User {
   traderStatus: TraderStatus;
   /** Absent on responses from a pre-`registration_type` backend — treat as `PET_OWNER`. */
   registrationType?: RegistrationType;
+  /**
+   * Permanent 7-character account ID ("ID: 7KQ2M9X") — shown with a QR on the
+   * user's own profile so a clinic / office can find the account to link
+   * (linking still needs the user's acceptance). Absent on older payloads.
+   */
+  publicCode?: string | null;
   createdAt: string;
   updatedAt: string;
 }

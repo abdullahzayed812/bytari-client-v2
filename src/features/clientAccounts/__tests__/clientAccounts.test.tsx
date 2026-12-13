@@ -18,6 +18,7 @@ import type { AccountEntry, OrgAccount, ViewerAccount } from '../types';
 
 jest.mock('expo-router', () => require('@/test-utils/routerMock').expoRouter);
 jest.mock('@/lib/share', () => ({ shareText: jest.fn() }));
+jest.mock('expo-print', () => ({ printAsync: jest.fn().mockResolvedValue(undefined) }));
 
 const org = (myRole: string, myPermissions?: string[]) =>
   ({ id: 'o1', type: 'CLINIC', name: 'عيادة الرحمة', myRole, myPermissions }) as never;
@@ -29,6 +30,7 @@ const payment: AccountEntry = {
   amount: '40000',
   currency: 'IQD',
   entryDate: '2026-11-26',
+  dueDate: null,
   description: null,
   internalNote: 'ملاحظة داخلية',
   reversesEntryId: null,
@@ -49,6 +51,7 @@ const account: OrgAccount = {
   currency: 'IQD',
   totalCharged: '125000',
   totalPaid: '40000',
+  totalAdjusted: '0',
   balance: '85000',
   entryCount: 3,
   lastEntryAt: null,
@@ -60,6 +63,8 @@ const account: OrgAccount = {
       description: 'كشف',
       amount: '25000',
       remaining: '25000',
+      dueDate: '2026-12-20',
+      overdue: false,
     },
     {
       entryId: 'c1',
@@ -67,6 +72,8 @@ const account: OrgAccount = {
       description: 'علاج',
       amount: '100000',
       remaining: '60000',
+      dueDate: '2026-11-30',
+      overdue: true,
     },
   ],
   recentPayments: [payment],
@@ -228,6 +235,7 @@ describe('ViewerDebtScreen — the client view', () => {
     currency: 'IQD',
     totalCharged: '125000',
     totalPaid: '95000',
+    totalAdjusted: '0',
     balance: '30000',
     entryCount: 3,
     lastEntryAt: null,
@@ -241,6 +249,7 @@ describe('ViewerDebtScreen — the client view', () => {
         amount: '20000',
         currency: 'IQD',
         entryDate: '2026-11-30',
+        dueDate: null,
         description: null,
         reversesEntryId: null,
         reversed: false,
@@ -306,11 +315,208 @@ describe('statement share', () => {
       truncated: false,
     });
     renderWithProviders(<ViewerStatementScreen />);
-    await waitFor(() => expect(screen.getByText('مشاركة الكشف')).toBeOnTheScreen());
-    fireEvent.press(screen.getByText('مشاركة الكشف'));
+    await waitFor(() => expect(screen.getByTestId('st-share')).toBeOnTheScreen());
+    fireEvent.press(screen.getByTestId('st-share'));
     await waitFor(() => expect(shareText).toHaveBeenCalled());
     await waitFor(() =>
       expect(screen.getByText('المشاركة غير مدعومة في هذا المتصفح')).toBeOnTheScreen(),
     );
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Design pass: due dates, adjustments, ledger filters, print, ID linking.
+// ---------------------------------------------------------------------------
+
+describe('due dates and overdue', () => {
+  const get = jest.spyOn(organizationsApi, 'get');
+  const getAccount = jest.spyOn(clientAccountsApi, 'account');
+  const charge = jest.spyOn(clientAccountsApi, 'charge');
+  beforeEach(() => {
+    resetRouterMock();
+    setSearchParams({ organizationId: 'o1', clientId: 'b1' });
+    get.mockReset().mockResolvedValue(org('STAFF'));
+    getAccount.mockReset().mockResolvedValue(account);
+    charge.mockReset().mockResolvedValue({ ...payment, id: 'c9', type: 'CHARGE', effect: 'DEBIT' });
+  });
+
+  it('an overdue debt is tagged and dated; a future one shows its due date', async () => {
+    renderWithProviders(<OrgClientAccountScreen />);
+    await waitFor(() => expect(screen.getByTestId('open-c1')).toBeOnTheScreen());
+    expect(screen.getByText('متأخر')).toBeOnTheScreen();
+    expect(screen.getByText(/متأخر منذ 2026-11-30/)).toBeOnTheScreen();
+    expect(screen.getByText(/موعد التسديد • 2026-12-20/)).toBeOnTheScreen();
+  });
+
+  it('a due date before the debt date is refused client-side; a valid one is posted', async () => {
+    renderWithProviders(<OrgClientAccountScreen />);
+    await waitFor(() => expect(screen.getByTestId('acc-charge')).toBeOnTheScreen());
+    fireEvent.press(screen.getByTestId('acc-charge'));
+    fireEvent.changeText(screen.getByTestId('charge-description'), 'علاج');
+    fireEvent.changeText(screen.getByTestId('charge-amount'), '15000');
+    fireEvent.changeText(screen.getByTestId('charge-due'), '2000-1-1');
+    expect(screen.getByText('موعد التسديد لا يمكن أن يسبق تاريخ الدين')).toBeOnTheScreen();
+    fireEvent.press(screen.getByTestId('charge-save'));
+    expect(charge).not.toHaveBeenCalled();
+    fireEvent.changeText(screen.getByTestId('charge-due'), '2099-1-5');
+    fireEvent.press(screen.getByTestId('charge-save'));
+    await waitFor(() => expect(charge).toHaveBeenCalled());
+    const [, , input] = charge.mock.calls[0]!;
+    expect(input).toMatchObject({ amount: '15000', dueDate: '2099-1-5', description: 'علاج' });
+  });
+
+  it('notifications: the client opens their debts, staff open that client account', () => {
+    expect(
+      notificationHref({
+        type: 'CLIENT_ACCOUNT_DUE',
+        entityType: 'CLINIC_CLIENT',
+        entityId: 'r1',
+        data: { relationId: 'r1', organizationId: 'o1' },
+      } as never),
+    ).toBe('/(app)/my-accounts/r1');
+    expect(
+      notificationHref({
+        type: 'CLIENT_ACCOUNT_DUE_ORG',
+        entityType: 'CLINIC_CLIENT',
+        entityId: 'b1',
+        data: { organizationId: 'o1', clientId: 'b1', dueDate: '2026-12-13' },
+      } as never),
+    ).toContain('/org-accounts/o1/b1');
+  });
+});
+
+describe('adjustments (discount / write-off)', () => {
+  const get = jest.spyOn(organizationsApi, 'get');
+  const getAccount = jest.spyOn(clientAccountsApi, 'account');
+  const adjust = jest.spyOn(clientAccountsApi, 'adjust');
+  beforeEach(() => {
+    resetRouterMock();
+    setSearchParams({ organizationId: 'o1', clientId: 'b1' });
+    getAccount.mockReset().mockResolvedValue({
+      ...account,
+      totalAdjusted: '5000',
+      recentPayments: [
+        payment,
+        { ...payment, id: 'a1', type: 'ADJUSTMENT', amount: '5000', description: 'خصم' },
+      ],
+    });
+    adjust.mockReset().mockResolvedValue({ ...payment, id: 'a2', type: 'ADJUSTMENT' });
+  });
+
+  it('staff cannot adjust; the totals show adjustments apart from money paid', async () => {
+    get.mockReset().mockResolvedValue(org('STAFF'));
+    renderWithProviders(<OrgClientAccountScreen />);
+    await waitFor(() => expect(screen.getByTestId('acc-adjusted')).toBeOnTheScreen());
+    expect(screen.getByTestId('acc-paid')).toHaveTextContent('40,000 د.ع');
+    expect(screen.getByTestId('acc-adjusted')).toHaveTextContent('5,000 د.ع');
+    expect(screen.getByTestId('credit-a1')).toBeOnTheScreen();
+    expect(screen.queryByTestId('acc-adjust')).toBeNull();
+  });
+
+  it('the owner adjusts with a required reason, within the debt', async () => {
+    get.mockReset().mockResolvedValue(org('OWNER'));
+    renderWithProviders(<OrgClientAccountScreen />);
+    await waitFor(() => expect(screen.getByTestId('acc-adjust')).toBeOnTheScreen());
+    fireEvent.press(screen.getByTestId('acc-adjust'));
+    fireEvent.changeText(screen.getByTestId('adjust-amount'), '90000');
+    fireEvent.press(screen.getByTestId('adjust-save'));
+    await waitFor(() =>
+      expect(
+        screen.getAllByText('أدخل مبلغاً موجباً لا يتجاوز الدين الحالي').length,
+      ).toBeGreaterThan(0),
+    );
+    expect(screen.getByText('هذا الحقل مطلوب')).toBeOnTheScreen();
+    expect(adjust).not.toHaveBeenCalled();
+    fireEvent.changeText(screen.getByTestId('adjust-amount'), '5000');
+    fireEvent.changeText(screen.getByTestId('adjust-reason'), 'تسوية نهاية الموسم');
+    fireEvent.press(screen.getByTestId('adjust-save'));
+    await waitFor(() => expect(adjust).toHaveBeenCalled());
+    const [, clientId, input] = adjust.mock.calls[0]!;
+    expect(clientId).toBe('b1');
+    expect(input).toMatchObject({ amount: '5000', reason: 'تسوية نهاية الموسم' });
+    expect(input.requestId).toMatch(/^[0-9a-f-]{36}$/);
+  });
+});
+
+describe('ledger filters', () => {
+  const get = jest.spyOn(organizationsApi, 'get');
+  const entries = jest.spyOn(clientAccountsApi, 'entries');
+  beforeEach(() => {
+    resetRouterMock();
+    setSearchParams({ organizationId: 'o1', clientId: 'b1' });
+    get.mockReset().mockResolvedValue(org('STAFF'));
+    entries.mockReset().mockResolvedValue({
+      items: [payment],
+      meta: { page: 1, pageSize: 20, total: 1, totalPages: 1 },
+    });
+  });
+  it('type and overdue chips go to the server as filters', async () => {
+    renderWithProviders(<OrgClientLedgerScreen />);
+    await waitFor(() => expect(screen.getByTestId('entry-p1')).toBeOnTheScreen());
+    fireEvent.press(screen.getByTestId('ledger-filter-ADJUSTMENT'));
+    await waitFor(() =>
+      expect(entries).toHaveBeenLastCalledWith(
+        'o1',
+        'b1',
+        expect.objectContaining({ type: 'ADJUSTMENT' }),
+      ),
+    );
+    fireEvent.press(screen.getByTestId('ledger-filter-overdue'));
+    await waitFor(() =>
+      expect(entries).toHaveBeenLastCalledWith(
+        'o1',
+        'b1',
+        expect.objectContaining({ overdue: true, type: undefined }),
+      ),
+    );
+    fireEvent.press(screen.getByTestId('ledger-clear'));
+    await waitFor(() =>
+      expect(entries).toHaveBeenLastCalledWith(
+        'o1',
+        'b1',
+        expect.objectContaining({ overdue: undefined, type: undefined }),
+      ),
+    );
+  });
+});
+
+describe('statement print / PDF', () => {
+  it('prints the statement with user text escaped', async () => {
+    const Print = jest.requireMock('expo-print') as { printAsync: jest.Mock };
+    Print.printAsync.mockClear();
+    resetRouterMock();
+    setSearchParams({ relationId: 'r1' });
+    jest.spyOn(myClinicRelationsApi, 'get').mockRejectedValue(new Error('x'));
+    jest.spyOn(myClientAccountsApi, 'statement').mockResolvedValue({
+      currency: 'IQD',
+      from: null,
+      to: null,
+      openingBalance: '0',
+      closingBalance: '5000',
+      currentBalance: '5000',
+      rows: [
+        {
+          entryId: 'c1',
+          entryDate: '2026-11-25',
+          type: 'CHARGE',
+          description: '<b>وصل</b>',
+          dueDate: null,
+          reversesEntryId: null,
+          debit: '5000',
+          credit: '0',
+          balance: '5000',
+        },
+      ],
+      truncated: false,
+    });
+    renderWithProviders(<ViewerStatementScreen />);
+    await waitFor(() => expect(screen.getByTestId('st-row-c1')).toBeOnTheScreen());
+    fireEvent.press(screen.getByTestId('st-print'));
+    await waitFor(() => expect(Print.printAsync).toHaveBeenCalled());
+    const html = (Print.printAsync.mock.calls[0]![0] as { html: string }).html;
+    expect(html).toContain('&lt;b&gt;وصل&lt;/b&gt;');
+    expect(html).not.toContain('<b>وصل</b>');
+    expect(html).toContain('dir="rtl"');
+    expect(html).toContain('5,000 د.ع');
   });
 });

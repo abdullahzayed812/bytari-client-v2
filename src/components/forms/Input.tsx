@@ -1,5 +1,6 @@
 import { forwardRef, useState } from 'react';
 import {
+  StyleSheet,
   TextInput,
   View,
   type TextInputProps,
@@ -26,6 +27,14 @@ export interface InputProps extends Omit<TextInputProps, 'style' | 'placeholderT
   containerStyle?: StyleProp<ViewStyle>;
   /** Extra style for the inner TextInput (e.g. a `maxHeight` for a growing multiline field). */
   inputStyle?: StyleProp<TextStyle>;
+  /**
+   * Overrides for the bordered field box (background / border / radius /
+   * height) — e.g. a design's tinted form fields. The error / focus border
+   * colours still win.
+   */
+  fieldStyle?: StyleProp<ViewStyle>;
+  /** Label colour override (a design's section-coloured labels). */
+  labelColor?: string;
   required?: boolean;
 }
 
@@ -40,6 +49,8 @@ export const Input = forwardRef<TextInput, InputProps>(function Input(
     rightSlot,
     containerStyle,
     inputStyle,
+    fieldStyle,
+    labelColor,
     required,
     onFocus,
     onBlur,
@@ -59,7 +70,7 @@ export const Input = forwardRef<TextInput, InputProps>(function Input(
   return (
     <View style={[{ rowGap: theme.spacing.xs }, containerStyle]}>
       {label ? (
-        <Label>
+        <Label style={labelColor ? { color: labelColor, fontWeight: '700' } : undefined}>
           {label}
           {required ? <Text color="danger"> *</Text> : null}
         </Label>
@@ -74,8 +85,9 @@ export const Input = forwardRef<TextInput, InputProps>(function Input(
           paddingHorizontal: theme.spacing.lg,
           borderRadius: theme.radius.lg,
           borderWidth: 1.5,
-          borderColor,
           backgroundColor: theme.colors.surface,
+          ...StyleSheet.flatten(fieldStyle),
+          ...(error || focused || !fieldStyle ? { borderColor } : null),
         }}
       >
         {leftSlot ?? (leftIcon ? <Icon name={leftIcon} size="iconSm" color="textMuted" /> : null)}

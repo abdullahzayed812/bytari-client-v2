@@ -1,41 +1,43 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { RefreshControl, ScrollView, View } from 'react-native';
+import { RefreshControl, ScrollView } from 'react-native';
 
-import { Button } from '@/components/actions';
-import { Alert, EmptyState, ErrorState, Loading } from '@/components/feedback';
+import { EmptyState, ErrorState, Loading } from '@/components/feedback';
 import { Row, SafeAreaScreen } from '@/components/layout';
 import { AppHeader } from '@/components/navigation';
-import { Caption, Text } from '@/components/typography';
 import { Routes } from '@/constants/routes';
 import { ApiError } from '@/services/api';
 import { useTheme } from '@/theme';
+import { formatDate } from '@/utils/format';
 
+import { AdjustmentSheet, ChargeSheet, PaymentSheet, entryCaption, useMoney } from '../components';
 import {
-  AccountHero,
-  ChargeSheet,
-  DueCard,
-  LedgerRow,
-  PaymentSheet,
-  StatCard,
-  entryCaption,
-  useMoney,
-} from '../components';
+  DesignButton,
+  EmptyBox,
+  Notice,
+  RecordCard,
+  SectionHero,
+  SectionTitle,
+  TotalsBox,
+  useTone,
+} from '../design';
 import { useOrgAccount } from '../hooks';
 import { isZero } from '../money';
+import type { AccountEntry, OpenCharge } from '../types';
 import { useAccountCaps } from '../useAccountCaps';
 
 /**
  * Route `/org-accounts/[organizationId]/[clientId]` — one client's "الديون"
- * (V47 `debtInfo`, reached from the client profile tile or the debts page):
- * totals, the due amount, unpaid charges (oldest payments absorbed first),
- * later payments, "تسجيل تسديد" / "دين جديد", the full ledger and statement.
+ * section (V36 / V47 `debtSection`): the section head, "تسجيل تسديد" /
+ * "دين جديد", "السجلات" totals, the unpaid debts with their due dates (oldest
+ * absorbed first), "التسديدات اللاحقة", the full ledger and the statement.
  */
 export default function OrgClientAccountScreen() {
   const theme = useTheme();
   const { t } = useTranslation('clientAccounts');
   const money = useMoney();
+  const orange = useTone('orange');
   const params = useLocalSearchParams<{
     organizationId: string;
     clientId: string;
@@ -47,6 +49,7 @@ export default function OrgClientAccountScreen() {
   const q = useOrgAccount(orgId, caps.canView ? clientId : undefined);
   const [paying, setPaying] = useState(params.action === 'pay');
   const [charging, setCharging] = useState(params.action === 'charge');
+  const [adjusting, setAdjusting] = useState(false);
 
   const a = q.data;
   if ((caps.ready && !caps.canView) || (q.error instanceof ApiError && q.error.status === 404)) {
@@ -70,123 +73,153 @@ export default function OrgClientAccountScreen() {
     );
   }
 
-  const canPayNow = caps.canPay && !isZero(a.balance);
+  const owes = !isZero(a.balance);
+  const canPayNow = caps.canPay && owes;
+  const canChargeNow = caps.canCharge && a.acceptsCharges;
+  const client = { id: a.clientId, displayName: a.client.displayName, balance: a.balance };
+
   return (
     <SafeAreaScreen>
       <AppHeader title={t('account.title')} showBack />
       <ScrollView
         contentContainerStyle={{
           padding: theme.screenPadding,
-          rowGap: theme.spacing.md,
+          rowGap: 12,
           paddingBottom: theme.spacing.huge,
         }}
         refreshControl={
           <RefreshControl
             refreshing={q.isRefetching}
             onRefresh={() => void q.refetch()}
-            tintColor={theme.colors.primary}
-            colors={[theme.colors.primary]}
+            tintColor={orange.b}
+            colors={[orange.b]}
           />
         }
       >
-        <AccountHero
+        <SectionHero
+          tone="orange"
+          icon="wallet-outline"
           title={t('account.title')}
           subtitle={a.client.displayName}
-          description={t('account.description')}
         />
-        {a.client.archived ? <Alert tone="info" message={t('account.archivedHint')} /> : null}
-        {!a.acceptsCharges && !a.client.archived ? (
-          <Alert tone="info" message={t('account.closedHint')} />
-        ) : null}
+        {a.client.archived ? <Notice text={t('account.archivedHint')} /> : null}
+        {!a.acceptsCharges && !a.client.archived ? <Notice text={t('account.closedHint')} /> : null}
 
-        <Row gap="sm">
-          <StatCard
-            label={t('account.totalCharged')}
-            value={money(a.totalCharged)}
-            testID="acc-charged"
-          />
-          <StatCard label={t('account.totalPaid')} value={money(a.totalPaid)} testID="acc-paid" />
-        </Row>
-        <DueCard label={t('account.balance')} value={money(a.balance)} testID="acc-balance" />
-
-        <Row gap="sm">
-          {canPayNow ? (
-            <View style={{ flex: 1 }}>
-              <Button
+        {canPayNow || canChargeNow ? (
+          <Row gap="sm">
+            {canPayNow ? (
+              <DesignButton
+                tone="orange"
+                icon="add"
                 label={t('payment.cta')}
-                leftIcon="cash-outline"
                 onPress={() => setPaying(true)}
                 testID="acc-pay"
               />
-            </View>
-          ) : null}
-          {caps.canCharge && a.acceptsCharges ? (
-            <View style={{ flex: 1 }}>
-              <Button
+            ) : null}
+            {canChargeNow ? (
+              <DesignButton
+                tone="orange"
+                icon="checkmark"
                 label={t('charge.title')}
-                variant="outline"
-                leftIcon="add"
                 onPress={() => setCharging(true)}
                 testID="acc-charge"
               />
-            </View>
-          ) : null}
-        </Row>
+            ) : null}
+          </Row>
+        ) : null}
 
-        <Text variant="bodyStrong">{t('account.openCharges')}</Text>
-        {a.openCharges.length === 0 ? (
-          <Caption>{t('account.noOpenCharges')}</Caption>
-        ) : (
-          a.openCharges.map((c) => (
-            <LedgerRow
-              key={c.entryId}
-              icon="wallet-outline"
-              title={c.description ?? t('types.CHARGE')}
-              caption={
-                c.remaining === c.amount
-                  ? entryCaption(c.entryDate)
-                  : entryCaption(c.entryDate, t('account.ofAmount', { amount: money(c.amount) }))
-              }
-              amount={money(c.remaining)}
-            />
-          ))
-        )}
+        <SectionTitle>{t('records.title')}</SectionTitle>
+        <TotalsBox
+          tone="orange"
+          rows={[
+            {
+              label: t('account.totalCharged'),
+              value: money(a.totalCharged),
+              testID: 'acc-charged',
+            },
+            {
+              label: t('records.netPaid'),
+              value: money(a.totalPaid),
+              color: 'good',
+              testID: 'acc-paid',
+            },
+            ...(isZero(a.totalAdjusted)
+              ? []
+              : [
+                  {
+                    label: t('records.adjusted'),
+                    value: money(a.totalAdjusted),
+                    color: 'good' as const,
+                    testID: 'acc-adjusted',
+                  },
+                ]),
+            {
+              label: t('account.balance'),
+              value: money(a.balance),
+              color: 'danger',
+              testID: 'acc-balance',
+            },
+          ]}
+        />
 
-        <Text variant="bodyStrong">{t('account.laterPayments')}</Text>
+        {owes || a.openCharges.length > 0 ? (
+          <>
+            <SectionTitle>{t('account.openCharges')}</SectionTitle>
+            {a.openCharges.length === 0 ? (
+              <EmptyBox text={t('account.noOpenCharges')} />
+            ) : (
+              a.openCharges.map((c) => <OpenChargeCard key={c.entryId} c={c} />)
+            )}
+          </>
+        ) : null}
+
+        <SectionTitle>{t('account.laterPayments')}</SectionTitle>
         {a.recentPayments.length === 0 ? (
-          <Caption>{t('account.noPayments')}</Caption>
+          <EmptyBox text={t('account.noPayments')} icon="cash-outline" />
         ) : (
-          a.recentPayments.map((p) => (
-            <LedgerRow
-              key={p.id}
-              icon="cash-outline"
-              tone="mint"
-              title={p.description ?? t('types.PAYMENT')}
-              caption={entryCaption(p.entryDate, p.internalNote)}
-              amount={money(p.amount)}
-              amountTone="success"
-              struck={Boolean(p.reversedByEntryId)}
-            />
-          ))
+          a.recentPayments.map((p) => <CreditCard key={p.id} p={p} />)
         )}
 
+        {canPayNow ? (
+          <Row>
+            <DesignButton
+              tone="orange"
+              icon="wallet-outline"
+              label={t('payment.cta')}
+              onPress={() => setPaying(true)}
+              testID="acc-pay-bottom"
+            />
+          </Row>
+        ) : null}
+        {caps.canReverse && owes ? (
+          <Row>
+            <DesignButton
+              tone="orange"
+              variant="soft"
+              icon="pricetag-outline"
+              label={t('adjust.cta')}
+              onPress={() => setAdjusting(true)}
+              testID="acc-adjust"
+            />
+          </Row>
+        ) : null}
         <Row gap="sm">
-          <View style={{ flex: 1 }}>
-            <Button
-              label={t('account.ledger')}
-              variant="outline"
-              leftIcon="time-outline"
-              onPress={() => router.push(Routes.orgClientLedger(orgId, clientId) as never)}
-            />
-          </View>
-          <View style={{ flex: 1 }}>
-            <Button
-              label={t('statement.title')}
-              variant="outline"
-              leftIcon="list-outline"
-              onPress={() => router.push(Routes.orgClientStatement(orgId, clientId) as never)}
-            />
-          </View>
+          <DesignButton
+            tone="orange"
+            variant="outline"
+            icon="time-outline"
+            label={t('account.ledger')}
+            onPress={() => router.push(Routes.orgClientLedger(orgId, clientId) as never)}
+            testID="acc-ledger"
+          />
+          <DesignButton
+            tone="teal"
+            variant="outline"
+            icon="document-text-outline"
+            label={t('statement.title')}
+            onPress={() => router.push(Routes.orgClientStatement(orgId, clientId) as never)}
+            testID="acc-statement"
+          />
         </Row>
       </ScrollView>
 
@@ -194,7 +227,7 @@ export default function OrgClientAccountScreen() {
         visible={paying}
         onClose={() => setPaying(false)}
         organizationId={orgId}
-        client={{ id: a.clientId, displayName: a.client.displayName, balance: a.balance }}
+        client={client}
       />
       <ChargeSheet
         visible={charging}
@@ -203,6 +236,62 @@ export default function OrgClientAccountScreen() {
         clientId={a.clientId}
         clientName={a.client.displayName}
       />
+      {caps.canReverse ? (
+        <AdjustmentSheet
+          visible={adjusting}
+          onClose={() => setAdjusting(false)}
+          organizationId={orgId}
+          client={client}
+        />
+      ) : null}
     </SafeAreaScreen>
+  );
+}
+
+/** One unpaid debt: what is left of it, its date and "موعد التسديد" / overdue. */
+export function OpenChargeCard({ c }: { c: OpenCharge }) {
+  const { t } = useTranslation('clientAccounts');
+  const money = useMoney();
+  const parts = [
+    c.remaining === c.amount ? null : t('account.ofAmount', { amount: money(c.amount) }),
+    c.dueDate
+      ? c.overdue
+        ? t('due.overdueSince', { date: formatDate(c.dueDate) })
+        : t('due.on', { date: formatDate(c.dueDate) })
+      : null,
+  ].filter(Boolean);
+  return (
+    <RecordCard
+      testID={`open-${c.entryId}`}
+      tone={c.overdue ? 'pink' : 'orange'}
+      icon="receipt-outline"
+      title={c.description ?? t('types.CHARGE')}
+      caption={entryCaption(c.entryDate, parts.join(' • ') || null)}
+      amount={money(c.remaining)}
+      amountColor="danger"
+      tag={c.overdue ? { label: t('due.overdue'), tone: 'red' } : null}
+    />
+  );
+}
+
+/** A later payment (green, "تسديد") or discount (blue, "خصم"); struck when reversed. */
+function CreditCard({ p }: { p: AccountEntry }) {
+  const { t } = useTranslation('clientAccounts');
+  const money = useMoney();
+  const adjustment = p.type === 'ADJUSTMENT';
+  return (
+    <RecordCard
+      testID={`credit-${p.id}`}
+      tone={adjustment ? 'blue' : 'green'}
+      icon={adjustment ? 'pricetag-outline' : 'wallet-outline'}
+      title={money(p.amount)}
+      caption={entryCaption(p.entryDate, p.description ?? p.internalNote)}
+      tag={
+        adjustment
+          ? { label: t('records.adjustTag'), tone: 'blue' }
+          : { label: t('records.paymentTag'), tone: 'green' }
+      }
+      struck={Boolean(p.reversedByEntryId)}
+    />
   );
 }

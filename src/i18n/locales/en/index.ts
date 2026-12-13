@@ -6057,7 +6057,7 @@ export const en: TranslationResources = {
       linkTitle: 'Link breeder profile',
       choose: 'Choose how to add a {{what}} to the clinic.',
       searchAccount: 'Find a Baytari account',
-      searchAccountHint: 'By email or phone number',
+      searchAccountHint: 'By account ID, QR code, email or phone',
       manual: 'Add manually',
       manualHint: 'For a breeder without an app account',
       accountQuery: 'Email or phone number',
@@ -7514,6 +7514,14 @@ export const en: TranslationResources = {
       CLIENT_ACCOUNT_UPDATED: {
         title: 'Your account was updated',
         body: 'A new entry was recorded on your account. Open Debts for details.',
+      },
+      CLIENT_ACCOUNT_DUE: {
+        title: 'Payment due',
+        body: 'A debt on your account is due. Open Debts for details.',
+      },
+      CLIENT_ACCOUNT_DUE_ORG: {
+        title: 'Payment due',
+        body: "A client's debt is due today. Open the account for details.",
       },
       VACCINATION_ADDED: {
         title: 'New vaccination added',

@@ -1,3 +1,4 @@
+export { AccountLinkFinder, AccountMatchCard, ProfileIdBadge } from './AccountLinkFinder';
 export { AddClientSheet } from './AddClientSheet';
 export { BreederFormSheet } from './BreederFormSheet';
 export { ClientCard } from './ClientCard';
@@ -7,3 +8,4 @@ export { SectionTile } from './SectionTile';
 export { RecordCard, type RecordView } from './RecordCard';
 export { RecordFormSheet } from './RecordFormSheet';
 export { RecordSectionHero } from './RecordSectionHero';
+export { MyAccountIdCard } from './MyAccountIdCard';

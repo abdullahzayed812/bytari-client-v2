@@ -1,19 +1,19 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 
-import { Button } from '@/components/actions';
-import { Chip } from '@/components/content';
-import { Alert, useToast } from '@/components/feedback';
+import { useToast } from '@/components/feedback';
 import { Input, SearchInput } from '@/components/forms';
+import { Row } from '@/components/layout';
 import { BottomSheet } from '@/components/overlays';
-import { Caption, Text } from '@/components/typography';
+import { Text } from '@/components/typography';
 import { DateFieldInput, isValidIsoDate } from '@/features/farmShared';
 import { fieldErrors } from '@/lib';
 import { businessToday } from '@/lib/businessDate';
 import { useTheme } from '@/theme';
 import { newRequestId } from '@/utils/requestId';
 
+import { DesignButton, INK, Notice, useFieldStyle, useTone } from '../design';
 import { clientAccountErrorMessage } from '../errors';
 import { useAccountMutations, useDebtors } from '../hooks';
 import { compareAmounts, isZero, normalizeAmount } from '../money';
@@ -28,6 +28,12 @@ function dateError(value: string, t: (k: string) => string): string | undefined 
   return undefined;
 }
 
+/** `YYYY-M-D` → comparable `YYYY-MM-DD` (inputs are validated first). */
+function padIso(v: string): string {
+  const [y, m, d] = v.trim().split('-');
+  return `${y}-${(m ?? '').padStart(2, '0')}-${(d ?? '').padStart(2, '0')}`;
+}
+
 /**
  * One idempotency key per opened form: a retry of the same submission (timeout,
  * double tap) replays the entry the server already posted, never a second one.
@@ -40,10 +46,34 @@ function useRequestId(visible: boolean): string {
   return id;
 }
 
+/** `.sheet .formintro` — the tinted strip naming the client a form posts to. */
+function FormIntro({ title, subtitle }: { title: string; subtitle?: string | null }) {
+  const t = useTone('orange');
+  return (
+    <View
+      style={{
+        backgroundColor: t.soft,
+        borderRadius: 15,
+        borderWidth: 1,
+        borderColor: t.soft,
+        borderStartWidth: 4,
+        borderStartColor: t.b,
+        padding: 12,
+        rowGap: 2,
+      }}
+    >
+      <Text weight="bold" style={{ color: t.b, fontSize: 14 }}>
+        {title}
+      </Text>
+      {subtitle ? <Text style={{ color: t.text, fontSize: 12 }}>{subtitle}</Text> : null}
+    </View>
+  );
+}
+
 /**
  * "تسجيل تسديد دين" — the design's `paymentForm`: client (pre-selected from a
- * client page, or searched among the debtors), amount, date, notes.
- * "أدخل مبلغاً موجباً لا يتجاوز الدين الحالي".
+ * client page, or searched among the debtors by name / phone / ID), amount,
+ * date, notes. "أدخل مبلغاً موجباً لا يتجاوز الدين الحالي".
  */
 export function PaymentSheet({
   visible,
@@ -64,6 +94,8 @@ export function PaymentSheet({
   const tt = t as unknown as (k: string) => string;
   const money = useMoney();
   const toast = useToast();
+  const field = useFieldStyle('orange');
+  const tone = useTone('orange');
   const { pay } = useAccountMutations(organizationId);
   const requestId = useRequestId(visible);
 
@@ -123,53 +155,87 @@ export function PaymentSheet({
   };
 
   return (
-    <BottomSheet visible={visible} onClose={onClose} title={t('payment.title')}>
+    <BottomSheet
+      visible={visible}
+      onClose={onClose}
+      title={t('payment.title')}
+      titleColor={field.titleColor}
+    >
       <ScrollView
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ rowGap: theme.spacing.md }}
       >
         {client ? (
-          <View style={{ rowGap: 2 }}>
-            <Caption>{t('payment.client')}</Caption>
-            <Text variant="bodyStrong">{client.displayName}</Text>
-            <Caption>{t('payment.currentDebt', { amount: money(client.balance) })}</Caption>
-          </View>
+          <FormIntro
+            title={client.displayName}
+            subtitle={t('payment.currentDebt', { amount: money(client.balance) })}
+          />
         ) : (
           <View style={{ rowGap: theme.spacing.xs }}>
-            <Caption>{t('payment.client')}</Caption>
-            <SearchInput
-              value={search}
-              onChangeText={setSearch}
-              placeholder={t('payment.searchPlaceholder')}
-            />
+            <Text weight="bold" style={{ color: field.labelColor, fontSize: 12 }}>
+              {t('payment.client')}
+            </Text>
             {picked ? (
-              <Chip
-                label={`${picked.displayName} • ${money(picked.balance)}`}
-                selected
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={picked.displayName}
                 onPress={() => setPicked(null)}
-              />
+              >
+                <FormIntro
+                  title={picked.displayName}
+                  subtitle={t('payment.currentDebt', { amount: money(picked.balance) })}
+                />
+              </Pressable>
             ) : (
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.xs }}>
-                {debtors.debtors.slice(0, 8).map((d) => (
-                  <Chip
-                    key={d.clientId}
-                    label={`${d.displayName} • ${money(d.balance)}`}
-                    onPress={() => setPicked(d)}
-                  />
-                ))}
-                {debtors.data && debtors.debtors.length === 0 ? (
-                  <Caption>{t('payment.noDebtors')}</Caption>
-                ) : null}
-              </View>
+              <>
+                <SearchInput
+                  value={search}
+                  onChangeText={setSearch}
+                  placeholder={t('debts.search')}
+                  fieldStyle={field.fieldStyle}
+                />
+                <View style={{ rowGap: theme.spacing.xs }}>
+                  {debtors.debtors.slice(0, 8).map((d) => (
+                    <Pressable
+                      key={d.clientId}
+                      testID={`pick-${d.clientId}`}
+                      accessibilityRole="button"
+                      accessibilityLabel={d.displayName}
+                      onPress={() => setPicked(d)}
+                      style={({ pressed }) => ({
+                        flexDirection: 'row',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        borderWidth: 1,
+                        borderColor: tone.fieldBorder,
+                        borderRadius: 12,
+                        paddingHorizontal: 12,
+                        paddingVertical: 10,
+                        backgroundColor: pressed ? tone.soft : theme.colors.surface,
+                      })}
+                    >
+                      <Text style={{ fontSize: 13, flex: 1 }} numberOfLines={1}>
+                        {d.displayName}
+                      </Text>
+                      <Text weight="bold" style={{ fontSize: 13, color: INK.red }}>
+                        {money(d.balance)}
+                      </Text>
+                    </Pressable>
+                  ))}
+                  {debtors.data && debtors.debtors.length === 0 ? (
+                    <Text style={{ fontSize: 12, color: INK.muted }}>{t('payment.noDebtors')}</Text>
+                  ) : null}
+                </View>
+              </>
             )}
             {submitted && !target ? (
-              <Caption style={{ color: theme.colors.danger }}>{t('payment.pickClient')}</Caption>
+              <Text style={{ fontSize: 12, color: theme.colors.danger }}>
+                {t('payment.pickClient')}
+              </Text>
             ) : null}
           </View>
         )}
-        {target && isZero(target.balance) ? (
-          <Alert tone="info" message={t('payment.noDebt')} />
-        ) : null}
+        {target && isZero(target.balance) ? <Notice text={t('payment.noDebt')} /> : null}
         <Input
           label={t('payment.amount')}
           required
@@ -179,9 +245,18 @@ export function PaymentSheet({
           error={amountError}
           maxLength={14}
           testID="payment-amount"
+          fieldStyle={field.fieldStyle}
+          labelColor={field.labelColor}
         />
-        <DateFieldInput label={t('form.date')} value={date} onChangeText={setDate} required />
-        {dErr ? <Caption style={{ color: theme.colors.danger }}>{dErr}</Caption> : null}
+        <DateFieldInput
+          label={t('form.date')}
+          value={date}
+          onChangeText={setDate}
+          required
+          fieldStyle={field.fieldStyle}
+          labelColor={field.labelColor}
+        />
+        {dErr ? <Text style={{ fontSize: 12, color: theme.colors.danger }}>{dErr}</Text> : null}
         <Input
           label={t('form.notes')}
           hint={t('form.internalHint')}
@@ -189,23 +264,29 @@ export function PaymentSheet({
           onChangeText={setNote}
           multiline
           maxLength={500}
+          fieldStyle={field.fieldStyle}
+          labelColor={field.labelColor}
         />
-        <Button
-          label={t('payment.save')}
-          leftIcon="checkmark"
-          loading={pay.isPending}
-          disabled={pay.isPending || (target != null && isZero(target.balance))}
-          onPress={submit}
-          testID="payment-save"
-        />
+        <Row>
+          <DesignButton
+            tone="orange"
+            icon="checkmark"
+            label={t('payment.save')}
+            loading={pay.isPending}
+            disabled={pay.isPending || (target != null && isZero(target.balance))}
+            onPress={submit}
+            testID="payment-save"
+          />
+        </Row>
       </ScrollView>
     </BottomSheet>
   );
 }
 
 /**
- * "دين جديد" — a manual debt (the V36 breeder `debt` form: title, amount,
- * date, note). The title is what the client sees; the note stays internal.
+ * "دين جديد" — a manual debt (stands in for the design's "بيع بالدين" until
+ * sales receipts exist): title, amount, date, optional "موعد التسديد", note.
+ * The title is what the client sees; the note stays internal.
  */
 export function ChargeSheet({
   visible,
@@ -226,11 +307,13 @@ export function ChargeSheet({
   const { t } = useTranslation('clientAccounts');
   const tt = t as unknown as (k: string) => string;
   const toast = useToast();
+  const field = useFieldStyle('orange');
   const { charge } = useAccountMutations(organizationId);
   const requestId = useRequestId(visible);
   const [title, setTitle] = useState('');
   const [amount, setAmount] = useState('');
   const [date, setDate] = useState('');
+  const [due, setDue] = useState('');
   const [note, setNote] = useState('');
   const [submitted, setSubmitted] = useState(false);
   const [serverErrors, setServerErrors] = useState<Record<string, string>>({});
@@ -240,21 +323,27 @@ export function ChargeSheet({
     setTitle('');
     setAmount('');
     setDate(businessToday());
+    setDue('');
     setNote('');
     setSubmitted(false);
     setServerErrors({});
   }, [visible]);
 
   const normalized = normalizeAmount(amount);
+  // An unreadable due date is flagged by the field itself; this is the ordering rule.
+  const dueInvalid = due.trim() !== '' && !isValidIsoDate(due.trim());
+  const dueBefore =
+    due.trim() !== '' && !dueInvalid && isValidIsoDate(date.trim()) && padIso(due) < padIso(date);
   const submit = () => {
     setSubmitted(true);
-    if (!title.trim() || !normalized || dateError(date, tt)) return;
+    if (!title.trim() || !normalized || dateError(date, tt) || dueInvalid || dueBefore) return;
     charge.mutate(
       {
         clientId,
         input: {
           amount: normalized,
           entryDate: date.trim(),
+          dueDate: due.trim() || null,
           description: title.trim(),
           internalNote: note.trim() || null,
           requestId,
@@ -274,14 +363,20 @@ export function ChargeSheet({
     );
   };
   const dErr = submitted ? dateError(date, tt) : undefined;
+  const dueErr = dueBefore ? t('due.beforeDate') : serverErrors.dueDate;
 
   return (
-    <BottomSheet visible={visible} onClose={onClose} title={t('charge.title')}>
+    <BottomSheet
+      visible={visible}
+      onClose={onClose}
+      title={t('charge.title')}
+      titleColor={field.titleColor}
+    >
       <ScrollView
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ rowGap: theme.spacing.md }}
       >
-        <Caption>{clientName}</Caption>
+        <FormIntro title={clientName} />
         <Input
           label={t('charge.description')}
           required
@@ -291,6 +386,8 @@ export function ChargeSheet({
           error={submitted && !title.trim() ? t('form.required') : serverErrors.description}
           maxLength={200}
           testID="charge-description"
+          fieldStyle={field.fieldStyle}
+          labelColor={field.labelColor}
         />
         <Input
           label={t('charge.amount')}
@@ -301,9 +398,31 @@ export function ChargeSheet({
           error={submitted && !normalized ? t('form.amountPositive') : serverErrors.amount}
           maxLength={14}
           testID="charge-amount"
+          fieldStyle={field.fieldStyle}
+          labelColor={field.labelColor}
         />
-        <DateFieldInput label={t('form.date')} value={date} onChangeText={setDate} required />
-        {dErr ? <Caption style={{ color: theme.colors.danger }}>{dErr}</Caption> : null}
+        <DateFieldInput
+          label={t('form.date')}
+          value={date}
+          onChangeText={setDate}
+          required
+          fieldStyle={field.fieldStyle}
+          labelColor={field.labelColor}
+        />
+        {dErr ? <Text style={{ fontSize: 12, color: theme.colors.danger }}>{dErr}</Text> : null}
+        <DateFieldInput
+          label={t('due.field')}
+          value={due}
+          onChangeText={setDue}
+          fieldStyle={field.fieldStyle}
+          labelColor={field.labelColor}
+          testID="charge-due"
+        />
+        {dueErr ? (
+          <Text style={{ fontSize: 12, color: theme.colors.danger }}>{dueErr}</Text>
+        ) : (
+          <Text style={{ fontSize: 11, color: INK.muted }}>{t('due.fieldHint')}</Text>
+        )}
         <Input
           label={t('form.notes')}
           hint={t('form.internalHint')}
@@ -311,15 +430,166 @@ export function ChargeSheet({
           onChangeText={setNote}
           multiline
           maxLength={500}
+          fieldStyle={field.fieldStyle}
+          labelColor={field.labelColor}
         />
-        <Button
-          label={t('charge.save')}
-          leftIcon="checkmark"
-          loading={charge.isPending}
-          disabled={charge.isPending}
-          onPress={submit}
-          testID="charge-save"
+        <Row>
+          <DesignButton
+            tone="orange"
+            icon="checkmark"
+            label={t('charge.save')}
+            loading={charge.isPending}
+            disabled={charge.isPending}
+            onPress={submit}
+            testID="charge-save"
+          />
+        </Row>
+      </ScrollView>
+    </BottomSheet>
+  );
+}
+
+/**
+ * "خصم / تسوية" — lowers the debt without money (discount / write-off).
+ * Owner / explicit grant only (server: `client.account.reverse`); bounded by
+ * the current debt; the reason is required and stays internal.
+ */
+export function AdjustmentSheet({
+  visible,
+  onClose,
+  organizationId,
+  client,
+}: {
+  visible: boolean;
+  onClose: () => void;
+  organizationId: string;
+  client: { id: string; displayName: string; balance: string };
+}) {
+  const theme = useTheme();
+  const { t } = useTranslation('clientAccounts');
+  const tt = t as unknown as (k: string) => string;
+  const money = useMoney();
+  const toast = useToast();
+  const field = useFieldStyle('orange');
+  const { adjust } = useAccountMutations(organizationId);
+  const requestId = useRequestId(visible);
+  const [amount, setAmount] = useState('');
+  const [date, setDate] = useState('');
+  const [label, setLabel] = useState('');
+  const [reason, setReason] = useState('');
+  const [submitted, setSubmitted] = useState(false);
+  const [serverErrors, setServerErrors] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    if (!visible) return;
+    setAmount('');
+    setDate(businessToday());
+    setLabel('');
+    setReason('');
+    setSubmitted(false);
+    setServerErrors({});
+  }, [visible]);
+
+  const normalized = normalizeAmount(amount);
+  const amountInvalid = !normalized || compareAmounts(normalized, client.balance) > 0;
+  const submit = () => {
+    setSubmitted(true);
+    if (amountInvalid || !normalized || dateError(date, tt) || !reason.trim()) return;
+    adjust.mutate(
+      {
+        clientId: client.id,
+        input: {
+          amount: normalized,
+          entryDate: date.trim(),
+          description: label.trim() || null,
+          reason: reason.trim(),
+          requestId,
+        },
+      },
+      {
+        onSuccess: () => {
+          toast.show({ tone: 'success', message: t('adjust.saved') });
+          onClose();
+        },
+        onError: (e) => {
+          setServerErrors(fieldErrors(e));
+          toast.show({ tone: 'danger', message: clientAccountErrorMessage(e) });
+        },
+      },
+    );
+  };
+  const dErr = submitted ? dateError(date, tt) : undefined;
+
+  return (
+    <BottomSheet
+      visible={visible}
+      onClose={onClose}
+      title={t('adjust.title')}
+      titleColor={field.titleColor}
+    >
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={{ rowGap: theme.spacing.md }}
+      >
+        <FormIntro
+          title={client.displayName}
+          subtitle={t('payment.currentDebt', { amount: money(client.balance) })}
         />
+        <Notice text={t('adjust.body')} icon="information-circle-outline" />
+        <Input
+          label={t('adjust.amount')}
+          required
+          keyboardType="number-pad"
+          value={amount}
+          onChangeText={setAmount}
+          error={submitted && amountInvalid ? t('form.amountWithinDebt') : serverErrors.amount}
+          maxLength={14}
+          testID="adjust-amount"
+          fieldStyle={field.fieldStyle}
+          labelColor={field.labelColor}
+        />
+        <DateFieldInput
+          label={t('form.date')}
+          value={date}
+          onChangeText={setDate}
+          required
+          fieldStyle={field.fieldStyle}
+          labelColor={field.labelColor}
+        />
+        {dErr ? <Text style={{ fontSize: 12, color: theme.colors.danger }}>{dErr}</Text> : null}
+        <Input
+          label={t('adjust.description')}
+          placeholder={t('adjust.descriptionPlaceholder')}
+          value={label}
+          onChangeText={setLabel}
+          maxLength={200}
+          fieldStyle={field.fieldStyle}
+          labelColor={field.labelColor}
+        />
+        <Input
+          label={t('adjust.reason')}
+          hint={t('adjust.reasonHint')}
+          required
+          value={reason}
+          onChangeText={setReason}
+          error={submitted && !reason.trim() ? t('form.required') : serverErrors.reason}
+          multiline
+          maxLength={500}
+          testID="adjust-reason"
+          fieldStyle={field.fieldStyle}
+          labelColor={field.labelColor}
+        />
+        <Row>
+          <DesignButton
+            tone="orange"
+            icon="checkmark"
+            label={t('adjust.save')}
+            loading={adjust.isPending}
+            disabled={adjust.isPending}
+            onPress={submit}
+            testID="adjust-save"
+          />
+        </Row>
       </ScrollView>
     </BottomSheet>
   );
@@ -346,6 +616,7 @@ export function ReverseSheet({
   const { t } = useTranslation('clientAccounts');
   const money = useMoney();
   const toast = useToast();
+  const field = useFieldStyle('pink');
   const { reverse } = useAccountMutations(organizationId);
   const requestId = useRequestId(visible);
   const [reason, setReason] = useState('');
@@ -372,12 +643,17 @@ export function ReverseSheet({
     );
   };
   return (
-    <BottomSheet visible={visible} onClose={onClose} title={t('reverse.title')}>
+    <BottomSheet
+      visible={visible}
+      onClose={onClose}
+      title={t('reverse.title')}
+      titleColor={field.titleColor}
+    >
       <ScrollView
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ rowGap: theme.spacing.md }}
       >
-        <Alert tone="warning" message={t('reverse.body', { amount: money(entry.amount) })} />
+        <Notice text={t('reverse.body', { amount: money(entry.amount) })} />
         <Input
           label={t('reverse.reason')}
           required
@@ -386,14 +662,21 @@ export function ReverseSheet({
           error={submitted && !reason.trim() ? t('form.required') : undefined}
           maxLength={500}
           multiline
+          testID="reverse-reason"
+          fieldStyle={field.fieldStyle}
+          labelColor={field.labelColor}
         />
-        <Button
-          label={t('reverse.confirm')}
-          variant="danger"
-          loading={reverse.isPending}
-          disabled={reverse.isPending}
-          onPress={submit}
-        />
+        <Row>
+          <DesignButton
+            tone="pink"
+            icon="return-up-back-outline"
+            label={t('reverse.confirm')}
+            loading={reverse.isPending}
+            disabled={reverse.isPending}
+            onPress={submit}
+            testID="reverse-confirm"
+          />
+        </Row>
       </ScrollView>
     </BottomSheet>
   );

@@ -113,7 +113,7 @@ const clinicClients = {
     linkTitle: 'ربط ملف المربي',
     choose: 'اختر طريقة إضافة {{what}} إلى العيادة.',
     searchAccount: 'البحث عن حساب بيطري',
-    searchAccountHint: 'بواسطة البريد الإلكتروني أو رقم الهاتف',
+    searchAccountHint: 'بواسطة ID الحساب أو رمز QR أو البريد الإلكتروني أو الهاتف',
     manual: 'إضافة يدوية',
     manualHint: 'للمربي الذي لا يملك حساباً في التطبيق',
     accountQuery: 'البريد الإلكتروني أو رقم الهاتف',

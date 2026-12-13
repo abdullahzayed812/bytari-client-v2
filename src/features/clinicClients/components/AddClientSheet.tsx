@@ -17,18 +17,16 @@ import { clinicClientsApi } from '../api';
 import { clinicClientErrorMessage } from '../errors';
 import { parseFieldQrPayload } from '../fieldQr';
 import { useClinicClientMutations } from '../hooks';
-import type {
-  AccountLookupResult,
-  ClinicClient,
-  ClinicClientKind,
-  FarmLookupResult,
-} from '../types';
+import type { ClinicClient, ClinicClientKind, FarmLookupResult } from '../types';
+
+import { AccountLinkFinder } from './AccountLinkFinder';
 
 type Step = 'choose' | 'account' | 'field';
 
 /**
- * "إضافة مربي" / "إضافة حقل". Breeders: an existing Baytari account (exact
- * email / phone → link request the account owner approves) or a manual record.
+ * "إضافة مربي" / "إضافة حقل". Breeders: an existing Baytari account (its ID /
+ * QR, or exact email / phone → link request the account owner approves) or a
+ * manual record.
  * Fields: an existing farm by its public field ID or QR (→ owner approves).
  * `linkClientId` links an existing manual breeder record to an account.
  */
@@ -57,7 +55,6 @@ export function AddClientSheet({
   const [step, setStep] = useState<Step>('choose');
   const [query, setQuery] = useState('');
   const [searching, setSearching] = useState(false);
-  const [account, setAccount] = useState<AccountLookupResult | null>(null);
   const [farm, setFarm] = useState<FarmLookupResult | null>(null);
   const [notFound, setNotFound] = useState(false);
   const [scanning, setScanning] = useState(false);
@@ -66,28 +63,11 @@ export function AddClientSheet({
     if (!visible) return;
     setStep(kind === 'FIELD' ? 'field' : linkClientId ? 'account' : 'choose');
     setQuery('');
-    setAccount(null);
     setFarm(null);
     setNotFound(false);
   }, [visible, kind, linkClientId]);
 
   const fail = (e: unknown) => toast.show({ tone: 'danger', message: clinicClientErrorMessage(e) });
-
-  const searchAccount = async () => {
-    if (!query.trim()) return;
-    setSearching(true);
-    setNotFound(false);
-    setAccount(null);
-    try {
-      const res = await clinicClientsApi.lookupAccount(organizationId, query.trim());
-      setAccount(res);
-      setNotFound(!res.account);
-    } catch (e) {
-      fail(e);
-    } finally {
-      setSearching(false);
-    }
-  };
 
   const searchFarm = async (code: string) => {
     if (!code.trim()) return;
@@ -144,56 +124,20 @@ export function AddClientSheet({
         ) : null}
 
         {step === 'account' ? (
-          <>
-            <Input
-              label={t('add.accountQuery')}
-              accessibilityLabel={t('add.accountQuery')}
-              value={query}
-              onChangeText={setQuery}
-              autoCapitalize="none"
-              autoCorrect={false}
-              returnKeyType="search"
-              onSubmitEditing={() => void searchAccount()}
-            />
-            <Button
-              label={t('add.search')}
-              variant="outline"
-              loading={searching}
-              onPress={() => void searchAccount()}
-            />
-            {notFound ? <Alert tone="warning" message={t('add.notFound')} /> : null}
-            {account?.account ? (
-              <Card variant="outlined" padding="md">
-                <Row gap="md">
-                  <Icon name="person-circle-outline" size="iconLg" color="primary" />
-                  <Text variant="bodyStrong" style={{ flex: 1 }}>
-                    {account.account.name}
-                  </Text>
-                </Row>
-                {blocks(account.existing) && account.existing!.id !== linkClientId ? (
-                  <View style={{ marginTop: theme.spacing.sm }}>
-                    <Alert tone="info" message={t('add.existing')} />
-                  </View>
-                ) : (
-                  <View style={{ marginTop: theme.spacing.md }}>
-                    <Button
-                      label={t('add.sendRequest')}
-                      loading={m.requestBreederLink.isPending}
-                      onPress={() =>
-                        m.requestBreederLink.mutate(
-                          {
-                            userId: account.account!.id,
-                            ...(linkClientId ? { clientId: linkClientId } : {}),
-                          },
-                          { onSuccess: (c) => finish(c, t('add.requestSent')), onError: fail },
-                        )
-                      }
-                    />
-                  </View>
-                )}
-              </Card>
-            ) : null}
-          </>
+          <AccountLinkFinder
+            visible={visible}
+            clientId={linkClientId}
+            lookup={(q) => clinicClientsApi.lookupAccount(organizationId, q)}
+            sending={m.requestBreederLink.isPending}
+            sendLabel={t('add.sendRequest')}
+            alreadyText={t('add.existing')}
+            onSend={(account) =>
+              m.requestBreederLink.mutate(
+                { userId: account.id, ...(linkClientId ? { clientId: linkClientId } : {}) },
+                { onSuccess: (c) => finish(c, t('add.requestSent')), onError: fail },
+              )
+            }
+          />
         ) : null}
 
         {step === 'field' ? (

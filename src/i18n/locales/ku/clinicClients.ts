@@ -113,7 +113,7 @@ const clinicClients: KuNamespace<'clinicClients'> = {
     linkTitle: 'بەستنەوەی پرۆفایلی بەخێوکەر',
     choose: 'ڕێگای زیادکردنی {{what}} بۆ کلینیک هەڵبژێرە.',
     searchAccount: 'گەڕان بۆ هەژمارێکی بەیتەری',
-    searchAccountHint: 'بە ئیمەیڵ یان ژمارەی تەلەفۆن',
+    searchAccountHint: 'بە ID ی هەژمار، کۆدی QR، ئیمەیڵ یان تەلەفۆن',
     manual: 'زیادکردنی دەستی',
     manualHint: 'بۆ بەخێوکەرێک کە هەژماری لە ئەپەکەدا نییە',
     accountQuery: 'ئیمەیڵ یان ژمارەی تەلەفۆن',

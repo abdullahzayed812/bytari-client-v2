@@ -1,20 +1,19 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FlatList, RefreshControl, ScrollView, View } from 'react-native';
+import { FlatList, RefreshControl, ScrollView } from 'react-native';
 
-import { Alert, EmptyState, ErrorState, Loading } from '@/components/feedback';
+import { EmptyState, ErrorState, Loading } from '@/components/feedback';
 import { Row, SafeAreaScreen } from '@/components/layout';
 import { AppHeader } from '@/components/navigation';
-import { Caption, Text } from '@/components/typography';
+import { useAuth } from '@/features/auth';
 import { useMyClinicRelation } from '@/features/clinicClients/hooks';
 import { ApiError } from '@/services/api';
 import { useTheme } from '@/theme';
+import { formatDate } from '@/utils/format';
 
 import {
-  AccountHero,
-  DueCard,
-  LedgerRow,
+  BalanceCard,
   StatCard,
   StatementBody,
   StatementPeriodPicker,
@@ -22,8 +21,10 @@ import {
   useMoney,
   type StatementPeriod,
 } from '../components';
+import { EmptyBox, Notice, RecordCard, SectionHero, SectionTitle } from '../design';
 import { useMarkMyAccountRead, useMyAccount, useMyPayments, useMyStatement } from '../hooks';
 import { isZero } from '../money';
+import type { ViewerEntry } from '../types';
 
 function NotShared({ title }: { title: string }) {
   const { t } = useTranslation('clientAccounts');
@@ -35,10 +36,31 @@ function NotShared({ title }: { title: string }) {
   );
 }
 
+/** A later payment / discount, as the client sees it (V17 `payments`). */
+function ViewerCredit({ p }: { p: ViewerEntry }) {
+  const { t } = useTranslation('clientAccounts');
+  const money = useMoney();
+  const adjustment = p.type === 'ADJUSTMENT';
+  return (
+    <RecordCard
+      testID={`v-credit-${p.id}`}
+      tone={adjustment ? 'blue' : 'teal'}
+      icon={adjustment ? 'pricetag-outline' : 'cash-outline'}
+      title={p.description ?? t(`types.${p.type}`)}
+      caption={entryCaption(p.entryDate)}
+      amount={money(p.amount)}
+      amountColor="brand"
+      tag={adjustment ? { label: t('records.adjustTag'), tone: 'blue' } : null}
+      struck={p.reversed}
+    />
+  );
+}
+
 /**
  * Route `/my-accounts/[relationId]` — the client's "الديون" for one clinic /
- * office (V17 debt screen; same for V18 / V12): totals, the due amount, the
- * unpaid charges and later payments. Read-only; no staff notes or names.
+ * office (V17 debt screen; same for V18 / V12): purchases / paid, the debt
+ * due, the unpaid debts with "موعد التسديد", later payments. Read-only; no
+ * staff notes or names.
  */
 export function ViewerDebtScreen() {
   const theme = useTheme();
@@ -72,13 +94,14 @@ export function ViewerDebtScreen() {
       </SafeAreaScreen>
     );
   }
+  const overdue = a.openCharges.filter((c) => c.overdue);
   return (
     <SafeAreaScreen>
       <AppHeader title={t('account.title')} showBack />
       <ScrollView
         contentContainerStyle={{
           padding: theme.screenPadding,
-          rowGap: theme.spacing.md,
+          rowGap: 10,
           paddingBottom: theme.spacing.huge,
         }}
         refreshControl={
@@ -90,7 +113,9 @@ export function ViewerDebtScreen() {
           />
         }
       >
-        <AccountHero
+        <SectionHero
+          tone="orange"
+          icon="wallet-outline"
           title={t('account.title')}
           subtitle={relation.data?.clinic.name}
           description={t('viewer.description')}
@@ -103,54 +128,70 @@ export function ViewerDebtScreen() {
           />
           <StatCard label={t('account.totalPaid')} value={money(a.totalPaid)} testID="v-paid" />
         </Row>
-        <DueCard label={t('account.balance')} value={money(a.balance)} testID="v-balance" />
+        <BalanceCard
+          label={t('account.balance')}
+          value={money(a.balance)}
+          sub={
+            isZero(a.totalAdjusted) ? null : `${t('records.adjusted')}: ${money(a.totalAdjusted)}`
+          }
+          testID="v-balance"
+        />
+        {overdue.length > 0 ? (
+          <Notice
+            icon="alarm-outline"
+            text={t('due.overdueAmount', {
+              amount: money(overdue.reduce((sum, c) => sum + BigInt(c.remaining), 0n).toString()),
+            })}
+          />
+        ) : null}
         {!isZero(a.openingBalance) ? (
-          <Alert tone="info" message={t('viewer.carried', { amount: money(a.openingBalance) })} />
+          <Notice text={t('viewer.carried', { amount: money(a.openingBalance) })} />
         ) : null}
 
-        <Text variant="bodyStrong">{t('account.openCharges')}</Text>
+        <SectionTitle>{t('account.openCharges')}</SectionTitle>
         {a.openCharges.length === 0 ? (
-          <Caption>{t('account.noOpenCharges')}</Caption>
+          <EmptyBox text={t('account.noOpenCharges')} />
         ) : (
           a.openCharges.map((c) => (
-            <LedgerRow
+            <RecordCard
               key={c.entryId}
+              testID={`v-open-${c.entryId}`}
+              tone={c.overdue ? 'pink' : 'orange'}
               icon="wallet-outline"
               title={c.description ?? t('types.CHARGE')}
-              caption={entryCaption(c.entryDate)}
+              caption={
+                c.dueDate
+                  ? `${
+                      c.overdue
+                        ? t('due.overdueSince', { date: formatDate(c.dueDate) })
+                        : t('due.on', { date: formatDate(c.dueDate) })
+                    }`
+                  : entryCaption(c.entryDate)
+              }
               amount={money(c.remaining)}
+              amountColor="brand"
+              tag={c.overdue ? { label: t('due.overdue'), tone: 'red' } : null}
             />
           ))
         )}
-        <Text variant="bodyStrong">{t('account.laterPayments')}</Text>
+        <SectionTitle>{t('account.laterPayments')}</SectionTitle>
         {a.recentPayments.length === 0 ? (
-          <Caption>{t('account.noPayments')}</Caption>
+          <EmptyBox text={t('account.noPayments')} icon="cash-outline" />
         ) : (
-          a.recentPayments.map((p) => (
-            <LedgerRow
-              key={p.id}
-              icon="cash-outline"
-              tone="mint"
-              title={p.description ?? t('types.PAYMENT')}
-              caption={entryCaption(p.entryDate)}
-              amount={money(p.amount)}
-              amountTone="success"
-              struck={p.reversed}
-            />
-          ))
+          a.recentPayments.map((p) => <ViewerCredit key={p.id} p={p} />)
         )}
       </ScrollView>
     </SafeAreaScreen>
   );
 }
 
-/** Route `/my-accounts/[relationId]/payments` — "المدفوعات" (shared `owner_payments`). */
+/** Route `/my-accounts/[relationId]/payments` — "التسديدات" (shared `owner_payments`). */
 export function ViewerPaymentsScreen() {
   const theme = useTheme();
   const { t } = useTranslation('clientAccounts');
-  const money = useMoney();
   const { relationId } = useLocalSearchParams<{ relationId: string }>();
   const rid = relationId ?? '';
+  const relation = useMyClinicRelation(rid);
   const q = useMyPayments(rid);
   if (q.error instanceof ApiError && q.error.status === 404)
     return <NotShared title={t('viewer.paymentsTitle')} />;
@@ -162,7 +203,7 @@ export function ViewerPaymentsScreen() {
         keyExtractor={(p) => p.id}
         contentContainerStyle={{
           padding: theme.screenPadding,
-          rowGap: theme.spacing.sm,
+          rowGap: 10,
           paddingBottom: theme.spacing.huge,
         }}
         refreshControl={
@@ -173,24 +214,24 @@ export function ViewerPaymentsScreen() {
             colors={[theme.colors.primary]}
           />
         }
-        renderItem={({ item: p }) => (
-          <LedgerRow
+        ListHeaderComponent={
+          <SectionHero
+            tone="teal"
             icon="cash-outline"
-            tone="mint"
-            title={p.description ?? t('types.PAYMENT')}
-            caption={entryCaption(p.entryDate)}
-            amount={money(p.amount)}
-            amountTone="success"
-            struck={p.reversed}
+            title={t('viewer.paymentsTitle')}
+            subtitle={relation.data?.clinic.name}
+            description={t('viewer.paymentsDescription')}
           />
-        )}
+        }
+        ListHeaderComponentStyle={{ marginBottom: 3 }}
+        renderItem={({ item: p }) => <ViewerCredit p={p} />}
         ListEmptyComponent={
           q.isLoading ? (
             <Loading />
           ) : q.error ? (
             <ErrorState error={q.error} onRetry={() => void q.refetch()} />
           ) : (
-            <EmptyState icon="cash-outline" title={t('account.noPayments')} />
+            <EmptyBox icon="cash-outline" text={t('account.noPayments')} />
           )
         }
         onEndReachedThreshold={0.4}
@@ -202,10 +243,11 @@ export function ViewerPaymentsScreen() {
   );
 }
 
-/** Route `/my-accounts/[relationId]/statement` — the client's "كشف الحساب". */
+/** Route `/my-accounts/[relationId]/statement` — the client's "كشف الحساب" (V17 `statement8`). */
 export function ViewerStatementScreen() {
   const theme = useTheme();
   const { t } = useTranslation('clientAccounts');
+  const { user } = useAuth();
   const { relationId } = useLocalSearchParams<{ relationId: string }>();
   const rid = relationId ?? '';
   const relation = useMyClinicRelation(rid);
@@ -214,26 +256,31 @@ export function ViewerStatementScreen() {
   if (q.error instanceof ApiError && q.error.status === 404)
     return <NotShared title={t('statement.title')} />;
   const org = relation.data?.clinic.name ?? '';
+  const me = user ? `${user.firstName} ${user.lastName}`.trim() : '';
   return (
     <SafeAreaScreen>
       <AppHeader title={t('statement.title')} showBack />
       <ScrollView
         contentContainerStyle={{
           padding: theme.screenPadding,
-          rowGap: theme.spacing.md,
+          rowGap: 12,
           paddingBottom: theme.spacing.huge,
         }}
       >
-        <AccountHero
-          icon="list-outline"
+        <SectionHero
+          tone="teal"
+          icon="document-text-outline"
           title={t('statement.title')}
           subtitle={org}
           description={t('statement.description')}
         />
-        <View>
-          <StatementPeriodPicker value={period} onApply={setPeriod} />
-        </View>
-        <StatementBody query={q} title={`${t('statement.title')} — ${org}`} />
+        <StatementPeriodPicker value={period} onApply={setPeriod} tone="green" />
+        <StatementBody
+          query={q}
+          variant="viewer"
+          tone="green"
+          heading={me ? `${org} — ${me}` : org}
+        />
       </ScrollView>
     </SafeAreaScreen>
   );

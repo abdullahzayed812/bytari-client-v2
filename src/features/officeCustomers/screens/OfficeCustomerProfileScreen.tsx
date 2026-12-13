@@ -18,7 +18,12 @@ import { AppHeader } from '@/components/navigation';
 import { Caption, Heading, Text } from '@/components/typography';
 import { Routes } from '@/constants/routes';
 import { useAccountCaps } from '@/features/clientAccounts';
-import { ClientStatusPill, ContactSheet, SectionTile } from '@/features/clinicClients/components';
+import {
+  ClientStatusPill,
+  ContactSheet,
+  ProfileIdBadge,
+  SectionTile,
+} from '@/features/clinicClients/components';
 import { clinicClientErrorMessage } from '@/features/clinicClients/errors';
 import type { ClinicClientSectionKey } from '@/features/clinicClients/types';
 import { orgCapabilities } from '@/features/organizations';
@@ -122,6 +127,9 @@ export default function OfficeCustomerProfileScreen() {
             {c.linkedUser && c.linkStatus === 'LINKED' ? (
               <Caption>{t('customers.profile.linkedAs', { name: c.linkedUser.name })}</Caption>
             ) : null}
+            {c.linkStatus === 'LINKED' && c.linkedUser?.publicCode ? (
+              <ProfileIdBadge code={c.linkedUser.publicCode} />
+            ) : null}
           </View>
         </Card>
 
@@ -216,6 +224,7 @@ export default function OfficeCustomerProfileScreen() {
         onClose={() => setLinking(false)}
         organizationId={orgId}
         clientId={c.id}
+        customerName={c.displayName}
       />
       <ContactSheet
         visible={contact}
