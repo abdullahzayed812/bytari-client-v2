@@ -29,6 +29,11 @@ export default {
       'لا يمكنك تنفيذ هذا الإجراء حالياً — راجع حالة المكتب أو الشركة من الصفحة الرئيسية للوحة التحكم.',
   },
   home: {
+    subscriptionUntil: 'الاشتراك نشط · ساري حتى {{date}}',
+    productsHeroSubtitle: 'إضافة، بحث وإدارة المنتجات العامة',
+    groupOffice: 'إدارة المكتب',
+    groupOfficeHint: 'الحسابات خاصة بالمكتب',
+    groupContact: 'التواصل وإدارة الحساب',
     followersCount: 'عدد المتابعين',
     productsLabel: 'المنتجات',
     ratingLabel: 'التقييم',

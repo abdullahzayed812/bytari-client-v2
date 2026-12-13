@@ -1,0 +1,551 @@
+import { Ionicons } from '@expo/vector-icons';
+import { Image } from 'expo-image';
+import { LinearGradient } from 'expo-linear-gradient';
+import type { ComponentProps, ReactNode } from 'react';
+import { Pressable, View } from 'react-native';
+
+import { Icon } from '@/components/content';
+import { Text } from '@/components/typography';
+import { physicalLeft } from '@/lib/rtl';
+import { useTheme } from '@/theme';
+
+import { Bubble, INK, useTone, type Tone } from './primitives';
+
+type IoniconName = ComponentProps<typeof Ionicons>['name'];
+
+/** The design's counter red: #ce4655, min 21px, pinned to the card's physical top-left. */
+const COUNTER_RED = '#ce4655';
+const COUNTER = 21;
+
+/** Red counter pill (unread / pending / new); renders nothing at 0. */
+export function CounterBadge({ count }: { count?: number }) {
+  const n = count ?? 0;
+  if (n <= 0) return null;
+  return (
+    <View
+      pointerEvents="none"
+      style={{
+        position: 'absolute',
+        top: 6,
+        ...physicalLeft(6),
+        minWidth: COUNTER,
+        height: COUNTER,
+        paddingHorizontal: 5,
+        borderRadius: COUNTER / 2,
+        backgroundColor: COUNTER_RED,
+        alignItems: 'center',
+        justifyContent: 'center',
+        zIndex: 1,
+      }}
+    >
+      <Text weight="bold" style={{ color: '#fff', fontSize: 11 }}>
+        {n > 99 ? '99+' : String(n)}
+      </Text>
+    </View>
+  );
+}
+
+/** `.dashgrid` — three equal columns, 10px gaps (rows wrap; a short last row keeps tile width). */
+export function DashGrid({ children }: { children: ReactNode }) {
+  return <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>{children}</View>;
+}
+
+/** Width of one `.dashgrid` cell (3 per row, 10px gaps). */
+export const DASH_CELL = '31.4%' as const;
+
+/**
+ * `.v5tile` — soft→white (150°) card with a tinted border, the gradient icon
+ * bubble, the label in the tone's ink, an optional total under it and the red
+ * counter.
+ */
+export function DashTile({
+  tone,
+  icon,
+  label,
+  count,
+  badge,
+  badgeLabel,
+  onPress,
+  width = DASH_CELL,
+  compact,
+  testID,
+}: {
+  tone: Tone;
+  icon: IoniconName;
+  label: string;
+  /** Neutral total under the label. */
+  count?: number;
+  badge?: number;
+  badgeLabel?: string;
+  onPress: () => void;
+  width?: `${number}%` | number;
+  /** Smaller variant for 4-per-row section grids. */
+  compact?: boolean;
+  testID?: string;
+}) {
+  const t = useTone(tone);
+  const n = badge ?? 0;
+  return (
+    <Pressable
+      testID={testID}
+      accessibilityRole="button"
+      accessibilityLabel={n > 0 && badgeLabel ? `${label}، ${badgeLabel}` : label}
+      onPress={onPress}
+      style={({ pressed }) => ({ width, transform: [{ scale: pressed ? 0.96 : 1 }] })}
+    >
+      <LinearGradient
+        colors={[t.soft, t.surface]}
+        locations={[0, 0.9]}
+        start={{ x: 0.1, y: 0 }}
+        end={{ x: 0.9, y: 1 }}
+        style={{
+          minHeight: compact ? 96 : 108,
+          borderRadius: 19,
+          borderWidth: 1,
+          borderColor: t.tileBorder,
+          alignItems: 'center',
+          justifyContent: 'center',
+          rowGap: compact ? 7 : 9,
+          paddingTop: n > 0 ? 26 : 14,
+          paddingBottom: 11,
+          paddingHorizontal: 5,
+          shadowColor: '#24433b',
+          shadowOpacity: 0.03,
+          shadowRadius: 12,
+          shadowOffset: { width: 0, height: 3 },
+          elevation: 1,
+        }}
+      >
+        <CounterBadge count={n} />
+        <Bubble icon={icon} tone={tone} size={compact ? 42 : 47} />
+        <Text
+          weight="bold"
+          numberOfLines={2}
+          style={{
+            color: t.text,
+            fontSize: compact ? 11 : 12,
+            textAlign: 'center',
+            lineHeight: 18,
+          }}
+        >
+          {label}
+        </Text>
+        {count !== undefined ? (
+          <Text style={{ color: INK.muted, fontSize: 11, marginTop: -4 }}>{count}</Text>
+        ) : null}
+      </LinearGradient>
+    </Pressable>
+  );
+}
+
+/** `.dashstats` cell — tinted stat chip: icon, big number, tiny label. */
+export function DashStat({
+  tone,
+  icon,
+  value,
+  label,
+  onPress,
+  testID,
+}: {
+  tone: Tone;
+  icon: IoniconName;
+  value: number | string;
+  label: string;
+  onPress?: () => void;
+  testID?: string;
+}) {
+  const t = useTone(tone);
+  return (
+    <Pressable
+      testID={testID}
+      disabled={!onPress}
+      onPress={onPress}
+      accessibilityRole={onPress ? 'button' : undefined}
+      accessibilityLabel={`${label}: ${value}`}
+      style={({ pressed }) => ({
+        width: DASH_CELL,
+        minHeight: 74,
+        borderRadius: 14,
+        borderWidth: 1,
+        borderColor: t.statBorder,
+        backgroundColor: t.soft,
+        alignItems: 'center',
+        justifyContent: 'center',
+        rowGap: 3,
+        paddingVertical: 8,
+        paddingHorizontal: 4,
+        opacity: pressed ? 0.85 : 1,
+      })}
+    >
+      <Ionicons name={icon} size={19} color={t.text} />
+      <Text weight="bold" style={{ fontSize: 18, color: t.text }}>
+        {value}
+      </Text>
+      <Text style={{ fontSize: 10, color: t.text, textAlign: 'center', lineHeight: 15 }}>
+        {label}
+      </Text>
+    </Pressable>
+  );
+}
+
+/** `.section` head — 16px/800 title, optional green link ("عرض الكل"). */
+export function DashSectionHead({
+  title,
+  action,
+  onAction,
+  hint,
+}: {
+  title: string;
+  action?: string;
+  onAction?: () => void;
+  hint?: string;
+}) {
+  const theme = useTheme();
+  return (
+    <View style={{ marginTop: 22, marginBottom: 11, rowGap: 3 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <Text style={{ fontSize: 16, fontWeight: '800', color: theme.colors.textPrimary }}>
+          {title}
+        </Text>
+        {action && onAction ? (
+          <Pressable
+            accessibilityRole="button"
+            onPress={onAction}
+            style={{ flexDirection: 'row', alignItems: 'center', columnGap: 2, padding: 5 }}
+          >
+            <Text weight="bold" style={{ fontSize: 11, color: '#08745a' }}>
+              {action}
+            </Text>
+            <Icon name="chevron-forward" directional size="iconXs" color="primary" />
+          </Pressable>
+        ) : null}
+      </View>
+      {hint ? (
+        <View style={{ flexDirection: 'row', alignItems: 'center', columnGap: 4 }}>
+          <Ionicons name="lock-closed-outline" size={12} color={INK.muted} />
+          <Text style={{ fontSize: 11, color: INK.muted }}>{hint}</Text>
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+/**
+ * `.officeprofile.dashprofile` — the org head card: mint→white base with the
+ * violet (top-left) and peach (top-right) glows, round logo, name, meta lines,
+ * subscription line, then the divided stats row.
+ */
+export function OrgProfileCard({
+  name,
+  logoUrl,
+  icon = 'medkit-outline',
+  meta,
+  status,
+  stats,
+  testID,
+}: {
+  name: string;
+  logoUrl?: string | null;
+  icon?: IoniconName;
+  meta?: (string | null | undefined)[];
+  status?: string | null;
+  stats: { value: number | string; label: string; onPress?: () => void; testID?: string }[];
+  testID?: string;
+}) {
+  const theme = useTheme();
+  const dark = theme.scheme === 'dark';
+  const lines = (meta ?? []).filter(Boolean) as string[];
+  return (
+    <View
+      testID={testID}
+      style={{
+        borderRadius: 24,
+        borderWidth: 1,
+        borderColor: dark ? theme.colors.border : '#d3e6df',
+        overflow: 'hidden',
+        shadowColor: '#27485e',
+        shadowOpacity: 0.05,
+        shadowRadius: 14,
+        shadowOffset: { width: 0, height: 5 },
+        elevation: 1,
+      }}
+    >
+      <LinearGradient
+        colors={dark ? [theme.colors.surfaceMuted, theme.colors.surface] : ['#d8f3e7', '#ffffff']}
+        locations={[0, 0.75]}
+        start={{ x: 0.2, y: 0 }}
+        end={{ x: 0.8, y: 1 }}
+        style={{ position: 'absolute', top: 0, bottom: 0, left: 0, right: 0 }}
+      />
+      {dark ? null : (
+        <>
+          {/* radial glows: violet at the physical top-left, peach at the top-right */}
+          <LinearGradient
+            pointerEvents="none"
+            colors={['#e4dcffcc', '#e4dcff00']}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 0.7, y: 0.9 }}
+            style={{
+              position: 'absolute',
+              top: -40,
+              left: -50,
+              width: 230,
+              height: 170,
+              borderRadius: 120,
+            }}
+          />
+          <LinearGradient
+            pointerEvents="none"
+            colors={['#ffebd0dd', '#ffebd000']}
+            start={{ x: 1, y: 0 }}
+            end={{ x: 0.3, y: 0.9 }}
+            style={{
+              position: 'absolute',
+              top: -40,
+              right: -50,
+              width: 230,
+              height: 170,
+              borderRadius: 120,
+            }}
+          />
+        </>
+      )}
+      <View style={{ padding: 18 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', columnGap: 12 }}>
+          <View
+            style={{
+              width: 58,
+              height: 58,
+              borderRadius: 29,
+              backgroundColor: '#fff',
+              borderWidth: 1,
+              borderColor: '#baded3',
+              alignItems: 'center',
+              justifyContent: 'center',
+              overflow: 'hidden',
+            }}
+          >
+            {logoUrl ? (
+              <Image
+                source={{ uri: logoUrl }}
+                style={{ width: '100%', height: '100%' }}
+                contentFit="cover"
+              />
+            ) : (
+              <Ionicons name={icon} size={32} color="#087861" />
+            )}
+          </View>
+          <View style={{ flex: 1, rowGap: 1 }}>
+            <Text
+              weight="bold"
+              numberOfLines={2}
+              style={{ fontSize: 22, color: theme.colors.textPrimary, lineHeight: 32 }}
+            >
+              {name}
+            </Text>
+            {lines.map((l) => (
+              <Text key={l} numberOfLines={1} style={{ fontSize: 11, color: '#527568' }}>
+                {l}
+              </Text>
+            ))}
+            {status ? (
+              <Text style={{ fontSize: 11, color: '#6f8d7d', marginTop: 3 }}>{status}</Text>
+            ) : null}
+          </View>
+        </View>
+        {stats.length > 0 ? (
+          <View
+            style={{
+              flexDirection: 'row',
+              marginTop: 17,
+              paddingTop: 12,
+              borderTopWidth: 1,
+              borderTopColor: dark ? theme.colors.border : '#b9e5cb',
+            }}
+          >
+            {stats.map((s, i) => (
+              <Pressable
+                key={s.label}
+                testID={s.testID}
+                disabled={!s.onPress}
+                onPress={s.onPress}
+                accessibilityRole={s.onPress ? 'button' : undefined}
+                accessibilityLabel={`${s.label}: ${s.value}`}
+                style={{
+                  flex: 1,
+                  alignItems: 'center',
+                  rowGap: 4,
+                  paddingHorizontal: 2,
+                  borderStartWidth: i === 0 ? 0 : 1,
+                  borderStartColor: dark ? theme.colors.border : '#b9e5cb',
+                }}
+              >
+                <Text weight="bold" style={{ fontSize: 18, color: '#078e4a' }}>
+                  {s.value}
+                </Text>
+                <Text
+                  numberOfLines={2}
+                  style={{ fontSize: 10, color: '#527568', textAlign: 'center' }}
+                >
+                  {s.label}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
+        ) : null}
+      </View>
+    </View>
+  );
+}
+
+const STRIP = {
+  warning: { bg: ['#f9f2e5', '#fffdf8'], border: '#ecd7b8', fg: '#9d722f', icon: '#a17837' },
+  danger: { bg: ['#fdecef', '#fffafb'], border: '#f1c6d0', fg: '#a93652', icon: '#b73768' },
+  info: { bg: ['#e7f5ee', '#ffffff'], border: '#b8ded0', fg: '#09664e', icon: '#08745a' },
+} as const;
+
+/**
+ * `.homealerts26` — the amber strip ("لديك N تنبيهات تحتاج متابعة"): warning
+ * icon, bold text, chevron. `tone="danger"` is the expired-subscription red.
+ */
+export function AlertStrip({
+  text,
+  body,
+  onPress,
+  tone = 'warning',
+  icon = 'warning-outline',
+  testID,
+  children,
+}: {
+  text: string;
+  body?: string | null;
+  onPress?: () => void;
+  tone?: 'warning' | 'danger' | 'info';
+  icon?: IoniconName;
+  testID?: string;
+  children?: ReactNode;
+}) {
+  const look = STRIP[tone];
+  return (
+    <Pressable
+      testID={testID}
+      disabled={!onPress}
+      onPress={onPress}
+      accessibilityRole={onPress ? 'button' : undefined}
+      accessibilityLabel={text}
+    >
+      <LinearGradient
+        colors={look.bg}
+        locations={[0, 0.92]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={{
+          borderRadius: 24,
+          borderWidth: 1,
+          borderColor: look.border,
+          paddingVertical: 16,
+          paddingHorizontal: 16,
+          rowGap: 10,
+        }}
+      >
+        <View style={{ flexDirection: 'row', alignItems: 'center', columnGap: 14 }}>
+          <Ionicons name={icon} size={34} color={look.icon} />
+          <View style={{ flex: 1, rowGap: 3 }}>
+            <Text weight="bold" style={{ fontSize: 15, color: look.fg, lineHeight: 24 }}>
+              {text}
+            </Text>
+            {body ? (
+              <Text style={{ fontSize: 12, color: look.fg, lineHeight: 19 }}>{body}</Text>
+            ) : null}
+          </View>
+          {onPress ? (
+            <Icon name="chevron-forward" directional size="iconSm" color="textMuted" />
+          ) : null}
+        </View>
+        {children}
+      </LinearGradient>
+    </Pressable>
+  );
+}
+
+/** `.dashrecent .v5link` — one row in a white list box: bubble, title + subtitle, chevron. */
+export function LinkRow({
+  tone,
+  icon,
+  imageUrl,
+  title,
+  subtitle,
+  onPress,
+  accessibilityLabel,
+  testID,
+}: {
+  tone: Tone;
+  icon: IoniconName;
+  accessibilityLabel?: string;
+  imageUrl?: string | null;
+  title: string;
+  subtitle?: string | null;
+  onPress: () => void;
+  testID?: string;
+}) {
+  const theme = useTheme();
+  const t = useTone(tone);
+  return (
+    <Pressable
+      testID={testID}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel ?? title}
+      onPress={onPress}
+      style={({ pressed }) => ({
+        flexDirection: 'row',
+        alignItems: 'center',
+        columnGap: 12,
+        padding: 12,
+        borderRadius: 16,
+        borderWidth: 1,
+        borderColor: t.recordBorder,
+        backgroundColor: pressed ? t.soft : theme.colors.surface,
+      })}
+    >
+      {imageUrl ? (
+        <Image
+          source={{ uri: imageUrl }}
+          style={{ width: 44, height: 44, borderRadius: 12 }}
+          contentFit="cover"
+        />
+      ) : (
+        <Bubble icon={icon} tone={tone} size={44} />
+      )}
+      <View style={{ flex: 1, rowGap: 2 }}>
+        <Text weight="bold" numberOfLines={1} style={{ fontSize: 13 }}>
+          {title}
+        </Text>
+        {subtitle ? (
+          <Text numberOfLines={1} style={{ fontSize: 11, color: INK.muted }}>
+            {subtitle}
+          </Text>
+        ) : null}
+      </View>
+      <Icon name="chevron-forward" directional size="iconSm" color="textMuted" />
+    </Pressable>
+  );
+}
+
+/** `.dashrecent` — the white box holding LinkRows (or the empty line). */
+export function ListBox({ children }: { children: ReactNode }) {
+  const theme = useTheme();
+  return (
+    <View
+      style={{
+        backgroundColor: theme.colors.surface,
+        borderWidth: 1,
+        borderColor: theme.scheme === 'dark' ? theme.colors.border : INK.line,
+        borderRadius: 16,
+        padding: 13,
+        rowGap: 10,
+      }}
+    >
+      {children}
+    </View>
+  );
+}

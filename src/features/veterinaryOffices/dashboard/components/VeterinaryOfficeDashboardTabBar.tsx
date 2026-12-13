@@ -97,7 +97,19 @@ export function VeterinaryOfficeDashboardTabBar({
                 if (!focused) router.replace(tab.routeFor(organizationId) as never);
               }}
               style={({ pressed }) => [
-                { flex: 1, alignItems: 'center', paddingVertical: theme.spacing.sm, rowGap: 2 },
+                {
+                  flex: 1,
+                  alignItems: 'center',
+                  paddingVertical: theme.spacing.sm,
+                  marginVertical: 4,
+                  marginHorizontal: 3,
+                  rowGap: 2,
+                  borderRadius: 14,
+                },
+                // V47 nav: the active tab sits on a mint pill.
+                focused && {
+                  backgroundColor: theme.scheme === 'dark' ? theme.colors.surfaceMuted : '#e3f7ef',
+                },
                 pressed && { opacity: 0.7 },
               ]}
             >

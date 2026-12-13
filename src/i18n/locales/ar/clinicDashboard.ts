@@ -4,6 +4,7 @@
  */
 const clinicDashboard = {
   title: 'لوحة العيادة',
+  subscriptionUntil: 'الاشتراك نشط · ساري حتى {{date}}',
   loading: 'جاري تحميل بيانات العيادة...',
   notAvailableTitle: 'لوحة العيادة غير متاحة',
   notAvailableBody: 'لا تملك صلاحية الوصول إلى لوحة هذه العيادة.',

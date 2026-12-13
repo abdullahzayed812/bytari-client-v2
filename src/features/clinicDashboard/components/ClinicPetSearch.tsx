@@ -1,9 +1,10 @@
+import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
-import { IconButton } from '@/components/actions';
 import { EmptyState, ErrorState, Loading } from '@/components/feedback';
 import { SearchInput } from '@/components/forms';
 import { Row } from '@/components/layout';
@@ -95,15 +96,39 @@ export function ClinicPetSearch({
             onClear={clear}
             placeholder={t('search.placeholder')}
             accessibilityLabel={t('search.placeholder')}
+            fieldStyle={{
+              borderRadius: 15,
+              minHeight: 46,
+              borderColor: '#e4ebe7',
+              backgroundColor: '#fff',
+            }}
           />
         </View>
         {canOpen ? (
-          <IconButton
-            icon="qr-code-outline"
-            variant="filled"
+          // `.dashsearch .primary` — the green 46px scan button.
+          <Pressable
+            accessibilityRole="button"
             accessibilityLabel={t('search.scan')}
             onPress={() => setScanning(true)}
-          />
+            style={({ pressed }) => ({ transform: [{ scale: pressed ? 0.94 : 1 }] })}
+          >
+            <LinearGradient
+              colors={['#087d62', '#075b50']}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={{
+                width: 46,
+                height: 46,
+                borderRadius: 14,
+                alignItems: 'center',
+                justifyContent: 'center',
+                borderWidth: 1,
+                borderColor: '#08634f',
+              }}
+            >
+              <Ionicons name="qr-code-outline" size={22} color="#fff" />
+            </LinearGradient>
+          </Pressable>
         ) : null}
       </Row>
 

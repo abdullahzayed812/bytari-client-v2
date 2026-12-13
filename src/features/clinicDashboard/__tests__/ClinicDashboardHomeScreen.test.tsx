@@ -133,7 +133,8 @@ describe('ClinicDashboardHomeScreen', () => {
     // One Followers tile, right beside "إرسال رسالة للمراجعين", opens the existing Followers page.
     const labels = screen.getAllByRole('button').map((b) => b.props.accessibilityLabel as string);
     expect(labels.filter((l) => l === 'المتابعون')).toHaveLength(1);
-    expect(labels.indexOf('المتابعون')).toBe(labels.indexOf('إرسال رسالة للمراجعين') + 1);
+    // Beside the visitors broadcast (V36 order: المتابعون, then إرسال رسالة للمراجعين).
+    expect(Math.abs(labels.indexOf('المتابعون') - labels.indexOf('إرسال رسالة للمراجعين'))).toBe(1);
     fireEvent.press(screen.getByRole('button', { name: 'المتابعون' }));
     expect(routerMock.push).toHaveBeenCalledWith('/(app)/organizations/c1/followers');
     fireEvent.press(screen.getByText('ملف العيادة'));

@@ -3,12 +3,11 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { Button } from '@/components/actions';
-import { Card, Icon, type IconName } from '@/components/content';
-import { Row } from '@/components/layout';
-import { Caption, Text } from '@/components/typography';
+import { type IconName } from '@/components/content';
+import { AlertStrip } from '@/components/designKit';
+import { Caption } from '@/components/typography';
 import type { FarmSubscriptionStatus, OrganizationStatus } from '@/features/organizations/types';
 import { useTheme } from '@/theme';
-import { formatDate } from '@/utils';
 
 export interface VeterinaryOfficeStatusCardProps {
   approvalStatus: OrganizationStatus;
@@ -99,17 +98,9 @@ export function VeterinaryOfficeStatusCard({
     );
   }
 
-  if (subscriptionStatus === 'ACTIVE') {
-    return (
-      <StatusBody icon="checkmark-circle-outline" tone="success" title={t('status.activeTitle')}>
-        {subscriptionEndDate ? (
-          <Caption>
-            {t('status.subscriptionActiveUntil', { date: formatDate(subscriptionEndDate) })}
-          </Caption>
-        ) : null}
-      </StatusBody>
-    );
-  }
+  // ACTIVE: the dashboard's profile card already shows "الاشتراك نشط · ساري حتى"
+  // (V47 has no separate strip for the healthy state).
+  if (subscriptionStatus === 'ACTIVE') return null;
 
   // NOT_STARTED (or subscription info not applicable/loaded yet) — the office is
   // approved but admin hasn't set a subscription period yet.
@@ -124,6 +115,7 @@ export function VeterinaryOfficeStatusCard({
   );
 }
 
+/** The design's status strip (`.homealerts26`): warning / danger amber-red, success / info mint. */
 function StatusBody({
   icon,
   tone,
@@ -135,16 +127,13 @@ function StatusBody({
   title: string;
   children?: ReactNode;
 }) {
-  const theme = useTheme();
   return (
-    <Card variant="outlined" padding="md">
-      <Row gap="md">
-        <Icon name={icon} size="iconMd" color={tone} />
-        <View style={{ flex: 1, rowGap: theme.spacing.xs }}>
-          <Text variant="bodyMedium">{title}</Text>
-          {children}
-        </View>
-      </Row>
-    </Card>
+    <AlertStrip
+      icon={icon}
+      tone={tone === 'success' || tone === 'primary' ? 'info' : tone}
+      text={title}
+    >
+      {children ? <View style={{ rowGap: 4 }}>{children}</View> : null}
+    </AlertStrip>
   );
 }

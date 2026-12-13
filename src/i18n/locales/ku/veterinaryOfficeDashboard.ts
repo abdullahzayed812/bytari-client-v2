@@ -33,6 +33,11 @@ const veterinaryOfficeDashboard: KuNamespace<'veterinaryOfficeDashboard'> = {
       'لە ئێستادا ناتوانیت ئەم کردارە ئەنجام بدەیت — دۆخی نووسینگەکە لە پەڕەی سەرەکی داشبۆردەکەدا ببینە.',
   },
   home: {
+    subscriptionUntil: 'بەشداریکردن چالاکە · تا {{date}}',
+    productsHeroSubtitle: 'زیادکردن، گەڕان و بەڕێوەبردنی بەرهەمە گشتییەکان',
+    groupOffice: 'بەڕێوەبردنی نووسینگە',
+    groupOfficeHint: 'هەژمارەکان تایبەتن بە نووسینگەکە',
+    groupContact: 'پەیوەندی و بەڕێوەبردنی هەژمار',
     followersCount: 'ژمارەی شوێنکەوتووان',
     productsLabel: 'بەرهەمەکان',
     ratingLabel: 'هەڵسەنگاندن',

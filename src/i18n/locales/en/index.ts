@@ -6508,6 +6508,7 @@ export const en: TranslationResources = {
     },
   },
   clinicDashboard: {
+    subscriptionUntil: 'Subscription active · until {{date}}',
     title: 'Clinic dashboard',
     loading: 'Loading clinic data…',
     notAvailableTitle: 'Clinic dashboard unavailable',
@@ -10369,6 +10370,11 @@ export const en: TranslationResources = {
       reports: 'Reports',
     },
     home: {
+      subscriptionUntil: 'Subscription active · until {{date}}',
+      productsHeroSubtitle: 'Add, search and manage public products',
+      groupOffice: 'Office management',
+      groupOfficeHint: 'Accounts are private to the office',
+      groupContact: 'Contact & account management',
       followersCount: 'Followers',
       productsLabel: 'Products',
       ratingLabel: 'Rating',

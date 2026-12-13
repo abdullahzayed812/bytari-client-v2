@@ -2,6 +2,7 @@ import type { KuNamespace } from './types';
 
 const clinicDashboard: KuNamespace<'clinicDashboard'> = {
   title: 'داشبۆردی کلینیک',
+  subscriptionUntil: 'بەشداریکردن چالاکە · تا {{date}}',
   loading: 'زانیارییەکانی کلینیک بار دەکرێن...',
   notAvailableTitle: 'داشبۆردی کلینیک بەردەست نییە',
   notAvailableBody: 'دەسەڵاتی چوونە ناو داشبۆردی ئەم کلینیکەت نییە.',
