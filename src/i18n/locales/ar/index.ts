@@ -11,6 +11,7 @@ import contact from './contact';
 import content from './content';
 import errors from './errors';
 import farm from './farm';
+import finance from './finance';
 import globalChat from './globalChat';
 import home from './home';
 import medical from './medical';
@@ -74,6 +75,7 @@ export const ar = {
   clinicClients,
   clientAccounts,
   sales,
+  finance,
   contact,
   settings,
   profile,

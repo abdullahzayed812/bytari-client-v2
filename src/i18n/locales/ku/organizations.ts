@@ -502,6 +502,8 @@ const organizations: KuNamespace<'organizations'> = {
     client_accounts: 'هەژماری کڕیاران و قەرزەکان',
     inventory: 'کاڵا و کۆگا',
     sales: 'فرۆشتن و گەڕاوەکان',
+    purchases: 'کڕین و دابینکەران',
+    finance: 'خەرجی و ڕاپۆرت',
     office_customers: 'کڕیارانی نووسینگە',
     store_orders: 'داواکارییەکانی فرۆشگا',
     farm_batches: 'دەستەکان',
@@ -752,6 +754,42 @@ const organizations: KuNamespace<'organizations'> = {
     'sale.return': {
       label: 'تۆمارکردنی گەڕاوە',
       hint: 'تۆمارکردنی گەڕاوە لەسەر پسوولەیەک.',
+    },
+    'supplier.read': {
+      label: 'بینینی دابینکەران',
+      hint: 'بینینی دابینکەران و کڕینەکانیان و قەرزیان.',
+    },
+    'supplier.manage': {
+      label: 'بەڕێوەبردنی دابینکەران',
+      hint: 'زیادکردن و دەستکاری و ئەرشیفکردنی دابینکەران.',
+    },
+    'supplier.payment': {
+      label: 'پارەدان بە دابینکەر',
+      hint: 'تۆمارکردنی پارەدان بە دابینکەر.',
+    },
+    'purchase.read': {
+      label: 'بینینی کڕینەکان',
+      hint: 'بینینی پسوولەکانی کڕین و گەڕاوەکانیان.',
+    },
+    'purchase.create': {
+      label: 'کڕینی نوێ',
+      hint: 'تۆمارکردنی کڕین لە دابینکەر و زیادکردنی کۆگا.',
+    },
+    'purchase.return': {
+      label: 'گەڕاوەی کڕین',
+      hint: 'گەڕاندنەوەی کاڵا بۆ دابینکەر.',
+    },
+    'expense.read': {
+      label: 'بینینی خەرجییەکان',
+      hint: 'بینینی خەرجییەکانی دامەزراوە.',
+    },
+    'expense.manage': {
+      label: 'بەڕێوەبردنی خەرجییەکان',
+      hint: 'تۆمارکردن و سڕینەوەی خەرجییەکان.',
+    },
+    'finance.report.read': {
+      label: 'ڕاپۆرتەکان',
+      hint: 'بینینی ڕاپۆرتی فرۆشتن و تێچوو و خەرجی و قازانج.',
     },
     'office.customer.read': {
       label: 'بینینی کڕیاران',

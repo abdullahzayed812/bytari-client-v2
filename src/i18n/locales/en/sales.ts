@@ -226,11 +226,6 @@ const sales: TranslationResources['sales'] = {
     title: 'Receipts',
     empty: 'No receipts',
   },
-  alerts: {
-    strip: 'You have {{count}} alerts to follow up',
-    stockStrip: '{{count}} items are low on stock or close to expiry.',
-    none: 'No alerts right now — all items are fine.',
-  },
   scanner: {
     title: 'Scan barcode',
     checkingPermission: 'Checking camera permission…',

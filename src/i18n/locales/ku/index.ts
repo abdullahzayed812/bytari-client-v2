@@ -12,6 +12,7 @@ import contact from './contact';
 import content from './content';
 import errors from './errors';
 import farm from './farm';
+import finance from './finance';
 import globalChat from './globalChat';
 import home from './home';
 import medical from './medical';
@@ -77,6 +78,7 @@ export const ku: DeepPartial<TranslationResources> = {
   clinicClients,
   clientAccounts,
   sales,
+  finance,
   content,
   globalChat,
   notifications,

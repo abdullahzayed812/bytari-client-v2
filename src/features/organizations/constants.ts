@@ -178,6 +178,21 @@ export const OFFICE_PERMISSION_GROUPS = [
     permissions: ['sale.read', 'sale.create', 'sale.return'],
   },
   {
+    key: 'purchases',
+    permissions: [
+      'purchase.read',
+      'purchase.create',
+      'purchase.return',
+      'supplier.read',
+      'supplier.manage',
+      'supplier.payment',
+    ],
+  },
+  {
+    key: 'finance',
+    permissions: ['expense.read', 'expense.manage', 'finance.report.read'],
+  },
+  {
     key: 'followers',
     permissions: ['organization.broadcast.send'],
   },
@@ -259,6 +274,21 @@ export const CLINIC_PERMISSION_GROUPS = [
   {
     key: 'sales',
     permissions: ['sale.read', 'sale.create', 'sale.return'],
+  },
+  {
+    key: 'purchases',
+    permissions: [
+      'purchase.read',
+      'purchase.create',
+      'purchase.return',
+      'supplier.read',
+      'supplier.manage',
+      'supplier.payment',
+    ],
+  },
+  {
+    key: 'finance',
+    permissions: ['expense.read', 'expense.manage', 'finance.report.read'],
   },
   // Clinic Store — products + incoming orders (same keys as an office's).
   {
@@ -525,6 +555,19 @@ export interface OrgCapabilities {
   canViewSales: boolean;
   canCreateSale: boolean;
   canReturnSale: boolean;
+  /**
+   * Finance slice B — suppliers, purchases, expenses, the profit report. They
+   * carry cost / profit, so no role has them by default (owner / explicit grant).
+   */
+  canViewSuppliers: boolean;
+  canManageSuppliers: boolean;
+  canPaySuppliers: boolean;
+  canViewPurchases: boolean;
+  canCreatePurchase: boolean;
+  canReturnPurchase: boolean;
+  canViewExpenses: boolean;
+  canManageExpenses: boolean;
+  canViewFinanceReports: boolean;
 }
 
 /**
@@ -611,6 +654,15 @@ export function orgCapabilities(
     canViewSales: privileged || isVet || isStaff,
     canCreateSale: privileged || isVet || isStaff,
     canReturnSale: privileged || isVet || isStaff,
+    canViewSuppliers: privileged,
+    canManageSuppliers: privileged,
+    canPaySuppliers: privileged,
+    canViewPurchases: privileged,
+    canCreatePurchase: privileged,
+    canReturnPurchase: privileged,
+    canViewExpenses: privileged,
+    canManageExpenses: privileged,
+    canViewFinanceReports: privileged,
   };
 }
 
@@ -690,6 +742,15 @@ function capabilitiesFromPermissions(
     canViewSales: has('sale.read'),
     canCreateSale: has('sale.create'),
     canReturnSale: has('sale.return'),
+    canViewSuppliers: has('supplier.read'),
+    canManageSuppliers: has('supplier.manage'),
+    canPaySuppliers: has('supplier.payment'),
+    canViewPurchases: has('purchase.read'),
+    canCreatePurchase: has('purchase.create'),
+    canReturnPurchase: has('purchase.return'),
+    canViewExpenses: has('expense.read'),
+    canManageExpenses: has('expense.manage'),
+    canViewFinanceReports: has('finance.report.read'),
   };
 }
 

@@ -7,23 +7,23 @@ import { Icon } from '@/components/content';
 import { Text } from '@/components/typography';
 import { Routes } from '@/constants/routes';
 
-import { useInventoryItems } from '../hooks';
+import { useFinanceAlerts } from '../hooks';
 
 /**
- * V36 / V47 `homeAlerts26` — the amber strip on the dashboard: how many items
- * are low, out of stock, expiring or expired, opening the "تنبيهات" tab of
- * "المواد والمخزون". (The full alerts centre arrives with slice B.)
+ * V36 / V47 `homeAlerts26` — the amber strip on the dashboard: how many alerts
+ * need attention (stock, expiry, client dues, supplier dues — whatever the
+ * caller may see), opening "التنبيهات".
  */
-export function StockAlertsStrip({ organizationId }: { organizationId: string }) {
-  const { t } = useTranslation('sales');
-  const alerts = useInventoryItems(organizationId, { status: 'alerts' });
-  const count = alerts.data?.pages[0]?.meta.total ?? 0;
+export function AlertsStrip({ organizationId }: { organizationId: string }) {
+  const { t } = useTranslation('finance');
+  const alerts = useFinanceAlerts(organizationId);
+  const count = alerts.data?.total ?? 0;
   if (alerts.isLoading || alerts.error) return null;
   return (
     <Pressable
-      testID="stock-alerts-strip"
+      testID="finance-alerts-strip"
       accessibilityRole="button"
-      onPress={() => router.push(Routes.orgItems(organizationId, 'alerts') as never)}
+      onPress={() => router.push(Routes.orgAlerts(organizationId) as never)}
       style={({ pressed }) => ({
         marginTop: 12,
         flexDirection: 'row',
@@ -50,7 +50,7 @@ export function StockAlertsStrip({ organizationId }: { organizationId: string })
         <Ionicons name={count ? 'alert' : 'checkmark'} size={18} color="#fff" />
       </View>
       <Text style={{ flex: 1, fontSize: 12, color: count ? '#7a4f0c' : '#09664e' }}>
-        {count ? t('alerts.stockStrip', { count }) : t('alerts.none')}
+        {count ? t('alertsCenter.strip', { count }) : t('alertsCenter.empty')}
       </Text>
       <Icon name="chevron-forward" directional size="iconSm" color="textMuted" />
     </Pressable>

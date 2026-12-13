@@ -20,9 +20,10 @@ import { AppHeader } from '@/components/navigation';
 import { Routes } from '@/constants/routes';
 import { useOrganizationAnimals } from '@/features/animals/hooks';
 import { useConversationUnreadSummary } from '@/features/chat';
+import { AlertsStrip, useFinanceAlertsTotal, useFinanceCaps } from '@/features/finance';
 import { useOrganization } from '@/features/organizations';
 import { useIncomingOrgStoreOrdersSummary } from '@/features/organizationStore/hooks';
-import { StockAlertsStrip, useSalesCaps } from '@/features/sales';
+import { useSalesCaps } from '@/features/sales';
 import { ApiError } from '@/services/api';
 import { useTheme } from '@/theme';
 import { formatDate } from '@/utils/format';
@@ -51,6 +52,7 @@ export default function ClinicDashboardHomeScreen() {
   const { t: tAcc } = useTranslation('clientAccounts');
   const { t: tAnimals } = useTranslation('orgAnimals');
   const { t: tSales } = useTranslation('sales');
+  const { t: tFin } = useTranslation('finance');
   const { organizationId } = useLocalSearchParams<{ organizationId: string }>();
   const orgId = organizationId ?? '';
 
@@ -58,6 +60,8 @@ export default function ClinicDashboardHomeScreen() {
   const summary = useClinicDashboard(orgId);
   const perms = summary.data?.permissions;
   const sales = useSalesCaps(orgId);
+  const fin = useFinanceCaps(orgId);
+  const alertsTotal = useFinanceAlertsTotal(orgId, fin.canViewAlerts);
   const isActive = org.data?.status === 'ACTIVE';
   // An expired subscription locks every member (the operational gate shows
   // the expired screen); kept here for a cached profile that just expired.
@@ -207,8 +211,8 @@ export default function ClinicDashboardHomeScreen() {
             </View>
           ) : null}
 
-          {isActive && !isExpired && sales.canViewItems ? (
-            <StockAlertsStrip organizationId={orgId} />
+          {isActive && !isExpired && fin.canViewAlerts ? (
+            <AlertsStrip organizationId={orgId} />
           ) : null}
 
           {/* --- Owned-pet search + QR / ID lookup (the primary action) --- */}
@@ -429,7 +433,15 @@ export default function ClinicDashboardHomeScreen() {
           </DashGrid>
 
           {/* --- الإدارة المالية والمخزون (V36): sales, stock, debts ------- */}
-          {sales.canSell || sales.canViewItems || sales.canViewSales || perms?.canViewAccounts ? (
+          {sales.canSell ||
+          sales.canViewItems ||
+          sales.canViewSales ||
+          perms?.canViewAccounts ||
+          fin.canViewPurchases ||
+          fin.canViewSuppliers ||
+          fin.canViewExpenses ||
+          fin.canViewReports ||
+          fin.canViewAlerts ? (
             <>
               <DashSectionHead title={tSales('tiles.financeGroup')} />
               <DashGrid>
@@ -487,6 +499,42 @@ export default function ClinicDashboardHomeScreen() {
                     onPress={() => go(Routes.orgDebtsPay(orgId))}
                   />
                 ) : null}
+                {fin.canViewPurchases ? (
+                  <DashTile
+                    testID="tile-purchases"
+                    tone="indigo"
+                    icon="cart-outline"
+                    label={tFin('tiles.purchases')}
+                    onPress={() => go(Routes.orgPurchases(orgId))}
+                  />
+                ) : null}
+                {fin.canViewSuppliers ? (
+                  <DashTile
+                    testID="tile-suppliers"
+                    tone="gray"
+                    icon="business-outline"
+                    label={tFin('tiles.suppliers')}
+                    onPress={() => go(Routes.orgSuppliers(orgId))}
+                  />
+                ) : null}
+                {fin.canViewExpenses ? (
+                  <DashTile
+                    testID="tile-expenses"
+                    tone="orange"
+                    icon="cash-outline"
+                    label={tFin('tiles.expenses')}
+                    onPress={() => go(Routes.orgExpenses(orgId))}
+                  />
+                ) : null}
+                {fin.canViewReports ? (
+                  <DashTile
+                    testID="tile-reports"
+                    tone="teal"
+                    icon="bar-chart-outline"
+                    label={tFin('tiles.reports')}
+                    onPress={() => go(Routes.orgReports(orgId))}
+                  />
+                ) : null}
                 {sales.canViewSales ? (
                   <DashTile
                     testID="tile-returns"
@@ -494,6 +542,17 @@ export default function ClinicDashboardHomeScreen() {
                     icon="return-down-back-outline"
                     label={tSales('tiles.returns')}
                     onPress={() => go(Routes.orgReturns(orgId))}
+                  />
+                ) : null}
+                {fin.canViewAlerts ? (
+                  <DashTile
+                    testID="tile-alerts"
+                    tone="orange"
+                    icon="notifications-outline"
+                    label={tFin('tiles.alerts')}
+                    badge={alertsTotal}
+                    badgeLabel={tFin('alertsCenter.strip', { count: alertsTotal })}
+                    onPress={() => go(Routes.orgAlerts(orgId))}
                   />
                 ) : null}
               </DashGrid>

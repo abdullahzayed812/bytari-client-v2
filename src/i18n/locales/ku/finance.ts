@@ -1,0 +1,85 @@
+import type { KuNamespace } from './types';
+
+/** Purchases, suppliers, expenses, reports and alerts (Sorani). Untranslated keys fall back to Arabic. */
+const finance: KuNamespace<'finance'> = {
+  money: '{{amount}} د.ع',
+  noAccess: 'مۆڵەتی ئەم بەشەت نییە.',
+  tiles: {
+    purchases: 'کڕینەکان',
+    suppliers: 'دابینکەران',
+    expenses: 'خەرجییەکان',
+    reports: 'ڕاپۆرتەکان',
+    alerts: 'ئاگادارکردنەوەکان',
+    newPurchase: 'کڕینی نوێ',
+  },
+  purchases: {
+    title: 'کڕینەکان',
+    subtitle: 'تۆمارکردنی هاتنی کاڵا و زیادکردنی کۆگا',
+    newPurchase: 'کڕینی نوێ',
+    totalLabel: 'کۆی کڕینە تۆمارکراوەکان',
+    section: 'پسوولەکانی کڕین',
+    credit: 'قەرز',
+    paidFull: 'دراوە',
+    empty: 'هیچ کڕینێک تۆمار نەکراوە',
+  },
+  purchaseForm: {
+    title: 'کڕینی نوێ',
+    supplier: 'دابینکەر',
+    chooseSupplier: 'دابینکەر هەڵبژێرە',
+    needSupplier: 'سەرەتا دابینکەرێک زیاد بکە',
+    lines: 'کاڵاکان',
+    addLine: 'زیادکردنی کاڵا',
+    unitCost: 'نرخی کڕینی یەکە',
+    batchNo: 'ژمارەی بەرهەم',
+    expiry: 'بەرواری بەسەرچوون',
+    date: 'بەرواری کڕین',
+    paid: 'دراو',
+    debt: 'ماوە بۆ دابینکەر',
+    due: 'وادەی پارەدان',
+    total: 'کۆ',
+    save: 'پاشەکەوتکردنی کڕین',
+    saved: 'کڕینەکە تۆمارکرا و کۆگا زیادکرا',
+  },
+  suppliers: {
+    title: 'دابینکەران',
+    subtitle: 'تۆماری دابینکەران',
+    newSupplier: 'دابینکەری نوێ',
+    noPhone: 'ژمارەی تەلەفۆن نییە',
+    empty: 'هیچ دابینکەرێک نییە',
+  },
+  supplierForm: {
+    title: 'زانیاری دابینکەر',
+    name: 'ناوی دابینکەر',
+    phone: 'ژمارەی تەلەفۆن',
+    save: 'پاشەکەوتکردن',
+  },
+  supplier: { pay: 'پارەدان بە دابینکەر', balance: 'قەرزی دابینکەر' },
+  expenses: {
+    title: 'خەرجییەکان',
+    newExpense: 'خەرجی نوێ',
+    total: 'کۆی خەرجییەکان',
+    section: 'تۆماری خەرجییەکان',
+    empty: 'هیچ خەرجییەک تۆمار نەکراوە',
+  },
+  expenseForm: {
+    title: 'تۆمارکردنی خەرجی',
+    description: 'وەسفی خەرجی',
+    amount: 'بڕ',
+    date: 'بەروار',
+    save: 'پاشەکەوتکردنی خەرجی',
+  },
+  reports: {
+    title: 'ڕاپۆرتەکان',
+    periods: { today: 'ئەمڕۆ', week: 'هەفتە', month: 'مانگ', year: 'ساڵ', all: 'هەموو' },
+    apply: 'جێبەجێکردنی ماوە',
+    profit: 'قازانجی خەمڵێنراو',
+    expenses: 'خەرجییەکان',
+  },
+  alertsCenter: {
+    title: 'ئاگادارکردنەوەکان',
+    hero: 'ناوەندی ئاگادارکردنەوە',
+    empty: 'ئێستا هیچ ئاگادارکردنەوەیەک نییە',
+  },
+};
+
+export default finance;

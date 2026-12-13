@@ -1,6 +1,7 @@
 import type { TranslationResources } from '../ar';
 
 import clientAccounts from './clientAccounts';
+import finance from './finance';
 import sales from './sales';
 
 /**
@@ -3284,6 +3285,8 @@ export const en: TranslationResources = {
       client_accounts: 'Client accounts & debts',
       inventory: 'Items & stock',
       sales: 'Sales & returns',
+      purchases: 'Purchases & suppliers',
+      finance: 'Expenses & reports',
       office_customers: 'Office customers',
       store_orders: 'Store orders',
       farm_batches: 'Batches',
@@ -3534,6 +3537,42 @@ export const en: TranslationResources = {
       'sale.return': {
         label: 'Record a return',
         hint: 'Record a return against a receipt.',
+      },
+      'supplier.read': {
+        label: 'View suppliers',
+        hint: 'See suppliers, their purchases and what is owed to them.',
+      },
+      'supplier.manage': {
+        label: 'Manage suppliers',
+        hint: 'Add, edit and archive suppliers.',
+      },
+      'supplier.payment': {
+        label: 'Pay a supplier',
+        hint: 'Record a payment to a supplier.',
+      },
+      'purchase.read': {
+        label: 'View purchases',
+        hint: 'See purchase invoices and their returns.',
+      },
+      'purchase.create': {
+        label: 'New purchase',
+        hint: 'Record a purchase from a supplier and add stock.',
+      },
+      'purchase.return': {
+        label: 'Purchase return',
+        hint: 'Return purchased items to the supplier.',
+      },
+      'expense.read': {
+        label: 'View expenses',
+        hint: 'See the organization’s expenses.',
+      },
+      'expense.manage': {
+        label: 'Manage expenses',
+        hint: 'Record and remove expenses.',
+      },
+      'finance.report.read': {
+        label: 'Reports',
+        hint: 'See sales, cost, expense and profit reports.',
       },
       'office.customer.read': {
         label: 'View customers',
@@ -5981,6 +6020,7 @@ export const en: TranslationResources = {
   },
   clientAccounts,
   sales,
+  finance,
   clinicClients: {
     kinds: {
       BREEDER: {

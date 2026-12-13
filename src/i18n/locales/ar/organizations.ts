@@ -488,6 +488,8 @@ export default {
     client_accounts: 'حسابات العملاء والديون',
     inventory: 'المواد والمخزون',
     sales: 'المبيعات والمرتجعات',
+    purchases: 'المشتريات والموردون',
+    finance: 'المصاريف والتقارير',
     office_customers: 'زبائن المكتب',
     store_orders: 'طلبات المتجر',
     farm_batches: 'الدفعات',
@@ -738,6 +740,42 @@ export default {
     'sale.return': {
       label: 'تسجيل مرتجع',
       hint: 'تسجيل مرتجع على وصل بيع.',
+    },
+    'supplier.read': {
+      label: 'عرض الموردين',
+      hint: 'عرض الموردين ومشترياتهم وما يُستحق لهم.',
+    },
+    'supplier.manage': {
+      label: 'إدارة الموردين',
+      hint: 'إضافة الموردين وتعديلهم وأرشفتهم.',
+    },
+    'supplier.payment': {
+      label: 'تسديد للمورد',
+      hint: 'تسجيل دفعة لمورد.',
+    },
+    'purchase.read': {
+      label: 'عرض المشتريات',
+      hint: 'عرض وصولات الشراء ومرتجعاتها.',
+    },
+    'purchase.create': {
+      label: 'شراء جديد',
+      hint: 'تسجيل شراء من مورد وزيادة المخزون.',
+    },
+    'purchase.return': {
+      label: 'مرتجع شراء',
+      hint: 'إرجاع مواد مشتراة إلى المورد.',
+    },
+    'expense.read': {
+      label: 'عرض المصاريف',
+      hint: 'عرض مصاريف المنشأة.',
+    },
+    'expense.manage': {
+      label: 'إدارة المصاريف',
+      hint: 'تسجيل المصاريف وحذفها.',
+    },
+    'finance.report.read': {
+      label: 'التقارير',
+      hint: 'عرض تقارير المبيعات والتكلفة والمصاريف والربح.',
     },
     'office.customer.read': {
       label: 'عرض الزبائن',

@@ -14,13 +14,13 @@ import { ErrorState, Loading } from '@/components/feedback';
 import { ScrollScreen, Section } from '@/components/layout';
 import { Routes } from '@/constants/routes';
 import { useConversationUnreadSummary } from '@/features/chat';
+import { AlertsStrip, useFinanceAlertsTotal, useFinanceCaps } from '@/features/finance';
 import {
   orgCapabilities,
   useOrganization,
   useOrganizationSubscriptionRenewals,
 } from '@/features/organizations';
 import { useIncomingOrgStoreOrdersSummary } from '@/features/organizationStore/hooks';
-import { StockAlertsStrip } from '@/features/sales';
 import { SubscriptionTrialCard } from '@/features/subscriptions';
 import { useCapabilities } from '@/hooks';
 import { useTheme } from '@/theme';
@@ -36,6 +36,7 @@ export default function VeterinaryOfficeDashboardHomeScreen() {
   const { t: tStore } = useTranslation('organizationStore');
   const { t: tAcc } = useTranslation('clientAccounts');
   const { t: tSales } = useTranslation('sales');
+  const { t: tFin } = useTranslation('finance');
   const { organizationId } = useLocalSearchParams<{ organizationId: string }>();
   const orgId = organizationId ?? '';
 
@@ -50,6 +51,8 @@ export default function VeterinaryOfficeDashboardHomeScreen() {
   // What THIS member may see / do — the owner's grants for a supervisor, the
   // role's for a veterinarian / employee. The backend authorizes every call.
   const orgCaps = orgCapabilities(org.data?.myRole, caps.isAdmin, org.data?.myPermissions);
+  const fin = useFinanceCaps(orgId);
+  const alertsTotal = useFinanceAlertsTotal(orgId, fin.canViewAlerts);
   const canViewProducts = orgCaps.canViewStoreProducts;
   const canManageProducts = orgCaps.canManageStoreProducts;
   const renewals = useOrganizationSubscriptionRenewals(orgId, { enabled: isApproved });
@@ -156,13 +159,18 @@ export default function VeterinaryOfficeDashboardHomeScreen() {
                 {canOperate ? (
                   <>
                     {/* --- إدارة المكتب (V47) ------------------------------- */}
-                    {orgCaps.canViewInventory ? <StockAlertsStrip organizationId={orgId} /> : null}
+                    {fin.canViewAlerts ? <AlertsStrip organizationId={orgId} /> : null}
                     {orgCaps.canViewOfficeCustomers ||
                     orgCaps.canViewClientAccounts ||
                     orgCaps.canViewStoreOrders ||
                     orgCaps.canViewInventory ||
                     orgCaps.canViewSales ||
                     orgCaps.canCreateSale ||
+                    fin.canViewPurchases ||
+                    fin.canViewSuppliers ||
+                    fin.canViewExpenses ||
+                    fin.canViewReports ||
+                    fin.canViewAlerts ||
                     canManageProducts ? (
                       <>
                         <DashSectionHead
@@ -170,7 +178,8 @@ export default function VeterinaryOfficeDashboardHomeScreen() {
                           hint={t('home.groupOfficeHint')}
                         />
                         {/* V47 order: بيع جديد · إضافة مادة · تسديد دين · الزبائن ·
-                            الطلبات الواردة · الديون · المواد والمخزون · المبيعات · المرتجعات */}
+                            الطلبات الواردة · الديون · المواد والمخزون · المبيعات · المشتريات ·
+                            الموردون · المصاريف · التقارير · المرتجعات · التنبيهات */}
                         <DashGrid>
                           {orgCaps.canCreateSale ? (
                             <DashTile
@@ -242,6 +251,42 @@ export default function VeterinaryOfficeDashboardHomeScreen() {
                               onPress={() => router.push(Routes.orgReceipts(orgId) as never)}
                             />
                           ) : null}
+                          {fin.canViewPurchases ? (
+                            <DashTile
+                              testID="tile-purchases"
+                              tone="indigo"
+                              icon="cart-outline"
+                              label={tFin('tiles.purchases')}
+                              onPress={() => router.push(Routes.orgPurchases(orgId) as never)}
+                            />
+                          ) : null}
+                          {fin.canViewSuppliers ? (
+                            <DashTile
+                              testID="tile-suppliers"
+                              tone="gray"
+                              icon="business-outline"
+                              label={tFin('tiles.suppliers')}
+                              onPress={() => router.push(Routes.orgSuppliers(orgId) as never)}
+                            />
+                          ) : null}
+                          {fin.canViewExpenses ? (
+                            <DashTile
+                              testID="tile-expenses"
+                              tone="orange"
+                              icon="cash-outline"
+                              label={tFin('tiles.expenses')}
+                              onPress={() => router.push(Routes.orgExpenses(orgId) as never)}
+                            />
+                          ) : null}
+                          {fin.canViewReports ? (
+                            <DashTile
+                              testID="tile-reports"
+                              tone="teal"
+                              icon="bar-chart-outline"
+                              label={tFin('tiles.reports')}
+                              onPress={() => router.push(Routes.orgReports(orgId) as never)}
+                            />
+                          ) : null}
                           {orgCaps.canViewSales ? (
                             <DashTile
                               testID="tile-returns"
@@ -249,6 +294,17 @@ export default function VeterinaryOfficeDashboardHomeScreen() {
                               icon="return-down-back-outline"
                               label={tSales('tiles.returns')}
                               onPress={() => router.push(Routes.orgReturns(orgId) as never)}
+                            />
+                          ) : null}
+                          {fin.canViewAlerts ? (
+                            <DashTile
+                              testID="tile-alerts"
+                              tone="orange"
+                              icon="notifications-outline"
+                              label={tFin('tiles.alerts')}
+                              badge={alertsTotal}
+                              badgeLabel={tFin('alertsCenter.strip', { count: alertsTotal })}
+                              onPress={() => router.push(Routes.orgAlerts(orgId) as never)}
                             />
                           ) : null}
                           {canManageProducts ? (

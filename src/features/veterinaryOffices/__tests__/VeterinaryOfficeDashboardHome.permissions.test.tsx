@@ -5,7 +5,7 @@ import { subscriptionsApi } from '@/features/subscriptions';
 import { fireEvent, renderWithProviders, screen, waitFor } from '@/test-utils/render';
 import { resetRouterMock, routerMock, setSearchParams } from '@/test-utils/routerMock';
 
-import { salesApi } from '@/features/sales';
+import { financeApi } from '@/features/finance';
 
 import { veterinaryOfficeDashboardApi, veterinaryOfficeProductsApi } from '../dashboard/api';
 import VeterinaryOfficeDashboardHomeScreen from '../dashboard/screens/VeterinaryOfficeDashboardHomeScreen';
@@ -55,10 +55,9 @@ describe('VeterinaryOfficeDashboardHomeScreen — sections follow the member’s
     jest
       .spyOn(subscriptionsApi, 'info')
       .mockResolvedValue({ subject: 'VETERINARY_OFFICE', freeTrialDays: 30 } as never);
-    jest.spyOn(salesApi, 'items').mockResolvedValue({
-      items: [],
-      meta: { page: 1, pageSize: 20, total: 2, totalPages: 1 },
-    });
+    jest
+      .spyOn(financeApi, 'alerts')
+      .mockResolvedValue({ total: 2, stock: [], clientDues: [], supplierDues: [] });
   });
   afterAll(() => jest.restoreAllMocks());
 
@@ -74,17 +73,25 @@ describe('VeterinaryOfficeDashboardHomeScreen — sections follow the member’s
     expect(routerMock.push).toHaveBeenCalledWith('/(app)/organizations/o1/employees');
   });
 
-  it('V47 sales tiles and the stock-alerts strip follow the sale / inventory grants', async () => {
+  it('V47 sales + finance tiles and the alerts strip follow the grants', async () => {
     getOrg.mockResolvedValue(office());
     const { unmount } = renderWithProviders(<VeterinaryOfficeDashboardHomeScreen />);
     await waitFor(() => expect(screen.getByTestId('tile-new-sale')).toBeOnTheScreen());
-    for (const id of ['tile-add-item', 'tile-items', 'tile-sales', 'tile-returns'])
+    for (const id of [
+      'tile-add-item',
+      'tile-items',
+      'tile-sales',
+      'tile-purchases',
+      'tile-suppliers',
+      'tile-expenses',
+      'tile-reports',
+      'tile-returns',
+      'tile-alerts',
+    ])
       expect(screen.getByTestId(id)).toBeOnTheScreen();
-    await waitFor(() =>
-      expect(
-        screen.getByText('لديك 2 مادة منخفضة الكمية أو قريبة من انتهاء الصلاحية.'),
-      ).toBeOnTheScreen(),
-    );
+    await waitFor(() => expect(screen.getByText('لديك 2 تنبيهات تحتاج متابعة')).toBeOnTheScreen());
+    fireEvent.press(screen.getByTestId('tile-purchases'));
+    expect(routerMock.push).toHaveBeenCalledWith('/(app)/org-finance/o1/purchases');
     expect(screen.queryByTestId('office-tab-bar')).toBeNull();
     fireEvent.press(screen.getByTestId('tile-new-sale'));
     expect(routerMock.push).toHaveBeenCalledWith('/(app)/org-sales/o1/new');
@@ -94,8 +101,16 @@ describe('VeterinaryOfficeDashboardHomeScreen — sections follow the member’s
     );
     renderWithProviders(<VeterinaryOfficeDashboardHomeScreen />);
     await waitFor(() => expect(screen.getByTestId('tile-sales')).toBeOnTheScreen());
-    expect(screen.queryByTestId('tile-new-sale')).toBeNull();
-    expect(screen.queryByTestId('tile-items')).toBeNull();
+    for (const id of [
+      'tile-new-sale',
+      'tile-items',
+      'tile-purchases',
+      'tile-suppliers',
+      'tile-expenses',
+      'tile-reports',
+      'tile-alerts',
+    ])
+      expect(screen.queryByTestId(id)).toBeNull();
   });
 
   it('a STAFF member (product.read only) sees the products and chats, nothing to manage', async () => {

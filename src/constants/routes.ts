@@ -588,6 +588,20 @@ export const Routes = {
   orgReceipt: (organizationId: string, receiptId: string, action?: 'return') =>
     `/(app)/org-sales/${organizationId}/receipt?receiptId=${receiptId}${action ? `&action=${action}` : ''}` as const,
   orgReturns: (organizationId: string) => `/(app)/org-sales/${organizationId}/returns` as const,
+  /** Finance (slice B) — purchases, suppliers, expenses, reports, alerts. */
+  orgPurchases: (organizationId: string, supplierId?: string) =>
+    `/(app)/org-finance/${organizationId}/purchases${supplierId ? `?supplierId=${supplierId}` : ''}` as const,
+  orgNewPurchase: (organizationId: string, supplierId?: string) =>
+    `/(app)/org-finance/${organizationId}/purchase-new${supplierId ? `?supplierId=${supplierId}` : ''}` as const,
+  orgPurchase: (organizationId: string, purchaseId: string) =>
+    `/(app)/org-finance/${organizationId}/purchase?purchaseId=${purchaseId}` as const,
+  orgSuppliers: (organizationId: string) =>
+    `/(app)/org-finance/${organizationId}/suppliers` as const,
+  orgSupplier: (organizationId: string, supplierId: string) =>
+    `/(app)/org-finance/${organizationId}/supplier?supplierId=${supplierId}` as const,
+  orgExpenses: (organizationId: string) => `/(app)/org-finance/${organizationId}/expenses` as const,
+  orgReports: (organizationId: string) => `/(app)/org-finance/${organizationId}/reports` as const,
+  orgAlerts: (organizationId: string) => `/(app)/org-finance/${organizationId}/alerts` as const,
   orgClientItems: (organizationId: string, clientId: string) =>
     `/(app)/org-sales/${organizationId}/client-items?clientId=${clientId}` as const,
   /** The client's own receipts with one clinic / office. */
