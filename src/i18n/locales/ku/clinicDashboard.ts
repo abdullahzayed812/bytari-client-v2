@@ -22,7 +22,21 @@ const clinicDashboard: KuNamespace<'clinicDashboard'> = {
     fields: 'کێڵگەکان',
   },
   search: {
-    placeholder: 'بە ناو بەدوای ئاژەڵێکدا بگەڕێ…',
+    placeholder: 'ناسنامە یان ناو یان ژمارەی مۆبایل',
+    title: 'گەڕان بۆ ئاژەڵ یان بەخێوکەر یان کێڵگە',
+    groups: {
+      pets: 'ئاژەڵەکان',
+      breeders: 'بەخێوکەران',
+      fields: 'کێڵگەکان',
+    },
+    types: {
+      breeder: 'بەخێوکەر',
+      field: 'کێڵگە',
+      account: 'هەژماری بەکارهێنەر',
+      farm: 'کێڵگە لە ئەپەکەدا',
+    },
+    addBreeder: 'زیادکردن بۆ بەخێوکەران',
+    addField: 'زیادکردن بۆ کێڵگەکان',
   },
   today: {
     title: 'ئامارەکانی ئەمڕۆ',

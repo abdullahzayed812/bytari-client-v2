@@ -1,7 +1,7 @@
 /**
  * A field's clinic-link QR: ONLY its public field ID (`farm_details.public_code`)
  * behind a fixed prefix. Never the farm join code — that one grants staff
- * membership; this one only lets a clinic *request* a link the owner approves.
+ * membership; this one only lets a clinic add the field (linked at once).
  */
 const PREFIX = 'bytari-field:';
 

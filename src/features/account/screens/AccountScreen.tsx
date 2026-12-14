@@ -10,7 +10,7 @@ import { ScrollScreen } from '@/components/layout';
 import { Caption, Text } from '@/components/typography';
 import { Routes } from '@/constants/routes';
 import { useLogoutMutation } from '@/features/auth';
-import { MyAccountIdCard } from '@/features/clinicClients/components/MyAccountIdCard';
+import { AccountIdInline } from '@/features/clinicClients/components/AccountIdInline';
 import { useAppMode, useAuth, useCapabilities, useInterfaceSwitch } from '@/hooks';
 import { pickImage } from '@/services/media';
 import { useTheme } from '@/theme';
@@ -263,6 +263,8 @@ export default function AccountScreen() {
                   </Text>
                 </View>
               ) : null}
+              {/* account ID + QR on one line; QR opens full screen */}
+              <AccountIdInline />
             </View>
           </View>
 
@@ -306,9 +308,6 @@ export default function AccountScreen() {
             />
           </View>
         </View>
-
-        {/* --- account ID + QR (clinic / office linking) ------------------ */}
-        <MyAccountIdCard />
 
         {/* --- نبذة عني --------------------------------------------------- */}
         <Card padding="lg">

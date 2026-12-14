@@ -29,7 +29,7 @@ import { ApiError } from '@/services/api';
 import { useTheme } from '@/theme';
 import { formatDate } from '@/utils/format';
 
-import { ClinicPetSearch } from '../components';
+import { ClinicSearch } from '../components';
 import { useClinicDashboard } from '../hooks';
 
 const RECENT_ANIMALS_COUNT = 5;
@@ -216,11 +216,17 @@ export default function ClinicDashboardHomeScreen() {
             <AlertsStrip organizationId={orgId} />
           ) : null}
 
-          {/* --- Owned-pet search + QR / ID lookup (the primary action) --- */}
-          {perms?.canViewAnimals ? (
+          {/* --- Unified search: animals, breeders, fields + auto-recognising QR --- */}
+          {perms?.canViewAnimals || perms?.canViewClients ? (
             <>
               <DashSectionHead title={t('search.title')} />
-              <ClinicPetSearch organizationId={orgId} canOpen={isActive && !isExpired} />
+              <ClinicSearch
+                organizationId={orgId}
+                canOpen={isActive && !isExpired}
+                canViewAnimals={Boolean(perms?.canViewAnimals)}
+                canViewClients={Boolean(perms?.canViewClients)}
+                canManageClients={Boolean(perms?.canManageClients)}
+              />
             </>
           ) : null}
 

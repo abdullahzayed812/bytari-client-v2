@@ -32,19 +32,41 @@ const clinicDashboard = {
     fields: 'الحقول',
   },
   search: {
-    placeholder: 'رقم المعرف أو اسم الحيوان أو اسم المالك أو هاتفه',
+    /** V36 `.dashsearch` placeholder. */
+    placeholder: 'رقم المعرف أو الاسم أو الهاتف',
     scan: 'مسح الباركود',
     results: 'نتائج البحث',
     clear: 'مسح البحث',
     noResults: 'لم يتم العثور على نتائج مطابقة',
-    title: 'البحث عن حيوان',
-    hint: 'ابحث في حيوانات العيادة بالاسم أو السلالة أو رقم المعرف أو اسم المالك أو هاتفه. لفتح حيوان جديد أدخل رقم المعرف المختصر أو امسح رمز QR.',
+    /** V36 section title "البحث عن حيوان أو مربي أو حقل". */
+    title: 'البحث عن حيوان أو مربي أو حقل',
+    hint: 'ابحث في حيوانات العيادة ومربيها وحقولها بالاسم أو الهاتف أو رقم المعرف، أو امسح أي رمز QR (حيوان أو حساب مستخدم أو حقل) ليتعرّف عليه التطبيق تلقائياً.',
     searching: 'جارٍ البحث…',
     resultsCount: '{{count}} نتيجة',
     resultsCount_other: '{{count}} نتيجة',
-    noResultsHint: 'جرّب كلمة أخرى أو امسح رمز QR الخاص بالحيوان.',
-    /** Unknown / inaccessible pet ID (client-specified wording). */
+    noResultsHint: 'جرّب كلمة أخرى أو امسح رمز QR.',
+    /** Unknown / inaccessible ID (client-specified wording). */
     notFound: 'دي',
+    groups: {
+      pets: 'الحيوانات',
+      breeders: 'المربون',
+      fields: 'الحقول',
+    },
+    types: {
+      breeder: 'مربي',
+      field: 'حقل',
+      account: 'حساب مستخدم',
+      farm: 'حقل في التطبيق',
+    },
+    archived: 'مؤرشف',
+    notAdded: 'غير مضاف إلى العيادة',
+    addBreeder: 'إضافة إلى المربين',
+    addField: 'إضافة إلى الحقول',
+    added: 'تمت الإضافة إلى العيادة',
+    ambiguous: 'هذا المعرف يطابق أكثر من نوع؛ اختر النتيجة الصحيحة.',
+    farmJoinCode:
+      'هذا رمز انضمام لطاقم المزرعة وليس معرف حقل. اطلب من صاحب الحقل رمز «عيادات الحقل».',
+    unknownCode: 'لم يتم التعرف على هذا الرمز.',
   },
   today: {
     title: 'إحصائيات اليوم',

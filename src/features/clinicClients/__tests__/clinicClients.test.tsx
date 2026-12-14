@@ -152,9 +152,9 @@ describe('ClinicClientsScreen', () => {
     expect(screen.queryByRole('button', { name: 'إضافة مربي' })).toBeNull();
   });
 
-  it('adds a breeder by exact account lookup → link request (the account owner must approve)', async () => {
+  it('adds a breeder by exact account lookup → linked at once (no approval step)', async () => {
     lookup.mockResolvedValue({ account: { id: 'u9', name: 'سعد' }, existing: null });
-    link.mockResolvedValue({ ...breeder, id: 'b2', linkStatus: 'PENDING' });
+    link.mockResolvedValue({ ...breeder, id: 'b2', linkStatus: 'LINKED' });
     renderWithProviders(<ClinicClientsScreen />);
     await waitFor(() => expect(screen.getByText('أبو أحمد')).toBeOnTheScreen());
     await waitFor(() =>
@@ -166,11 +166,11 @@ describe('ClinicClientsScreen', () => {
     fireEvent.press(screen.getByTestId('link-search'));
     await waitFor(() => expect(screen.getByText('سعد')).toBeOnTheScreen());
     expect(lookup).toHaveBeenCalledWith('c1', 'saad@example.com');
-    fireEvent.press(screen.getByRole('button', { name: 'إرسال طلب الربط' }));
+    fireEvent.press(screen.getByRole('button', { name: 'ربط مباشر' }));
     await waitFor(() => expect(link).toHaveBeenCalledWith('c1', { userId: 'u9' }));
   });
 
-  it('adds a field by its public ID → link request to the farm owner', async () => {
+  it('adds a field by its public ID → linked at once', async () => {
     setSearchParams({ organizationId: 'c1', kind: 'FIELD' });
     list.mockResolvedValue(page([]));
     lookupFarm.mockResolvedValue({
@@ -192,7 +192,7 @@ describe('ClinicClientsScreen', () => {
     fireEvent.press(screen.getByRole('button', { name: 'بحث' }));
     await waitFor(() => expect(screen.getByText('حقل النور')).toBeOnTheScreen());
     expect(lookupFarm).toHaveBeenCalledWith('c1', 'K7M4QXR');
-    fireEvent.press(screen.getByRole('button', { name: 'إرسال طلب الربط' }));
+    fireEvent.press(screen.getByRole('button', { name: 'ربط مباشر' }));
     await waitFor(() => expect(fieldLink).toHaveBeenCalledWith('c1', { farmCode: 'K7M4QXR' }));
   });
 });
@@ -256,14 +256,9 @@ describe('client viewer — عياداتي', () => {
     leave.mockReset();
   });
 
-  it('shows an invitation to accept, linked clinics and previous clinics', async () => {
+  it('shows linked and previous clinics — no invitation / accept step', async () => {
     setSearchParams({ kind: 'BREEDER' });
     list.mockResolvedValue([
-      relation({
-        relationId: 'p1',
-        linkStatus: 'PENDING',
-        clinic: { ...relation().clinic, name: 'عيادة النور' },
-      }),
       relation(),
       relation({
         relationId: 'old',
@@ -272,13 +267,14 @@ describe('client viewer — عياداتي', () => {
         clinic: { ...relation().clinic, name: 'عيادة قديمة' },
       }),
     ]);
-    respond.mockResolvedValue(relation({ relationId: 'p1' }));
     renderWithProviders(<MyClinicsScreen />);
-    await waitFor(() => expect(screen.getByText('طلبات الربط')).toBeOnTheScreen());
-    expect(screen.getByText('العيادات السابقة')).toBeOnTheScreen();
+    await waitFor(() => expect(screen.getByText('العيادات السابقة')).toBeOnTheScreen());
     expect(screen.getByText('عيادة قديمة')).toBeOnTheScreen();
-    fireEvent.press(screen.getByRole('button', { name: 'قبول' }));
-    await waitFor(() => expect(respond).toHaveBeenCalledWith('p1', true));
+    expect(screen.queryByText('طلبات الربط')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'قبول' })).toBeNull();
+    fireEvent.press(screen.getAllByLabelText(relation().clinic.name)[0]!);
+    expect(routerMock.push).toHaveBeenCalledWith('/(app)/my-clinics/r1');
+    expect(respond).not.toHaveBeenCalled();
     expect(list).toHaveBeenCalledWith('BREEDER', undefined);
   });
 

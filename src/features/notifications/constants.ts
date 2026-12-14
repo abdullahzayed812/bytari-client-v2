@@ -542,8 +542,11 @@ function hrefByType(
     }
 
     // --- Clinic Dashboard V36: breeders / fields ---
-    // The invited account / field owner → "عياداتي" / "عيادات الحقل".
+    // The linked account / field owner (linking is immediate) → that clinic's
+    // card; without a relation id → "عياداتي" / "عيادات الحقل".
     case 'CLINIC_LINK_REQUESTED': {
+      const rid = id('relationId');
+      if (rid) return Routes.myClinicRelation(rid) as never;
       const fieldKind = pick(d, 'kind') === 'FIELD';
       return Routes.myClinics(
         fieldKind ? 'FIELD' : 'BREEDER',
@@ -559,8 +562,10 @@ function hrefByType(
     }
 
     // Client accounts — offices (V47 / V17) and the client's debt section.
-    case 'OFFICE_LINK_REQUESTED':
-      return Routes.myOffices() as never;
+    case 'OFFICE_LINK_REQUESTED': {
+      const rid = id('relationId');
+      return rid ? (Routes.myClinicRelation(rid) as never) : (Routes.myOffices() as never);
+    }
     case 'OFFICE_LINK_ACCEPTED':
     case 'OFFICE_LINK_DECLINED':
     case 'OFFICE_CUSTOMER_LEFT': {

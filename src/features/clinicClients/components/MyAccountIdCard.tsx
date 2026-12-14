@@ -17,7 +17,7 @@ import { ProfileIdBadge } from './AccountLinkFinder';
 /**
  * The signed-in user's permanent account ID (V36 `.profileid`) and its QR —
  * what a clinic / office types or scans in "ربط بالتطبيق". The QR holds only
- * `bytari-user:<ID>`; linking still needs this user's acceptance.
+ * `bytari-user:<ID>`; a clinic / office that reads it links the file directly.
  */
 export function MyAccountIdCard() {
   const theme = useTheme();

@@ -25,9 +25,9 @@ type Step = 'choose' | 'account' | 'field';
 
 /**
  * "إضافة مربي" / "إضافة حقل". Breeders: an existing Baytari account (its ID /
- * QR, or exact email / phone → link request the account owner approves) or a
+ * QR, or exact email / phone → linked at once, no approval) or a
  * manual record.
- * Fields: an existing farm by its public field ID or QR (→ owner approves).
+ * Fields: an existing farm by its public field ID or QR (→ linked at once).
  * `linkClientId` links an existing manual breeder record to an account.
  */
 export function AddClientSheet({
@@ -216,7 +216,7 @@ export function AddClientSheet({
   );
 }
 
-/** Already linked / awaiting approval — anything else may be (re-)requested; the server decides. */
+/** Already linked (or a legacy pending request) — anything else may be (re-)linked; the server decides. */
 function blocks(existing: { linkStatus: string } | null | undefined): boolean {
   return Boolean(
     existing && (existing.linkStatus === 'LINKED' || existing.linkStatus === 'PENDING'),

@@ -5,7 +5,7 @@ import type { SessionSnapshot, User } from '@/features/auth/types';
 import ChangePasswordScreen from '@/features/settings/screens/ChangePasswordScreen';
 import { apiClient, ApiError, ApiErrorCode } from '@/services/api';
 import { useAppModeStore } from '@/store';
-import { fireEvent, renderWithProviders, screen, waitFor } from '@/test-utils/render';
+import { fireEvent, renderWithProviders, screen, waitFor, within } from '@/test-utils/render';
 import { resetRouterMock, routerMock } from '@/test-utils/routerMock';
 
 import AccountScreen from '../screens/AccountScreen';
@@ -101,6 +101,24 @@ describe('AccountScreen — profile page', () => {
     expect(screen.getByText('لم تضف نبذة عنك بعد.')).toBeTruthy();
     fireEvent.press(screen.getByText('طلباتي'));
     expect(routerMock.push).toHaveBeenCalledWith('/(app)/pet-owner-store/orders');
+  });
+
+  it('shows the account ID on one line in the identity card and opens its QR full screen', () => {
+    signIn(user({ publicCode: 'G77-WW8T' }));
+    renderWithProviders(<AccountScreen />);
+
+    expect(screen.getByTestId('my-account-id')).toBeTruthy();
+    expect(screen.getByText('G77-WW8T')).toBeTruthy();
+    expect(screen.queryByTestId('my-account-id-fullscreen')).toBeNull();
+
+    fireEvent.press(screen.getByTestId('my-account-id-qr'));
+    expect(screen.getByTestId('my-account-id-fullscreen')).toBeTruthy();
+    expect(
+      within(screen.getByTestId('my-account-id-fullscreen')).getByText('ID: G77-WW8T'),
+    ).toBeTruthy();
+
+    fireEvent.press(screen.getByTestId('my-account-id-close'));
+    expect(screen.queryByTestId('my-account-id-fullscreen')).toBeNull();
   });
 });
 

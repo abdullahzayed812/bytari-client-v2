@@ -19,8 +19,8 @@ import { parseUserQrPayload } from '../userQr';
  * "ربط بالتطبيق" finder (V36 / V47 `accountLinkForm`): one field for the
  * user's ID (typed, or read from their QR with the camera), email or phone →
  * "بحث عن الحساب" → the `account-match` card (name + "ID: …") with the
- * confirm note and the send button. Exact matches only (server-side); a
- * request still needs the account holder's acceptance.
+ * confirm note and the link button. Exact matches only (server-side); the
+ * link takes effect immediately (no acceptance step).
  */
 export function AccountLinkFinder({
   visible,

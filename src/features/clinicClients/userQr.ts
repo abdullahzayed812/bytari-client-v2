@@ -1,8 +1,8 @@
 /**
  * A user's account QR: ONLY their permanent public account ID
  * (`users.public_code`) behind a fixed prefix — never an internal id, email or
- * phone. Showing it lets a clinic / office *request* a link; nothing links
- * until the user accepts. The server parses the same forms
+ * phone. Showing it lets a clinic / office link the file to the account
+ * directly (no acceptance step). The server parses the same forms
  * (`parseUserPublicCode`): the QR payload, "ID: 7KQ2M9X" or the bare code.
  */
 const PREFIX = 'bytari-user:';

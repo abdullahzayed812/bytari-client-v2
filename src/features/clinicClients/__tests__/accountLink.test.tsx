@@ -42,7 +42,7 @@ describe('AccountLinkFinder', () => {
     expect(onSend).toHaveBeenCalledWith(expect.objectContaining({ id: 'u1' }));
   });
 
-  it('an account already linked to another file cannot be requested again', async () => {
+  it('an account already linked to another file cannot be linked again', async () => {
     const lookup = jest.fn().mockResolvedValue({
       account: { id: 'u1', name: 'محمد أحمد', publicCode: '7KQ2M9X' },
       existing: { id: 'other', linkStatus: 'LINKED' },
@@ -59,9 +59,7 @@ describe('AccountLinkFinder', () => {
     fireEvent.changeText(screen.getByTestId('link-query'), 'a@b.c');
     fireEvent.press(screen.getByTestId('link-search'));
     await waitFor(() =>
-      expect(
-        screen.getByText('هذا الحساب مرتبط بملف آخر بالفعل أو بانتظار موافقته'),
-      ).toBeOnTheScreen(),
+      expect(screen.getByText('هذا الحساب مرتبط بملف آخر بالفعل')).toBeOnTheScreen(),
     );
     expect(screen.queryByTestId('link-send')).toBeNull();
   });

@@ -8,4 +8,5 @@ export { SectionTile } from './SectionTile';
 export { RecordCard, type RecordView } from './RecordCard';
 export { RecordFormSheet } from './RecordFormSheet';
 export { RecordSectionHero } from './RecordSectionHero';
+export { AccountIdInline } from './AccountIdInline';
 export { MyAccountIdCard } from './MyAccountIdCard';

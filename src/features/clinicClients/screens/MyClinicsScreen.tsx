@@ -3,9 +3,8 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RefreshControl, ScrollView, View } from 'react-native';
 
-import { Button } from '@/components/actions';
 import { Avatar, Badge, Card, Chip, Icon } from '@/components/content';
-import { EmptyState, ErrorState, Loading, useToast } from '@/components/feedback';
+import { EmptyState, ErrorState, Loading } from '@/components/feedback';
 import { Row, SafeAreaScreen } from '@/components/layout';
 import { QrCode } from '@/components/media';
 import { AppHeader } from '@/components/navigation';
@@ -13,21 +12,20 @@ import { Caption, Heading, Text } from '@/components/typography';
 import { Routes } from '@/constants/routes';
 import { useTheme } from '@/theme';
 
-import { clinicClientErrorMessage } from '../errors';
 import { fieldQrPayload } from '../fieldQr';
-import { useMyClinicRelationMutations, useMyClinicRelations, useMyFarms } from '../hooks';
+import { useMyClinicRelations, useMyFarms } from '../hooks';
 import type { ClientRelation, ClinicClientKind } from '../types';
 
 /**
  * Route `/my-clinics?kind=BREEDER|FIELD` — V18 "عياداتي" (breeder) / V12
- * "عيادات الحقل" (farm owner): link invitations to accept / decline, the
- * linked clinics, and previous clinics. Farm owners pick a farm and see its
+ * "عيادات الحقل" (farm owner): the linked clinics (linking is immediate — a
+ * clinic / office that adds the user shows up here at once, no acceptance),
+ * and previous clinics. Farm owners pick a farm and see its
  * public field ID + QR to hand to a clinic.
  */
 export default function MyClinicsScreen() {
   const theme = useTheme();
   const { t } = useTranslation('clinicClients');
-  const toast = useToast();
   const params = useLocalSearchParams<{ kind?: string; farmId?: string }>();
   const kind: ClinicClientKind =
     params.kind === 'FIELD' ? 'FIELD' : params.kind === 'CUSTOMER' ? 'CUSTOMER' : 'BREEDER';
@@ -42,25 +40,9 @@ export default function MyClinicsScreen() {
   const farm = farms.data?.find((f) => f.id === farmId);
 
   const relations = useMyClinicRelations(kind, farmId, kind !== 'FIELD' || Boolean(farmId));
-  const { respond } = useMyClinicRelationMutations();
-
   const all = relations.data ?? [];
-  const pending = all.filter((r) => r.linkStatus === 'PENDING');
   const linked = all.filter((r) => r.linkStatus === 'LINKED');
   const previous = all.filter((r) => r.previous || r.linkStatus === 'LEFT');
-
-  const answer = (r: ClientRelation, accept: boolean) =>
-    respond.mutate(
-      { relationId: r.relationId, accept },
-      {
-        onSuccess: () =>
-          toast.show({
-            tone: 'success',
-            message: accept ? t('viewer.accepted') : t('viewer.declined'),
-          }),
-        onError: (e) => toast.show({ tone: 'danger', message: clinicClientErrorMessage(e) }),
-      },
-    );
 
   const title = isOffice
     ? ta('offices.title')
@@ -130,43 +112,8 @@ export default function MyClinicsScreen() {
           <ErrorState error={relations.error} onRetry={() => void relations.refetch()} />
         ) : null}
 
-        {pending.length > 0 ? (
-          <View style={{ rowGap: theme.spacing.sm }}>
-            <Text variant="bodyStrong">{t('viewer.invitations')}</Text>
-            {pending.map((r) => (
-              <Card key={r.relationId} variant="accent" padding="md">
-                <ClinicRow relation={r} />
-                <Caption style={{ marginTop: theme.spacing.sm }}>
-                  {isOffice
-                    ? ta('offices.invitationBody', { office: r.clinic.name })
-                    : t('viewer.invitationBody', { clinic: r.clinic.name })}
-                </Caption>
-                <Row gap="sm" style={{ marginTop: theme.spacing.md }}>
-                  <View style={{ flex: 1 }}>
-                    <Button
-                      label={t('viewer.accept')}
-                      size="sm"
-                      disabled={respond.isPending}
-                      onPress={() => answer(r, true)}
-                    />
-                  </View>
-                  <View style={{ flex: 1 }}>
-                    <Button
-                      label={t('viewer.decline')}
-                      size="sm"
-                      variant="outline"
-                      disabled={respond.isPending}
-                      onPress={() => answer(r, false)}
-                    />
-                  </View>
-                </Row>
-              </Card>
-            ))}
-          </View>
-        ) : null}
-
         {relations.data && !noFarms ? (
-          linked.length === 0 && pending.length === 0 ? (
+          linked.length === 0 ? (
             <EmptyState
               icon={isOffice ? 'storefront-outline' : 'medkit-outline'}
               title={isOffice ? ta('offices.empty') : t('viewer.empty')}

@@ -13,9 +13,9 @@ import { useOfficeCustomerMutations } from '../hooks';
 
 /**
  * "ربط بالتطبيق" (V47 `accountLinkForm`) — find the customer's account by its
- * ID / QR, or exact email / phone, and send a link request on THIS file.
- * Nothing links until the customer accepts; the file id (and so the account
- * and its history) never changes.
+ * ID / QR, or exact email / phone, and link it to THIS file at once (no
+ * customer approval); the file id (and so the account and its history)
+ * never changes.
  */
 export function LinkCustomerSheet({
   visible,
