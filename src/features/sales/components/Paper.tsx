@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { createContext, useContext, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Image, StyleSheet, View, type ViewStyle } from 'react-native';
 
@@ -7,6 +7,7 @@ import { Text } from '@/components/typography';
 import { useTheme } from '@/theme';
 
 import { groupDigits } from '../money';
+import type { ReceiptTheme } from '../types';
 
 /**
  * The design's paper receipt (`.invoice-paper`): a cream sheet with the
@@ -24,6 +25,36 @@ export const PAPER = {
   rule: '#e6dcc3',
 } as const;
 
+export type PaperColors = { [K in keyof typeof PAPER]: string };
+
+/**
+ * The colours of one receipt template — the V47 / V36 receipt variables:
+ * `--rline` (borders + titles), `--rblue` (text + inner rules), `--rsoft`
+ * (head / table-head fill) and `--rbg` (the paper). DEFAULT keeps this app's
+ * original look.
+ */
+export function paperColors(theme?: ReceiptTheme | null): PaperColors {
+  if (!theme || theme.template === 'DEFAULT') return { ...PAPER };
+  return {
+    bg: theme.bgColor,
+    border: theme.lineColor,
+    ink: theme.secondaryColor,
+    accent: theme.lineColor,
+    soft: theme.softColor,
+    muted: theme.secondaryColor,
+    rule: `${theme.secondaryColor}55`,
+  };
+}
+
+/** The default soft fill — the original header stays unfilled. */
+const PAPER_SOFT_DEFAULT: string = PAPER.soft;
+
+const PaperContext = createContext<{ colors: PaperColors; logoUrl: string | null }>({
+  colors: { ...PAPER },
+  logoUrl: null,
+});
+const usePaper = () => useContext(PaperContext);
+
 export interface PaperOrg {
   name: string;
   address?: string | null;
@@ -31,22 +62,47 @@ export interface PaperOrg {
   logoUrl?: string | null;
 }
 
-export function PaperFrame({ children, style }: { children: ReactNode; style?: ViewStyle }) {
-  return <View style={[styles.frame, style]}>{children}</View>;
+/** The sheet; `theme` (the org's "إعدادات الوصل") colours everything inside it. */
+export function PaperFrame({
+  children,
+  style,
+  theme,
+}: {
+  children: ReactNode;
+  style?: ViewStyle;
+  theme?: ReceiptTheme | null;
+}) {
+  const colors = paperColors(theme);
+  return (
+    <PaperContext.Provider value={{ colors, logoUrl: theme?.logoUrl ?? null }}>
+      <View
+        style={[styles.frame, { backgroundColor: colors.bg, borderColor: colors.border }, style]}
+      >
+        {children}
+      </View>
+    </PaperContext.Provider>
+  );
 }
 
 export function PaperHeader({ org }: { org: PaperOrg }) {
   const { t } = useTranslation('sales');
+  const { colors: PAPER, logoUrl: themeLogo } = usePaper();
+  const logo = themeLogo ?? org.logoUrl;
   const sub = [org.address, org.phone].filter(Boolean).join(' · ');
   return (
-    <Row gap="md" style={styles.head}>
-      <View style={styles.logo}>
-        {org.logoUrl ? (
-          <Image
-            source={{ uri: org.logoUrl }}
-            style={{ width: 54, height: 54 }}
-            resizeMode="cover"
-          />
+    <Row
+      gap="md"
+      style={[
+        styles.head,
+        { borderBottomColor: PAPER.accent },
+        PAPER.soft !== PAPER_SOFT_DEFAULT
+          ? { backgroundColor: PAPER.soft, borderRadius: 10, padding: 8 }
+          : null,
+      ]}
+    >
+      <View style={[styles.logo, { borderColor: PAPER.rule }]}>
+        {logo ? (
+          <Image source={{ uri: logo }} style={{ width: 54, height: 54 }} resizeMode="cover" />
         ) : (
           <Text weight="bold" style={{ color: PAPER.accent, fontSize: 22 }}>
             {org.name.trim().charAt(0)}
@@ -78,8 +134,15 @@ export function PaperMeta({
   children: ReactNode;
   wide?: boolean;
 }) {
+  const { colors: PAPER } = usePaper();
   return (
-    <View style={[styles.meta, wide ? { flexBasis: '100%' } : { flex: 1 }]}>
+    <View
+      style={[
+        styles.meta,
+        { borderBottomColor: PAPER.rule },
+        wide ? { flexBasis: '100%' } : { flex: 1 },
+      ]}
+    >
       <Text style={{ color: PAPER.muted, fontSize: 11 }}>{label}</Text>
       {typeof children === 'string' ? (
         <Text weight="bold" style={{ color: PAPER.ink, fontSize: 13 }} numberOfLines={2}>
@@ -111,11 +174,12 @@ export function PaperTable({
   minRows?: number;
   renderExtra?: (key: string) => ReactNode;
 }) {
+  const { colors: PAPER } = usePaper();
   const { t } = useTranslation('sales');
   const blanks = Math.max(0, minRows - lines.length);
   return (
-    <View style={styles.table}>
-      <Row style={[styles.tr, { backgroundColor: PAPER.soft }]}>
+    <View style={[styles.table, { borderColor: PAPER.border }]}>
+      <Row style={[styles.tr, { borderBottomColor: PAPER.rule, backgroundColor: PAPER.soft }]}>
         <Cell w={24} head>
           {t('sale.colTotal')}
         </Cell>
@@ -131,7 +195,7 @@ export function PaperTable({
       </Row>
       {lines.map((l) => (
         <View key={l.key}>
-          <Row style={styles.tr}>
+          <Row style={[styles.tr, { borderBottomColor: PAPER.rule }]}>
             <Cell w={24}>{groupDigits(l.total)}</Cell>
             <Cell w={36} sub={l.sub}>
               {l.name}
@@ -143,7 +207,7 @@ export function PaperTable({
         </View>
       ))}
       {Array.from({ length: blanks }, (_, i) => (
-        <Row key={`blank-${i}`} style={[styles.tr, { height: 28 }]}>
+        <Row key={`blank-${i}`} style={[styles.tr, { borderBottomColor: PAPER.rule, height: 28 }]}>
           <Cell w={24}> </Cell>
           <Cell w={36}> </Cell>
           <Cell w={15}> </Cell>
@@ -165,8 +229,9 @@ function Cell({
   sub?: string | null;
   children: ReactNode;
 }) {
+  const { colors: PAPER } = usePaper();
   return (
-    <View style={[styles.td, { width: `${w}%` }]}>
+    <View style={[styles.td, { borderStartColor: PAPER.rule, width: `${w}%` }]}>
       <Text
         weight={head ? 'bold' : 'regular'}
         style={{ color: head ? PAPER.accent : PAPER.ink, fontSize: head ? 11 : 12 }}
@@ -181,9 +246,10 @@ function Cell({
 
 /** `.paper-total` — "المجموع فقط (د.ع)" band. */
 export function PaperTotal({ amount, testID }: { amount: string; testID?: string }) {
+  const { colors: PAPER } = usePaper();
   const { t } = useTranslation('sales');
   return (
-    <Row style={styles.total}>
+    <Row style={[styles.total, { backgroundColor: PAPER.accent }]}>
       <Text style={{ color: '#fff', fontSize: 13 }}>{t('sale.total')}</Text>
       <Text testID={testID} weight="bold" style={{ color: '#fff', fontSize: 16 }}>
         {groupDigits(amount)}
@@ -193,9 +259,10 @@ export function PaperTotal({ amount, testID }: { amount: string; testID?: string
 }
 
 export function PaperSign() {
+  const { colors: PAPER } = usePaper();
   const { t } = useTranslation('sales');
   return (
-    <Row style={styles.sign}>
+    <Row style={[styles.sign, { borderTopColor: PAPER.rule }]}>
       <Text style={{ color: PAPER.muted, fontSize: 11 }}>{t('sale.sign')}</Text>
       <Text style={{ color: PAPER.muted, fontSize: 11 }}>{t('sale.signature')}</Text>
     </Row>
@@ -214,9 +281,10 @@ export function PaperBalance({
   danger?: boolean;
   testID?: string;
 }) {
+  const { colors: PAPER } = usePaper();
   const theme = useTheme();
   return (
-    <View style={styles.balance}>
+    <View style={[styles.balance, { borderColor: PAPER.rule }]}>
       <Text style={{ color: PAPER.muted, fontSize: 11 }}>{label}</Text>
       {typeof value === 'string' ? (
         <Text

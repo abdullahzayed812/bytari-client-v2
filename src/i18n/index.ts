@@ -41,6 +41,7 @@ export const NAMESPACES = [
   'clientAccounts',
   'sales',
   'finance',
+  'orgTools',
   'contact',
   'settings',
   'profile',

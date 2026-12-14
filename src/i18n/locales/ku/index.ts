@@ -22,6 +22,7 @@ import notifications from './notifications';
 import orgAnimals from './orgAnimals';
 import organizations from './organizations';
 import organizationStore from './organizationStore';
+import orgTools from './orgTools';
 import petOwnerStore from './petOwnerStore';
 import pets from './pets';
 import poultry from './poultry';
@@ -79,6 +80,7 @@ export const ku: DeepPartial<TranslationResources> = {
   clientAccounts,
   sales,
   finance,
+  orgTools,
   content,
   globalChat,
   notifications,

@@ -18,7 +18,14 @@ import { Row, SafeAreaScreen } from '@/components/layout';
 import { AppHeader } from '@/components/navigation';
 import { Text } from '@/components/typography';
 import { Routes } from '@/constants/routes';
+import { isDoseItemType } from '@/features/doseCalculator/dose';
 import { DateFieldInput, isValidIsoDate } from '@/features/farmShared';
+import {
+  DoseProfileEditor,
+  doseConcInvalid,
+  doseDraftOf,
+  type DoseDraft,
+} from '@/features/orgTools/components/DoseProfileEditor';
 import { fieldErrors } from '@/lib';
 import type { PresignProvider } from '@/services/files/types';
 import { pickImage, useMediaUpload } from '@/services/media';
@@ -72,7 +79,12 @@ export default function ItemFormScreen() {
   return (
     <SafeAreaScreen>
       <AppHeader title={title} showBack />
-      <ItemForm orgId={orgId} item={item.data ?? null} canSeeCost={caps.canSeeCost} />
+      <ItemForm
+        orgId={orgId}
+        item={item.data ?? null}
+        canSeeCost={caps.canSeeCost}
+        isClinic={caps.isClinic}
+      />
     </SafeAreaScreen>
   );
 }
@@ -83,10 +95,13 @@ function ItemForm({
   orgId,
   item,
   canSeeCost,
+  isClinic,
 }: {
   orgId: string;
   item: InventoryItemDetail | null;
   canSeeCost: boolean;
+  /** Slice C: clinics record dose regimens (V36); V47 offices have no calculator. */
+  isClinic: boolean;
 }) {
   const theme = useTheme();
   const { t } = useTranslation('sales');
@@ -122,6 +137,7 @@ function ItemForm({
         item.notes),
     ),
   );
+  const [dose, setDose] = useState<DoseDraft>(() => doseDraftOf(item?.dose));
   /** `undefined` = unchanged; `null` = removed; a key = a new upload. */
   const [imageKey, setImageKey] = useState<string | null | undefined>(undefined);
   const [preview, setPreview] = useState<string | null>(item?.imageUrl ?? null);
@@ -160,6 +176,7 @@ function ItemForm({
     quantity: !item && qty == null ? t('form.badNumber') : undefined,
     expiry:
       !item && expiry.trim() && !isValidIsoDate(expiry.trim()) ? t('form.badDate') : undefined,
+    doseConcentration: isClinic && doseConcInvalid(dose) ? t('form.badNumber') : undefined,
   };
   const err = (k: keyof typeof errors, server?: string) =>
     (submitted ? errors[k] : undefined) ?? (server ? serverErrors[server] : undefined);
@@ -205,6 +222,14 @@ function ItemForm({
     };
     if (canSeeCost) base.purchasePrice = cost;
     if (imageKey !== undefined) base.imageKey = imageKey;
+    // The profile is replaced as a whole; offices never send it (kept unchanged).
+    if (isClinic) {
+      base.dose = {
+        concentration: s(dose.concentration),
+        concUnit: dose.concUnit,
+        rules: dose.rules,
+      };
+    }
     if (item) {
       m.updateItem.mutate(
         { itemId: item.id, input: { ...base, expectedVersion: item.version } },
@@ -463,6 +488,14 @@ function ItemForm({
               {...fieldProps}
             />
           </View>
+        ) : null}
+        {isClinic && itemType && (isDoseItemType(itemType) || dose.rules.length > 0) ? (
+          <DoseProfileEditor
+            value={dose}
+            onChange={setDose}
+            itemType={itemType}
+            activeIngredient={activeIngredient}
+          />
         ) : null}
         {submitted && Object.values(errors).some(Boolean) ? (
           <Notice text={t('form.fixFields')} />

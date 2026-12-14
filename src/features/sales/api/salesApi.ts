@@ -13,6 +13,7 @@ import type {
   Page,
   Receipt,
   ReceiptSummary,
+  ReceiptTheme,
   SaleReturn,
   SellableItem,
   UpdateItemInput,
@@ -124,6 +125,29 @@ export const salesApi = {
 
 /** The client's own receipts in one relationship ("الوصولات"). */
 export const mySalesApi = {
-  receipts: (relationId: string, p: { page: number; pageSize: number }) =>
-    page<ViewerReceipt>(`/me/client-sales/${relationId}/receipts`, p),
+  /** `paper` = the seller's receipt template (slice C), sent with every page. */
+  receipts: async (
+    relationId: string,
+    p: { page: number; pageSize: number },
+  ): Promise<Page<ViewerReceipt> & { paper: ReceiptTheme | null }> => {
+    const url = `/me/client-sales/${relationId}/receipts`;
+    const envelope = await apiClient.requestEnvelope<ViewerReceipt[]>({
+      method: 'GET',
+      url,
+      params: p,
+    });
+    const meta = (envelope.meta ?? {}) as Partial<Page<ViewerReceipt>['meta']> & {
+      paper?: ReceiptTheme;
+    };
+    return {
+      items: envelope.data,
+      meta: {
+        page: meta.page ?? p.page,
+        pageSize: meta.pageSize ?? p.pageSize,
+        total: meta.total ?? envelope.data.length,
+        totalPages: meta.totalPages ?? 1,
+      },
+      paper: meta.paper ?? null,
+    };
+  },
 };

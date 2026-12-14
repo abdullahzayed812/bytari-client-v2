@@ -9,6 +9,9 @@ const OFFICE_SECTIONS: ReadonlySet<ClinicClientSectionKey> = new Set([
   'finstatement',
   'finitems',
   'finreceipts',
+  // Slice C — "المواعيد والتذكيرات" / "الملاحظات" (office.customer.read, as the profile).
+  'appoint',
+  'notes',
 ]);
 
 export interface OfficeTileCaps {

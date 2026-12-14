@@ -45,7 +45,7 @@ import {
   useSalesMoney,
 } from '../money';
 import type { Batch, PaymentMethod, SaleLineInput, SellableItem } from '../types';
-import { usePaperOrg } from '../usePaperOrg';
+import { usePaperOrg, usePaperTheme } from '../usePaperOrg';
 import { useSalesCaps } from '../useSalesCaps';
 
 type DraftLine =
@@ -134,6 +134,7 @@ function SaleForm({
   const toast = useToast();
   const teal = useTone('teal');
   const paperOrg = usePaperOrg(orgId);
+  const paperTheme = usePaperTheme(orgId);
   const { createReceipt } = useSalesMutations(orgId);
   const [requestId] = useState(newRequestId);
 
@@ -407,7 +408,7 @@ function SaleForm({
           ) : null}
         </View>
 
-        <PaperFrame>
+        <PaperFrame theme={paperTheme}>
           <PaperHeader org={paperOrg} />
           <Row gap="sm" style={{ flexWrap: 'wrap' }}>
             <PaperMeta label={t('sale.receiptNo')}>{t('sale.receiptNoAuto')}</PaperMeta>

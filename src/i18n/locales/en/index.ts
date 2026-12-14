@@ -2,6 +2,7 @@ import type { TranslationResources } from '../ar';
 
 import clientAccounts from './clientAccounts';
 import finance from './finance';
+import orgTools from './orgTools';
 import sales from './sales';
 
 /**
@@ -3287,6 +3288,7 @@ export const en: TranslationResources = {
       sales: 'Sales & returns',
       purchases: 'Purchases & suppliers',
       finance: 'Expenses & reports',
+      org_tools: 'Activity log & receipt settings',
       office_customers: 'Office customers',
       store_orders: 'Store orders',
       farm_batches: 'Batches',
@@ -3573,6 +3575,14 @@ export const en: TranslationResources = {
       'finance.report.read': {
         label: 'Reports',
         hint: 'See sales, cost, expense and profit reports.',
+      },
+      'org.activity.read': {
+        label: 'Activity log',
+        hint: 'See what management and staff did in this organization.',
+      },
+      'receipt.settings.manage': {
+        label: 'Receipt settings',
+        hint: 'Change the receipt template, colours and logo.',
       },
       'office.customer.read': {
         label: 'View customers',
@@ -6021,6 +6031,7 @@ export const en: TranslationResources = {
   clientAccounts,
   sales,
   finance,
+  orgTools,
   clinicClients: {
     kinds: {
       BREEDER: {

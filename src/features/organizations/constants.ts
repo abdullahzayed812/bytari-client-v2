@@ -192,6 +192,11 @@ export const OFFICE_PERMISSION_GROUPS = [
     key: 'finance',
     permissions: ['expense.read', 'expense.manage', 'finance.report.read'],
   },
+  // Slice C — "سجل النشاط" and "إعدادات الوصل" (owner-only unless granted).
+  {
+    key: 'org_tools',
+    permissions: ['org.activity.read', 'receipt.settings.manage'],
+  },
   {
     key: 'followers',
     permissions: ['organization.broadcast.send'],
@@ -289,6 +294,11 @@ export const CLINIC_PERMISSION_GROUPS = [
   {
     key: 'finance',
     permissions: ['expense.read', 'expense.manage', 'finance.report.read'],
+  },
+  // Slice C — "سجل النشاط" and "إعدادات الوصل" (owner-only unless granted).
+  {
+    key: 'org_tools',
+    permissions: ['org.activity.read', 'receipt.settings.manage'],
   },
   // Clinic Store — products + incoming orders (same keys as an office's).
   {
@@ -568,6 +578,9 @@ export interface OrgCapabilities {
   canViewExpenses: boolean;
   canManageExpenses: boolean;
   canViewFinanceReports: boolean;
+  /** Slice C — "سجل النشاط" / "إعدادات الوصل": owner / explicit grant only. */
+  canViewActivity: boolean;
+  canManageReceiptSettings: boolean;
 }
 
 /**
@@ -663,6 +676,8 @@ export function orgCapabilities(
     canViewExpenses: privileged,
     canManageExpenses: privileged,
     canViewFinanceReports: privileged,
+    canViewActivity: privileged,
+    canManageReceiptSettings: privileged,
   };
 }
 
@@ -751,6 +766,8 @@ function capabilitiesFromPermissions(
     canViewExpenses: has('expense.read'),
     canManageExpenses: has('expense.manage'),
     canViewFinanceReports: has('finance.report.read'),
+    canViewActivity: has('org.activity.read'),
+    canManageReceiptSettings: has('receipt.settings.manage'),
   };
 }
 

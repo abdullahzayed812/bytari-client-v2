@@ -150,6 +150,38 @@ export default function AlertsScreen() {
                 onPress={() => router.push(Routes.orgSupplier(orgId, a.id) as never)}
               />
             ))}
+            {(data.dates ?? []).length > 0 ? (
+              <SectionTitle>{t('alertsCenter.dates')}</SectionTitle>
+            ) : null}
+            {(data.dates ?? []).map((a, i) => (
+              <RecordCard
+                key={`d-${a.id}-${i}`}
+                testID={`alert-date-${a.id}`}
+                tone={a.flags.includes('TODAY') ? 'red' : 'indigo'}
+                icon="calendar-outline"
+                title={
+                  a.clientName
+                    ? `${t('alertsCenter.dateTitle', { name: a.clientName })} — ${a.title}`
+                    : a.title
+                }
+                caption={[a.date ? formatDate(a.date) : null, a.time].filter(Boolean).join(' ')}
+                tag={{
+                  label: t(
+                    `alertsCenter.${a.flags[0] === 'TODAY' || a.flags[0] === 'REMINDER_DUE' ? a.flags[0] : 'UPCOMING'}`,
+                  ),
+                  tone: a.flags.includes('TODAY')
+                    ? 'red'
+                    : a.flags.includes('REMINDER_DUE')
+                      ? 'orange'
+                      : 'blue',
+                }}
+                onPress={() =>
+                  a.clientId
+                    ? router.push(Routes.orgCustomerEntries(orgId, a.clientId, 'DATE') as never)
+                    : undefined
+                }
+              />
+            ))}
             <Notice icon="information-circle-outline" text={t('alertsCenter.footer')} />
           </>
         )}

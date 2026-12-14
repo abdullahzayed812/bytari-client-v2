@@ -247,6 +247,11 @@ const finance = {
     purchaseNo: 'شراء #{{no}}',
     footer: 'تنبيهات محلية عند فتح الصفحة، وليست إشعارات هاتفية مجدولة.',
     strip: 'لديك {{count}} تنبيهات تحتاج متابعة',
+    dates: 'المواعيد القادمة',
+    dateTitle: 'موعد {{name}}',
+    TODAY: 'اليوم',
+    REMINDER_DUE: 'تذكير مستحق',
+    UPCOMING: 'قادم',
   },
   errors: {
     SUPPLIER_ARCHIVED: 'المورد مؤرشف — استعده أولاً.',

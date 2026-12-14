@@ -23,6 +23,7 @@ import { useConversationUnreadSummary } from '@/features/chat';
 import { AlertsStrip, useFinanceAlertsTotal, useFinanceCaps } from '@/features/finance';
 import { useOrganization } from '@/features/organizations';
 import { useIncomingOrgStoreOrdersSummary } from '@/features/organizationStore/hooks';
+import { OrgToolsTiles } from '@/features/orgTools/components/OrgToolsTiles';
 import { useSalesCaps } from '@/features/sales';
 import { ApiError } from '@/services/api';
 import { useTheme } from '@/theme';
@@ -558,6 +559,9 @@ export default function ClinicDashboardHomeScreen() {
               </DashGrid>
             </>
           ) : null}
+
+          {/* --- Slice C: حاسبة الجرعات / السجلات / النشاط / الوصل ------ */}
+          <OrgToolsTiles organizationId={orgId} />
 
           {/* --- الخدمات والتواصل (+ the Clinic Store) ---------------------- */}
           <DashSectionHead title={t('groups.services')} />

@@ -41,16 +41,23 @@ const office = (myRole: string, myPermissions?: string[]) =>
   ({ id: 'o1', type: 'VETERINARY_OFFICE', name: 'مكتب الرحمة', myRole, myPermissions }) as never;
 
 describe('office customer tiles', () => {
-  it('only contact + account sections, each behind its permission', () => {
+  it('contact, dates, notes + account sections, each behind its permission', () => {
     const keys = (c: { canViewAccounts: boolean; canPay: boolean }) =>
       officeTiles(sections(), c).map((s) => s.key);
     expect(keys({ canViewAccounts: true, canPay: true })).toEqual([
       'contact',
       'debt',
+      'appoint',
+      'notes',
       'finpay',
       'finstatement',
     ]);
-    expect(keys({ canViewAccounts: false, canPay: false })).toEqual(['contact']);
+    // Slice C: dates and notes need only office.customer.read (as the profile itself).
+    expect(keys({ canViewAccounts: false, canPay: false })).toEqual([
+      'contact',
+      'appoint',
+      'notes',
+    ]);
   });
 });
 

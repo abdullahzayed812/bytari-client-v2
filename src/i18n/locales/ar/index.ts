@@ -21,6 +21,7 @@ import notifications from './notifications';
 import orgAnimals from './orgAnimals';
 import organizations from './organizations';
 import organizationStore from './organizationStore';
+import orgTools from './orgTools';
 import petOwnerStore from './petOwnerStore';
 import pets from './pets';
 import poultry from './poultry';
@@ -76,6 +77,7 @@ export const ar = {
   clientAccounts,
   sales,
   finance,
+  orgTools,
   contact,
   settings,
   profile,

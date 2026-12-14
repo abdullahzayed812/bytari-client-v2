@@ -178,7 +178,7 @@ export interface FinanceReport {
   topItems: { name: string; quantity: number; amount: string }[];
 }
 
-export type AlertKind = 'STOCK' | 'CLIENT_DUE' | 'SUPPLIER_DUE';
+export type AlertKind = 'STOCK' | 'CLIENT_DUE' | 'SUPPLIER_DUE' | 'DATE';
 
 export interface FinanceAlert {
   kind: AlertKind;
@@ -195,6 +195,9 @@ export interface FinanceAlert {
   /** Client due: the receipt no.; supplier due: the purchase no. */
   receiptNo: number | null;
   itemType: ItemType | null;
+  /** DATE (office appointment): the customer and the appointment time. */
+  clientName?: string | null;
+  time?: string | null;
 }
 
 export interface FinanceAlerts {
@@ -202,4 +205,6 @@ export interface FinanceAlerts {
   stock: FinanceAlert[];
   clientDues: FinanceAlert[];
   supplierDues: FinanceAlert[];
+  /** Slice C — an office's customer appointments (next 7 days / due reminders). */
+  dates?: FinanceAlert[];
 }

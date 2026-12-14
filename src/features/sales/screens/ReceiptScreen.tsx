@@ -24,7 +24,7 @@ import {
 import { ReturnSheet } from '../components/ReturnSheet';
 import { useReceipt } from '../hooks';
 import { groupDigits, useSalesMoney } from '../money';
-import { usePaperOrg } from '../usePaperOrg';
+import { usePaperOrg, usePaperTheme } from '../usePaperOrg';
 import { useReceiptPrint } from '../useReceiptPrint';
 import { useSalesCaps } from '../useSalesCaps';
 
@@ -46,6 +46,7 @@ export default function ReceiptScreen() {
   const caps = useSalesCaps(orgId);
   const query = useReceipt(orgId, caps.canViewSales ? params.receiptId : undefined);
   const paperOrg = usePaperOrg(orgId);
+  const paperTheme = usePaperTheme(orgId);
   const print = useReceiptPrint();
   const [returning, setReturning] = useState(false);
   useEffect(() => {
@@ -89,7 +90,7 @@ export default function ReceiptScreen() {
           <RefreshControl refreshing={query.isRefetching} onRefresh={() => void query.refetch()} />
         }
       >
-        <PaperFrame>
+        <PaperFrame theme={paperTheme}>
           <PaperHeader org={paperOrg} />
           <Row gap="sm" style={{ flexWrap: 'wrap' }}>
             <PaperMeta label={t('sale.receiptNo')}>{String(r.receiptNo)}</PaperMeta>
@@ -134,6 +135,7 @@ export default function ReceiptScreen() {
           label={t('receipt.print')}
           onPress={() =>
             void print({
+              theme: paperTheme,
               org: paperOrg,
               receiptNo: r.receiptNo,
               saleDate: r.saleDate,

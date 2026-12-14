@@ -244,6 +244,11 @@ const finance: TranslationResources['finance'] = {
     purchaseNo: 'Purchase #{{no}}',
     footer: 'Local alerts computed when the page opens — not scheduled phone notifications.',
     strip: 'You have {{count}} alerts to follow up',
+    dates: 'Upcoming appointments',
+    dateTitle: 'Appointment — {{name}}',
+    TODAY: 'Today',
+    REMINDER_DUE: 'Reminder due',
+    UPCOMING: 'Upcoming',
   },
   errors: {
     SUPPLIER_ARCHIVED: 'The supplier is archived — restore it first.',

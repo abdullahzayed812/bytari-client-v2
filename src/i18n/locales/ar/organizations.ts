@@ -490,6 +490,7 @@ export default {
     sales: 'المبيعات والمرتجعات',
     purchases: 'المشتريات والموردون',
     finance: 'المصاريف والتقارير',
+    org_tools: 'سجل النشاط وإعدادات الوصل',
     office_customers: 'زبائن المكتب',
     store_orders: 'طلبات المتجر',
     farm_batches: 'الدفعات',
@@ -776,6 +777,14 @@ export default {
     'finance.report.read': {
       label: 'التقارير',
       hint: 'عرض تقارير المبيعات والتكلفة والمصاريف والربح.',
+    },
+    'org.activity.read': {
+      label: 'سجل النشاط',
+      hint: 'عرض عمليات الإدارة والموظفين في المنشأة.',
+    },
+    'receipt.settings.manage': {
+      label: 'إعدادات الوصل',
+      hint: 'تغيير قالب الوصل وألوانه وشعاره.',
     },
     'office.customer.read': {
       label: 'عرض الزبائن',

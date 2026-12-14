@@ -1,3 +1,4 @@
+import type { DoseConcUnit, DoseRule, DoseRuleIssue } from '@/features/doseCalculator/dose';
 /** Inventory, sales receipts & returns — mirrors the server's `modules/sales` DTOs. */
 
 export const ITEM_TYPES = [
@@ -16,6 +17,35 @@ export type ItemType = (typeof ITEM_TYPES)[number];
 
 export type MovementKind = 'OPENING' | 'NEW_BATCH' | 'SALE' | 'SALE_RETURN' | 'CORRECTION';
 export type PaymentMethod = 'CASH' | 'PARTIAL' | 'CREDIT';
+
+/** One stored regimen + whether the calculator may use it (server `validateDoseRule`). */
+export interface ItemDoseRule extends DoseRule {
+  issue: DoseRuleIssue | null;
+  usable: boolean;
+}
+
+export interface ItemDose {
+  concentration: string | null;
+  concUnit: DoseConcUnit | null;
+  rules: ItemDoseRule[];
+}
+
+export interface DoseProfileInput {
+  concentration: string | null;
+  concUnit: DoseConcUnit | null;
+  rules: DoseRule[];
+}
+
+/** The seller's receipt template ("إعدادات الوصل"); `logoUrl` null → the org logo. */
+export interface ReceiptTheme {
+  template: 'DEFAULT' | 'CLASSIC' | 'MINT' | 'ROSE' | 'GOLD' | 'CUSTOM';
+  lineColor: string;
+  secondaryColor: string;
+  softColor: string;
+  bgColor: string;
+  logoUrl: string | null;
+  hasCustomLogo: boolean;
+}
 
 export interface Page<T> {
   items: T[];
@@ -48,6 +78,8 @@ export interface InventoryItem {
   packageSize: string | null;
   notes: string | null;
   imageUrl: string | null;
+  /** Slice C "المعلومات الدوائية والجرعات" (older servers: absent). */
+  dose?: ItemDose;
   archived: boolean;
   totalQuantity: number;
   batchCount: number;
@@ -97,6 +129,8 @@ export interface ItemInput {
   packageSize?: string | null;
   notes?: string | null;
   imageKey?: string | null;
+  /** Replaced as a whole; `reviewed` is kept by the server only on complete rules. */
+  dose?: DoseProfileInput;
 }
 
 export interface CreateItemInput extends ItemInput {

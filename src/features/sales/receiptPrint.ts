@@ -1,8 +1,9 @@
 import { printStatementHtml } from '@/features/clientAccounts/statementPrint';
 import { formatDate } from '@/utils/format';
 
-import type { PaperOrg } from './components/Paper';
+import { paperColors, type PaperOrg } from './components/Paper';
 import { groupDigits } from './money';
+import type { ReceiptTheme } from './types';
 
 /**
  * "طباعة / حفظ PDF" for one receipt — the design's A5 paper receipt
@@ -24,6 +25,8 @@ export interface ReceiptPrintData {
   debtAmount: string;
   dueDate: string | null;
   note: string | null;
+  /** The org's "إعدادات الوصل" — colours + optional receipt logo. */
+  theme?: ReceiptTheme | null;
 }
 
 export interface ReceiptPrintLabels {
@@ -64,34 +67,41 @@ export function receiptHtml(r: ReceiptPrintData, l: ReceiptPrintLabels): string 
     { length: Math.max(0, 7 - r.lines.length) },
     () => '<tr class="b"><td>&nbsp;</td><td></td><td></td><td></td></tr>',
   ).join('');
-  const logo = safeUrl(r.org.logoUrl);
+  const logo = safeUrl(r.theme?.logoUrl ?? r.org.logoUrl);
+  // Only #rrggbb colours reach the CSS (the server validates them too).
+  const c = Object.fromEntries(
+    Object.entries(paperColors(r.theme)).map(([k, v]) => [
+      k,
+      /^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$/.test(v) ? v : '#203a33',
+    ]),
+  ) as ReturnType<typeof paperColors>;
   const sub = [r.org.address, r.org.phone].filter(Boolean).map((x) => esc(String(x)));
   const align = l.dir === 'rtl' ? 'right' : 'left';
   return `<!DOCTYPE html><html lang="${l.dir === 'rtl' ? 'ar' : 'en'}" dir="${l.dir}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
   @page { size: A5; margin: 8mm; }
-  body { font-family: 'Noto Sans Arabic','Segoe UI',Tahoma,Arial,sans-serif; color: #203a33; margin: 0; font-size: 12px; }
-  .paper { border: 1px solid #d9cfb4; border-radius: 12px; padding: 12px; background: #fffdf7; }
-  .head { display: flex; gap: 10px; align-items: center; border-bottom: 2px solid #15727f; padding-bottom: 8px; }
-  .logo { width: 52px; height: 52px; border: 1px solid #e6dcc3; border-radius: 12px; display: flex; align-items: center; justify-content: center; overflow: hidden; color: #15727f; font-size: 22px; font-weight: 700; background: #fff; }
+  body { font-family: 'Noto Sans Arabic','Segoe UI',Tahoma,Arial,sans-serif; color: ${c.ink}; margin: 0; font-size: 12px; }
+  .paper { border: 1px solid ${c.border}; border-radius: 12px; padding: 12px; background: ${c.bg}; }
+  .head { display: flex; gap: 10px; align-items: center; border-bottom: 2px solid ${c.accent}; padding-bottom: 8px; background: ${c.soft === '#e1f6f7' && !r.theme ? 'transparent' : c.soft}; border-radius: 8px; padding: 6px; }
+  .logo { width: 52px; height: 52px; border: 1px solid ${c.rule}; border-radius: 12px; display: flex; align-items: center; justify-content: center; overflow: hidden; color: ${c.accent}; font-size: 22px; font-weight: 700; background: #fff; }
   .logo img { width: 100%; height: 100%; object-fit: cover; }
-  h2 { color: #15727f; font-size: 16px; margin: 0; }
-  .sub { color: #7b867f; font-size: 10px; margin: 2px 0 0; }
+  h2 { color: ${c.accent}; font-size: 16px; margin: 0; }
+  .sub { color: ${c.muted}; font-size: 10px; margin: 2px 0 0; }
   .meta { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
-  .meta div { flex: 1; min-width: 30%; border-bottom: 1px solid #e6dcc3; padding-bottom: 4px; }
+  .meta div { flex: 1; min-width: 30%; border-bottom: 1px solid ${c.rule}; padding-bottom: 4px; }
   .meta .wide { flex-basis: 100%; }
-  label { display: block; color: #7b867f; font-size: 10px; }
+  label { display: block; color: ${c.muted}; font-size: 10px; }
   table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 11px; }
-  th, td { border: 1px solid #e6dcc3; padding: 6px 4px; text-align: ${align}; overflow-wrap: anywhere; }
-  th { background: #e1f6f7; color: #15727f; }
+  th, td { border: 1px solid ${c.rule}; padding: 6px 4px; text-align: ${align}; overflow-wrap: anywhere; }
+  th { background: ${c.soft}; color: ${c.accent}; border-color: ${c.border}; }
   tr.b td { height: 18px; }
-  .total { display: flex; justify-content: space-between; background: #15727f; color: #fff; border-radius: 8px; padding: 8px 10px; margin: 10px 0; font-size: 13px; }
+  .total { display: flex; justify-content: space-between; background: ${c.accent}; color: #fff; border-radius: 8px; padding: 8px 10px; margin: 10px 0; font-size: 13px; }
   .total b { font-size: 15px; }
   .bal { display: flex; flex-wrap: wrap; gap: 8px; }
-  .bal div { flex: 1; min-width: 40%; border: 1px solid #e6dcc3; border-radius: 8px; padding: 6px; background: #fff; }
+  .bal div { flex: 1; min-width: 40%; border: 1px solid ${c.rule}; border-radius: 8px; padding: 6px; background: #fff; }
   .note { margin: 8px 0 0; }
-  .sign { display: flex; justify-content: space-between; border-top: 1px dashed #e6dcc3; margin-top: 12px; padding-top: 8px; color: #7b867f; font-size: 10px; }
+  .sign { display: flex; justify-content: space-between; border-top: 1px dashed ${c.rule}; margin-top: 12px; padding-top: 8px; color: ${c.muted}; font-size: 10px; }
 </style></head><body><div class="paper">
 <div class="head"><div class="logo">${logo ? `<img src="${esc(logo)}" alt="">` : esc(r.org.name.trim().charAt(0))}</div>
 <div><h2>${esc(r.org.name)}</h2><p class="sub">${esc(l.services)}</p>${sub.length ? `<p class="sub">${sub.join(' · ')}</p>` : ''}</div></div>

@@ -504,6 +504,7 @@ const organizations: KuNamespace<'organizations'> = {
     sales: 'فرۆشتن و گەڕاوەکان',
     purchases: 'کڕین و دابینکەران',
     finance: 'خەرجی و ڕاپۆرت',
+    org_tools: 'تۆماری چالاکی و ڕێکخستنی پسوولە',
     office_customers: 'کڕیارانی نووسینگە',
     store_orders: 'داواکارییەکانی فرۆشگا',
     farm_batches: 'دەستەکان',
@@ -790,6 +791,14 @@ const organizations: KuNamespace<'organizations'> = {
     'finance.report.read': {
       label: 'ڕاپۆرتەکان',
       hint: 'بینینی ڕاپۆرتی فرۆشتن و تێچوو و خەرجی و قازانج.',
+    },
+    'org.activity.read': {
+      label: 'تۆماری چالاکی',
+      hint: 'بینینی کارەکانی بەڕێوەبردن و کارمەندان.',
+    },
+    'receipt.settings.manage': {
+      label: 'ڕێکخستنی پسوولە',
+      hint: 'گۆڕینی شێوە، ڕەنگ و لۆگۆی پسوولە.',
     },
     'office.customer.read': {
       label: 'بینینی کڕیاران',

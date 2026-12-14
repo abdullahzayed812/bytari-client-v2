@@ -101,6 +101,9 @@ export default function OfficeCustomerProfileScreen() {
     else if (key === 'finstatement') router.push(Routes.orgClientStatement(orgId, c.id) as never);
     else if (key === 'finitems') router.push(Routes.orgClientItems(orgId, c.id) as never);
     else if (key === 'finreceipts') router.push(Routes.orgReceipts(orgId, c.id) as never);
+    else if (key === 'appoint')
+      router.push(Routes.orgCustomerEntries(orgId, c.id, 'DATE') as never);
+    else if (key === 'notes') router.push(Routes.orgCustomerEntries(orgId, c.id, 'NOTE') as never);
     else setContact(true);
   };
 

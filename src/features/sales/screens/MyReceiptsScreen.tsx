@@ -53,7 +53,7 @@ export default function MyReceiptsScreen() {
 
   const paper = (r: ViewerReceipt) => (
     <View style={{ rowGap: 10 }}>
-      <PaperFrame>
+      <PaperFrame theme={list.paper}>
         <PaperHeader org={org} />
         <Row gap="sm" style={{ flexWrap: 'wrap' }}>
           <PaperMeta label={t('sale.receiptNo')}>{String(r.receiptNo)}</PaperMeta>
@@ -91,6 +91,7 @@ export default function MyReceiptsScreen() {
         label={t('receipt.print')}
         onPress={() =>
           void print({
+            theme: list.paper,
             org,
             receiptNo: r.receiptNo,
             saleDate: r.saleDate,

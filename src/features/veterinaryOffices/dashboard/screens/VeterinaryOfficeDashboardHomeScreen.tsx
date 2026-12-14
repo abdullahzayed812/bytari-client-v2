@@ -21,6 +21,7 @@ import {
   useOrganizationSubscriptionRenewals,
 } from '@/features/organizations';
 import { useIncomingOrgStoreOrdersSummary } from '@/features/organizationStore/hooks';
+import { OrgToolsTiles } from '@/features/orgTools/components/OrgToolsTiles';
 import { SubscriptionTrialCard } from '@/features/subscriptions';
 import { useCapabilities } from '@/hooks';
 import { useTheme } from '@/theme';
@@ -320,6 +321,9 @@ export default function VeterinaryOfficeDashboardHomeScreen() {
                         </DashGrid>
                       </>
                     ) : null}
+
+                    {/* --- Slice C: السجلات / المواعيد / النشاط / الوصل ------ */}
+                    <OrgToolsTiles organizationId={orgId} />
 
                     {/* --- التواصل وإدارة الحساب (V47) ---------------------- */}
                     <DashSectionHead title={t('home.groupContact')} />

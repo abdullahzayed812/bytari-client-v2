@@ -26,6 +26,7 @@ import type {
   SaleReturn,
   SellableItem,
   UpdateItemInput,
+  ReceiptTheme,
   ViewerReceipt,
 } from './types';
 
@@ -125,11 +126,14 @@ export function useClientItems(organizationId: string, clientId: string, enabled
 }
 
 export function useMyReceipts(relationId: string, enabled = true) {
-  return usePaged<ViewerReceipt, ReturnType<typeof salesKeys.mine>>(
+  const q = usePaged<ViewerReceipt, ReturnType<typeof salesKeys.mine>>(
     salesKeys.mine(relationId),
     (page) => mySalesApi.receipts(relationId, { page, pageSize: PAGE_SIZE }),
     Boolean(relationId) && enabled,
   );
+  const first = q.data?.pages[0] as { paper?: ReceiptTheme | null } | undefined;
+  /** The seller's receipt template (slice C) — null on an older server. */
+  return { ...q, paper: first?.paper ?? null };
 }
 
 /**

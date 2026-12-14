@@ -615,6 +615,15 @@ export const Routes = {
     `/(app)/office-customers/${organizationId}${archived ? '?archived=1' : ''}` as const,
   officeCustomerDetail: (organizationId: string, clientId: string) =>
     `/(app)/office-customers/${organizationId}/${clientId}` as const,
+  /** Slice C tools (clinic + office). */
+  orgDoseCalculator: (organizationId: string) => `/(app)/org-tools/${organizationId}/dose` as const,
+  orgActivity: (organizationId: string) => `/(app)/org-tools/${organizationId}/activity` as const,
+  orgReceiptSettings: (organizationId: string) =>
+    `/(app)/org-tools/${organizationId}/receipt-settings` as const,
+  orgJournal: (organizationId: string) => `/(app)/org-tools/${organizationId}/journal` as const,
+  orgUpcomingDates: (organizationId: string) => `/(app)/org-tools/${organizationId}/dates` as const,
+  orgCustomerEntries: (organizationId: string, clientId: string, kind: 'DATE' | 'NOTE') =>
+    `/(app)/org-tools/${organizationId}/customer-entries?clientId=${clientId}&kind=${kind}` as const,
   /** V17 "مكاتبي البيطرية" — the customer's offices. */
   myOffices: () => `/(app)/my-clinics?kind=CUSTOMER` as const,
   clinicReminders: (organizationId: string) =>

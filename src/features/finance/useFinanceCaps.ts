@@ -27,9 +27,13 @@ export function useFinanceCaps(organizationId: string) {
     canViewExpenses: ready && caps.canViewExpenses,
     canManageExpenses: ready && caps.canManageExpenses,
     canViewReports: ready && caps.canViewFinanceReports,
-    /** Any group of "التنبيهات" (stock, client dues, supplier dues). */
+    /** Any group of "التنبيهات" (stock, client dues, supplier dues, office dates). */
     canViewAlerts:
-      ready && (caps.canViewInventory || caps.canViewClientAccounts || caps.canViewSuppliers),
+      ready &&
+      (caps.canViewInventory ||
+        caps.canViewClientAccounts ||
+        caps.canViewSuppliers ||
+        (org.data?.type === 'VETERINARY_OFFICE' && caps.canViewOfficeCustomers)),
     canViewInventory: ready && caps.canViewInventory,
     canViewSales: ready && caps.canViewSales,
     canViewClientAccounts: ready && caps.canViewClientAccounts,
