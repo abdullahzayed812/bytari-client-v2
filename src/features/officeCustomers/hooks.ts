@@ -8,7 +8,11 @@ import {
 import { useMemo } from 'react';
 
 import { clientAccountKeys } from '@/features/clientAccounts/api';
-import type { ClinicClient, ClinicClientListPage } from '@/features/clinicClients/types';
+import type {
+  ClinicClient,
+  ClinicClientListPage,
+  OfficeCustomerType,
+} from '@/features/clinicClients/types';
 import type { ApiError } from '@/services/api';
 
 import { officeCustomerKeys, officeCustomersApi, type CustomerInput } from './api';
@@ -82,7 +86,11 @@ export function useOfficeCustomerMutations(organizationId: string) {
     mutationFn: ({ clientId, input }) => officeCustomersApi.update(organizationId, clientId, input),
     onSuccess: done,
   });
-  const requestLink = useMutation<ClinicClient, ApiError, { userId: string; clientId?: string }>({
+  const requestLink = useMutation<
+    ClinicClient,
+    ApiError,
+    { userId: string; clientId?: string; customerType?: OfficeCustomerType }
+  >({
     mutationFn: (input) => officeCustomersApi.requestLink(organizationId, input),
     onSuccess: done,
   });

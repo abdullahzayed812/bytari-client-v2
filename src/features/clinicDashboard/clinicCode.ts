@@ -42,6 +42,8 @@ export function classifyClinicCode(input: string, source: 'typed' | 'scanned'): 
     return code ? { type: 'field', code } : { type: 'unknown' };
   }
   if (lower.startsWith('bytari-farm:')) return { type: 'farmJoin' };
+  // A typed / pasted staff join code ("FARM-9TL575") is not a field ID either.
+  if (/^farm-?[a-z0-9]{4,12}$/i.test(v)) return { type: 'farmJoin' };
   if (UUID_RE.test(v)) {
     const code = petCodeFromInput(v);
     if (code) return { type: 'pet', code };

@@ -12,6 +12,7 @@ import { FarmQrScannerModal } from '@/features/farmShared/components/FarmQrScann
 import { useTheme } from '@/theme';
 
 import { clinicClientErrorMessage } from '../errors';
+import { lookupMissMessage } from '../lookupMiss';
 import type { AccountLookupResult } from '../types';
 import { parseUserQrPayload } from '../userQr';
 
@@ -31,6 +32,9 @@ export function AccountLinkFinder({
   onSend,
   sendLabel,
   alreadyText,
+  onOpenExisting,
+  initialQuery,
+  children,
 }: {
   visible: boolean;
   lookup: (query: string) => Promise<AccountLookupResult>;
@@ -40,6 +44,12 @@ export function AccountLinkFinder({
   sendLabel?: string;
   /** "Already linked / pending on another file" wording of the caller. */
   alreadyText?: string;
+  /** Offers "open the existing file" when the account already has one here. */
+  onOpenExisting?: (clientId: string) => void;
+  /** Looked up as soon as the finder opens (an ID from a search box / scan). */
+  initialQuery?: string;
+  /** Extra fields shown inside the match card above the send button (e.g. the customer type). */
+  children?: React.ReactNode;
 }) {
   const theme = useTheme();
   const { t } = useTranslation('clientAccounts');
@@ -52,11 +62,14 @@ export function AccountLinkFinder({
 
   useEffect(() => {
     if (visible) {
-      setQuery('');
+      setQuery(initialQuery ?? '');
       setResult(null);
       setEmptyHint(false);
+      if (initialQuery?.trim()) void search(initialQuery);
     }
-  }, [visible]);
+    // `search` is recreated each render; only a (re)open should look up.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [visible, initialQuery]);
 
   const search = async (raw: string) => {
     const q = raw.trim();
@@ -155,11 +168,26 @@ export function AccountLinkFinder({
 
       {emptyHint ? <EmptyBox text={t('link.emptyQuery')} icon="search-outline" /> : null}
       {result && !result.account ? (
-        <EmptyBox text={t('link.notFound')} icon="person-outline" />
+        // The server's reason: a field / animal ID, the org's own member, … .
+        <EmptyBox text={lookupMissMessage(result.miss, 'account')} icon="person-outline" />
       ) : null}
       {result?.account ? (
         blocked ? (
-          <EmptyBox text={alreadyText ?? t('link.alreadyLinked')} icon="link-outline" />
+          <>
+            <EmptyBox text={alreadyText ?? t('link.alreadyLinked')} icon="link-outline" />
+            {onOpenExisting && existing ? (
+              <Row>
+                <DesignButton
+                  tone="green"
+                  variant="outline"
+                  icon="person-circle-outline"
+                  label={t('link.openExisting')}
+                  onPress={() => onOpenExisting(existing.id)}
+                  testID="link-open-existing"
+                />
+              </Row>
+            ) : null}
+          </>
         ) : (
           <AccountMatchCard
             name={result.account.name}
@@ -168,6 +196,7 @@ export function AccountLinkFinder({
             <Text style={{ fontSize: 12, color: INK.muted, textAlign: 'center' }}>
               {t('link.verify')}
             </Text>
+            {children}
             <Row>
               <DesignButton
                 tone="green"

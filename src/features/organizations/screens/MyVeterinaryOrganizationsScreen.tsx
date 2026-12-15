@@ -17,6 +17,7 @@ import { AppHeader } from '@/components/navigation';
 import { BottomSheet } from '@/components/overlays';
 import { Caption, Label, Text } from '@/components/typography';
 import { Routes } from '@/constants/routes';
+import { LinkedClinicsCard } from '@/features/clinicClients/components/LinkedClinicsCard';
 import { apiErrorMessage } from '@/lib/apiError';
 import { useTheme } from '@/theme';
 
@@ -196,6 +197,13 @@ export default function MyVeterinaryOrganizationsScreen() {
               title={t('list.myVeterinaryOrgsEmpty')}
               message={t('list.myVeterinaryOrgsEmptyHint')}
             />
+          }
+          ListHeaderComponent={
+            // The clinics / offices that have this vet as a customer or breeder
+            // (current links only; nothing rendered when there are none).
+            <View style={{ paddingTop: theme.spacing.md }}>
+              <LinkedClinicsCard kinds={['CUSTOMER', 'BREEDER']} testID="vet-orgs-linked-clinics" />
+            </View>
           }
           ListFooterComponent={
             <View

@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FlatList, useWindowDimensions, View } from 'react-native';
 
+import { DesignButton } from '@/components/designKit';
 import {
   Alert,
   ConfirmationDialog,
@@ -11,42 +12,66 @@ import {
   Loading,
   useToast,
 } from '@/components/feedback';
-import { SearchInput } from '@/components/forms';
+import { SearchInput, SegmentedControl } from '@/components/forms';
 import { AppHeader } from '@/components/navigation';
 import { Caption } from '@/components/typography';
 import { Routes } from '@/constants/routes';
-import { useOrganization } from '@/features/organizations';
-import { useDebouncedValue } from '@/hooks';
+import { orgCapabilities, useOrganization } from '@/features/organizations';
+import { useCapabilities, useDebouncedValue } from '@/hooks';
 import { useTheme } from '@/theme';
 
+import type { VeterinaryOfficeProduct } from '../../types';
+import { veterinaryOfficeErrorMessage } from '../../validation/schemas';
 import { VeterinaryOfficeDashboardShell, VeterinaryOfficeProductManageCard } from '../components';
 import {
   useDeleteVeterinaryOfficeProduct,
   useUpdateVeterinaryOfficeProduct,
   useVeterinaryOfficeProducts,
 } from '../hooks';
-import { veterinaryOfficeErrorMessage } from '../../validation/schemas';
-import type { VeterinaryOfficeProduct } from '../../types';
 
 const NUM_COLUMNS = 3;
 const GRID_GAP = 12;
 
-/** Route `/vet-office-dashboard/[organizationId]/products` — "عرض كل المنتجات". */
+/**
+ * Route `/vet-office-dashboard/[organizationId]/products` — "عرض كل المنتجات":
+ * the office's public product CATALOGUE (separate from the office's own
+ * materials / stock): search, "إضافة منتج", and the shown / hidden lists —
+ * a hidden product stays here (المخفية) and can be shown again; only shown
+ * products appear on the office profile. `?view=hidden` opens the hidden list.
+ */
 export default function VeterinaryOfficeProductsManageScreen() {
   const theme = useTheme();
   const { t } = useTranslation('veterinaryOfficeDashboard');
   const { t: tOffice } = useTranslation('veterinaryOffices');
   const toast = useToast();
-  const { organizationId } = useLocalSearchParams<{ organizationId: string }>();
+  const { organizationId, view: initialView } = useLocalSearchParams<{
+    organizationId: string;
+    view?: string;
+  }>();
   const orgId = organizationId ?? '';
+  const { isAdmin } = useCapabilities();
 
   const org = useOrganization(orgId);
   const canOperate =
     org.data?.status === 'ACTIVE' && org.data?.details.subscriptionStatus === 'ACTIVE';
+  const caps = orgCapabilities(org.data?.myRole, isAdmin, org.data?.myPermissions);
+  const canManage = canOperate && caps.canManageStoreProducts;
 
+  const [view, setView] = useState<'shown' | 'hidden'>(
+    initialView === 'hidden' ? 'hidden' : 'shown',
+  );
+  const hidden = view === 'hidden';
   const [rawSearch, setRawSearch] = useState('');
   const search = useDebouncedValue(rawSearch);
-  const q = useVeterinaryOfficeProducts(orgId, { search, status: 'ACTIVE', hidden: false });
+  const q = useVeterinaryOfficeProducts(orgId, { search, status: 'ACTIVE', hidden });
+  // The other list's size for its tab label (a cheap first page).
+  const other = useVeterinaryOfficeProducts(orgId, {
+    status: 'ACTIVE',
+    hidden: !hidden,
+    pageSize: 1,
+  });
+  const shownTotal = hidden ? other.total : q.total;
+  const hiddenTotal = hidden ? q.total : other.total;
   const update = useUpdateVeterinaryOfficeProduct(orgId);
   const del = useDeleteVeterinaryOfficeProduct(orgId);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
@@ -56,10 +81,15 @@ export default function VeterinaryOfficeProductsManageScreen() {
     (windowWidth - theme.screenPadding * 2 - GRID_GAP * (NUM_COLUMNS - 1)) / NUM_COLUMNS;
 
   const onToggleHidden = (product: VeterinaryOfficeProduct) => {
+    const nextHidden = !product.isHidden;
     update.mutate(
-      { productId: product.id, body: { isHidden: true } },
+      { productId: product.id, body: { isHidden: nextHidden } },
       {
-        onSuccess: () => toast.show({ tone: 'success', message: t('products.hideSuccess') }),
+        onSuccess: () =>
+          toast.show({
+            tone: 'success',
+            message: nextHidden ? t('products.hideSuccess') : t('hiddenProducts.showSuccess'),
+          }),
         onError: (error) =>
           toast.show({ tone: 'danger', message: veterinaryOfficeErrorMessage(error, tOffice) }),
       },
@@ -92,12 +122,43 @@ export default function VeterinaryOfficeProductsManageScreen() {
         }}
       >
         {canOperate ? null : <Alert tone="warning" message={t('status.actionsDisabledNotice')} />}
-        <SearchInput
-          value={rawSearch}
-          onChangeText={setRawSearch}
-          onClear={() => setRawSearch('')}
-          placeholder={t('products.searchPlaceholder')}
-          accessibilityLabel={t('products.searchPlaceholder')}
+        {/* The design's products head: search + "إضافة منتج" on one row. */}
+        <View style={{ flexDirection: 'row', columnGap: 8, alignItems: 'center' }}>
+          <View style={{ flex: 1 }}>
+            <SearchInput
+              value={rawSearch}
+              onChangeText={setRawSearch}
+              onClear={() => setRawSearch('')}
+              placeholder={
+                hidden ? t('hiddenProducts.searchPlaceholder') : t('products.searchPlaceholder')
+              }
+              accessibilityLabel={t('products.searchPlaceholder')}
+              fieldStyle={{
+                borderRadius: 15,
+                minHeight: 46,
+                borderColor: '#e4ebe7',
+                backgroundColor: '#fff',
+              }}
+            />
+          </View>
+          {canManage ? (
+            <DesignButton
+              tone="green"
+              icon="add"
+              label={t('home.addProductCta')}
+              onPress={() => router.push(Routes.organizationOfficeProductCreate(orgId))}
+              style={{ flex: 0, minHeight: 46, minWidth: 124 }}
+              testID="office-products-add"
+            />
+          ) : null}
+        </View>
+        <SegmentedControl
+          value={view}
+          onChange={setView}
+          options={[
+            { value: 'shown', label: t('products.shownTab', { count: shownTotal }) },
+            { value: 'hidden', label: t('products.hiddenTab', { count: hiddenTotal }) },
+          ]}
         />
       </View>
 
@@ -124,14 +185,35 @@ export default function VeterinaryOfficeProductsManageScreen() {
           ListHeaderComponent={
             q.total > 0 ? (
               <Caption style={{ paddingBottom: theme.spacing.sm }}>
-                {t('products.count', { count: q.total })}
+                {hidden
+                  ? t('hiddenProducts.count', { count: q.total })
+                  : t('products.count', { count: q.total })}
               </Caption>
             ) : null
           }
           ListEmptyComponent={
             <EmptyState
-              icon="cube-outline"
-              title={search ? t('products.emptyFiltered') : t('products.empty')}
+              icon={hidden ? 'eye-off-outline' : 'cube-outline'}
+              title={
+                search
+                  ? t('products.emptyFiltered')
+                  : hidden
+                    ? t('hiddenProducts.empty')
+                    : t('products.empty')
+              }
+              message={
+                search
+                  ? undefined
+                  : hidden
+                    ? t('hiddenProducts.emptyHint')
+                    : t('products.emptyHint')
+              }
+              actionLabel={canManage && !search && !hidden ? t('home.addProductCta') : undefined}
+              onAction={
+                canManage && !search && !hidden
+                  ? () => router.push(Routes.organizationOfficeProductCreate(orgId))
+                  : undefined
+              }
             />
           }
           ListFooterComponent={
@@ -149,7 +231,7 @@ export default function VeterinaryOfficeProductsManageScreen() {
               onEdit={() => router.push(Routes.organizationOfficeProductEdit(orgId, item.id))}
               onDelete={() => setConfirmDeleteId(item.id)}
               onToggleHidden={() => onToggleHidden(item)}
-              readOnly={!canOperate}
+              readOnly={!canManage}
             />
           )}
         />

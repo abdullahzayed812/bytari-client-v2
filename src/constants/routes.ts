@@ -485,6 +485,13 @@ export const Routes = {
     `/(app)/clinic-dashboard/${organizationId}/conversations` as const,
   clinicDashboardBroadcast: (organizationId: string) =>
     `/(app)/clinic-dashboard/${organizationId}/broadcast` as const,
+  /** V36 "إدارة المنشورات" (owner / `organization.post.manage`). */
+  clinicDashboardPosts: (organizationId: string) =>
+    `/(app)/clinic-dashboard/${organizationId}/posts` as const,
+  /** A clinic's public post feed ("عرض الكل" on the clinic profile). */
+  clinicPosts: (organizationId: string) => `/(app)/clinic-posts/${organizationId}` as const,
+  clinicPost: (organizationId: string, postId: string) =>
+    `/(app)/clinic-posts/${organizationId}/${postId}` as const,
   vetOfficeDashboard: (organizationId: string) =>
     `/(app)/vet-office-dashboard/${organizationId}` as const,
   vetOfficeDashboardProducts: (organizationId: string) =>

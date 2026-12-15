@@ -148,6 +148,7 @@ const clientAccounts: KuNamespace<'clientAccounts'> = {
     search: 'گەڕان بەدوای هەژمار',
     emptyQuery: 'سەرەتا ID ی بەکارهێنەر بنووسە',
     notFound: 'هیچ هەژمارێکی گونجاو نەدۆزرایەوە',
+    openExisting: 'کردنەوەی فایلی هەبوو',
     alreadyLinked: 'ئەم هەژمارە پێشتر بە فایلێکی تر بەستراوە',
     verify: 'پێش بەستنەوە دڵنیا بە کە هەمان کەسە.',
     send: 'بەستنەوەی هەژمار',
@@ -188,6 +189,21 @@ const clientAccounts: KuNamespace<'clientAccounts'> = {
     CLIENT_ACCOUNT_REQUEST_REUSED: 'پاشەکەوت نەکرا؛ فۆرمەکە دووبارە بکەرەوە و هەوڵ بدەرەوە.',
   },
   customers: {
+    addFlow: {
+      registered: 'کڕیاری تۆمارکراو لە ئەپ',
+      registeredHint: 'بە ناسنامەی هەژمار بگەڕێ، QR سکان بکە یان ئیمەیڵ / ژمارە بنووسە.',
+      virtual: 'کڕیار بەبێ هەژمار',
+      virtualHint: 'زانیاری کڕیار بە دەست بنووسە.',
+      addCta: 'زیادکردن وەک کڕیار',
+      added: 'کڕیار زیاد کرا.',
+      alreadyHere: 'ئەم هەژمارە پێشتر کڕیاری ئەم نووسینگەیەیە.',
+      duplicatePhoneTitle: 'هەمان ژمارەی تەلەفۆن',
+      duplicatePhoneBody:
+        'کڕیارێکی ئەم نووسینگەیە هەمان ژمارەی هەیە. فایلەکەی بکەرەوە یان ئەگەر کەسێکی ترە زیادی بکە.',
+      duplicateArchivedBody:
+        'کڕیارێکی ئەرشیفکراو هەمان ژمارەی هەیە. فایلەکەی بکەرەوە و بیگەڕێنەوە، یان زیادی بکە.',
+      addAnyway: 'هەر زیادی بکە',
+    },
     title: 'کڕیاران',
     total: 'کۆی کڕیاران',
     linked: 'هەژمارە بەستراوەکان',
@@ -237,6 +253,7 @@ const clientAccounts: KuNamespace<'clientAccounts'> = {
       archived: 'کڕیار ئەرشیف کرا.',
       restore: 'گەڕاندنەوە',
       restored: 'کڕیار گەڕێندرایەوە.',
+      archivedNotice: 'ئەم کڕیارە ئەرشیف کراوە. بیگەڕێنەوە بۆ تۆمارکردنی فرۆشتنی نوێ.',
       link: 'بەستنەوە بە ئەپەکە',
       linkTitle: 'بەستنەوەی کڕیار بە هەژمارەکەی لە ئەپەکەدا',
       linkHint:

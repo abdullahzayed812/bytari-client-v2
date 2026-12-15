@@ -141,7 +141,8 @@ export default {
     hint: 'شارك هذا الرمز مع طبيب بيطري معتمَد لينضم إلى المزرعة.',
     share: 'مشاركة',
     regenerate: 'تغيير الرمز',
-    shareMessage: 'مُعرّف مزرعة «{{name}}» للانضمام: {{code}}',
+    shareMessage:
+      'رمز انضمام طاقم مزرعة «{{name}}» (للأطباء والعاملين فقط، وليس معرف الحقل): {{code}}',
     regenerated: 'تم تغيير رمز الانضمام.',
     regenerateConfirmTitle: 'تغيير رمز الانضمام',
     regenerateConfirmBody:

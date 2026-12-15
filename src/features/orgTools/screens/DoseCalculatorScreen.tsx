@@ -1,4 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
+import i18n from 'i18next';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FlatList, Pressable, ScrollView, View } from 'react-native';
@@ -16,6 +17,7 @@ import {
   DoseInputError,
   doseRuleUsable,
   doseUnitByWeight,
+  isDoseItemType,
   type DoseInputs,
   type DoseMode,
   type DoseProfile,
@@ -41,6 +43,7 @@ import {
   LinkBar,
   ResultCard,
 } from '../components/DoseKit';
+import { doseRuleProblem } from '../doseIssues';
 import { orgToolsErrorMessage } from '../errors';
 import { useDoseCalculations, useSaveCalculation } from '../hooks';
 import type { DoseCalculation } from '../types';
@@ -57,6 +60,25 @@ const profileOf = (item: InventoryItem): DoseProfile => ({
 
 /** `doseEligible8`: an item with at least one reviewed, complete regimen. */
 const eligible = (item: InventoryItem): boolean => (item.dose?.rules ?? []).some((r) => r.usable);
+
+/**
+ * A MEDICAL item the calculator cannot offer yet, with the first reason: no
+ * regimen at all, or each regimen's problem (missing fields / not reviewed /
+ * a mismatch) — so "no items" always says what to complete. The rule itself
+ * is unchanged: only valid AND reviewed regimens are calculated.
+ */
+function needsDoseWork(item: InventoryItem): string | null {
+  if (!isDoseItemType(item.itemType) || eligible(item)) return null;
+  const rules = item.dose?.rules ?? [];
+  const t = i18n.t as (key: string) => string;
+  if (rules.length === 0) return t('orgTools:dose.noRules');
+  const profile = profileOf(item);
+  for (const r of rules) {
+    const problem = doseRuleProblem(r, profile);
+    if (problem) return problem;
+  }
+  return t('orgTools:issues.INCOMPLETE');
+}
 
 /**
  * Route `/org-tools/[organizationId]/dose` — Clinic Dashboard V36
@@ -164,6 +186,13 @@ function CalculatorTab({
     if (items.hasNextPage && !items.isFetchingNextPage) void items.fetchNextPage();
   }, [items.hasNextPage, items.isFetchingNextPage, items]);
   const list = useMemo(() => items.items.filter(eligible), [items.items]);
+  const needsWork = useMemo(
+    () =>
+      items.items
+        .map((i) => ({ item: i, reason: needsDoseWork(i) }))
+        .filter((x): x is { item: InventoryItem; reason: string } => x.reason !== null),
+    [items.items],
+  );
 
   const [itemId, setItemId] = useState<string | null>(null);
   const [batchId, setBatchId] = useState<string | null>(null);
@@ -312,6 +341,48 @@ function CalculatorTab({
           />
         )}
         {!items.isLoading && list.length === 0 ? <DoseTip text={t('dose.noItems')} /> : null}
+        {!items.isLoading && needsWork.length > 0 ? (
+          <View style={{ rowGap: 6 }} testID="dose-needs-work">
+            <Text weight="bold" style={{ color: DOSE.subhead, fontSize: 12 }}>
+              {t('dose.needsWorkTitle', { count: needsWork.length })}
+            </Text>
+            <Text style={{ color: DOSE.tipInk, fontSize: 11 }}>{t('dose.needsWorkHint')}</Text>
+            {needsWork.slice(0, 8).map(({ item: w, reason }) => (
+              <Pressable
+                key={w.id}
+                accessibilityRole="button"
+                accessibilityLabel={`${w.name} — ${t('dose.completeCta')}`}
+                onPress={() =>
+                  router.push(
+                    (canAddItem
+                      ? Routes.orgItemEdit(orgId, w.id)
+                      : Routes.orgItem(orgId, w.id)) as never,
+                  )
+                }
+                testID={`dose-needs-work-${w.id}`}
+                style={({ pressed }) => ({
+                  borderWidth: 1,
+                  borderColor: '#f1dcb8',
+                  backgroundColor: '#fffaf1',
+                  borderRadius: 12,
+                  padding: 10,
+                  rowGap: 2,
+                  opacity: pressed ? 0.8 : 1,
+                })}
+              >
+                <Row style={{ justifyContent: 'space-between', alignItems: 'center' }}>
+                  <Text weight="bold" style={{ fontSize: 12, flex: 1 }} numberOfLines={1}>
+                    {w.name}
+                  </Text>
+                  <Text weight="bold" style={{ color: DOSE.green, fontSize: 11 }}>
+                    {t('dose.completeCta')}
+                  </Text>
+                </Row>
+                <Text style={{ color: DOSE.tipInk, fontSize: 11 }}>{reason}</Text>
+              </Pressable>
+            ))}
+          </View>
+        ) : null}
         <LinkBar
           icon="cube-outline"
           label={t('dose.openStock')}

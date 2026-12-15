@@ -10,3 +10,5 @@ export { RecordFormSheet } from './RecordFormSheet';
 export { RecordSectionHero } from './RecordSectionHero';
 export { AccountIdInline } from './AccountIdInline';
 export { MyAccountIdCard } from './MyAccountIdCard';
+export { LinkedClinicsCard, isCurrentRelation } from './LinkedClinicsCard';
+export { FieldClinicsFooter } from './FieldClinicsFooter';

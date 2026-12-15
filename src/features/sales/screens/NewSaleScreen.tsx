@@ -1,3 +1,5 @@
+import { Ionicons } from '@expo/vector-icons';
+import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -302,7 +304,10 @@ function SaleForm({
     );
   };
 
-  const results = (sellable.data ?? []).slice(0, query.trim() ? 12 : 6);
+  // The picker shows ~2–3 rows in a fixed-height box that scrolls on its own,
+  // so the receipt and its actions stay in reach however many items match.
+  const results = (sellable.data ?? []).slice(0, query.trim() ? 40 : 20);
+  const PICK_ROW = 66;
   const methodBtn = (m: PaymentMethod, label: string) => (
     <Pressable
       key={m}
@@ -365,47 +370,95 @@ function SaleForm({
             </Pressable>
           ) : null}
         </Row>
-        <View style={{ rowGap: 6 }}>
-          {results.map((i) => {
-            const stock = sellableBatches(i.batches).reduce((a, b) => a + b.quantity, 0);
-            return (
-              <Pressable
-                key={i.id}
-                testID={`sale-pick-${i.id}`}
-                accessibilityRole="button"
-                accessibilityLabel={i.name}
-                onPress={() => addItem(i)}
-                style={{
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  columnGap: 8,
-                  borderWidth: 1,
-                  borderColor: theme.colors.border,
-                  backgroundColor: theme.colors.surface,
-                  borderRadius: 12,
-                  padding: 10,
-                }}
-              >
-                <View style={{ flex: 1 }}>
-                  <Text weight="bold" style={{ fontSize: 13 }} numberOfLines={1}>
-                    {i.name}
+        <View
+          testID="sale-pick-list"
+          style={{
+            maxHeight: PICK_ROW * 2.6,
+            borderRadius: 14,
+            borderWidth: results.length > 2 ? 1 : 0,
+            borderColor: theme.colors.border,
+            overflow: 'hidden',
+          }}
+        >
+          <ScrollView
+            nestedScrollEnabled
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator
+            contentContainerStyle={{ rowGap: 6, padding: results.length > 2 ? 6 : 0 }}
+          >
+            {results.map((i) => {
+              const stock = sellableBatches(i.batches).reduce((a, b) => a + b.quantity, 0);
+              return (
+                <Pressable
+                  key={i.id}
+                  testID={`sale-pick-${i.id}`}
+                  accessibilityRole="button"
+                  accessibilityLabel={i.name}
+                  onPress={() => addItem(i)}
+                  style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    columnGap: 8,
+                    borderWidth: 1,
+                    borderColor: theme.colors.border,
+                    backgroundColor: theme.colors.surface,
+                    borderRadius: 12,
+                    padding: 10,
+                    minHeight: PICK_ROW - 6,
+                  }}
+                >
+                  {/* The material's image (or its type icon). */}
+                  <View
+                    style={{
+                      width: 42,
+                      height: 42,
+                      borderRadius: 10,
+                      overflow: 'hidden',
+                      backgroundColor: teal.soft,
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                  >
+                    {i.imageUrl ? (
+                      <Image
+                        source={{ uri: i.imageUrl }}
+                        style={{ width: '100%', height: '100%' }}
+                        contentFit="cover"
+                        accessibilityIgnoresInvertColors
+                      />
+                    ) : (
+                      <Ionicons name="cube-outline" size={20} color={teal.b} />
+                    )}
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text weight="bold" style={{ fontSize: 13 }} numberOfLines={1}>
+                      {i.name}
+                    </Text>
+                    <Text style={{ color: INK.muted, fontSize: 11 }} numberOfLines={1}>
+                      {[
+                        t('sale.stockLeft', { count: stock }),
+                        // Purchase price — only sent to members with inventory.cost.read.
+                        i.purchasePrice != null
+                          ? t('items.cost', { amount: money(i.purchasePrice) })
+                          : null,
+                      ]
+                        .filter(Boolean)
+                        .join(' · ')}
+                    </Text>
+                  </View>
+                  <Text weight="bold" style={{ color: teal.b, fontSize: 12 }}>
+                    {money(i.salePrice)}
                   </Text>
-                  <Text style={{ color: INK.muted, fontSize: 11 }}>
-                    {t('sale.stockLeft', { count: stock })}
+                  <Text weight="bold" style={{ color: teal.b, fontSize: 18 }}>
+                    +
                   </Text>
-                </View>
-                <Text weight="bold" style={{ color: teal.b, fontSize: 12 }}>
-                  {money(i.salePrice)}
-                </Text>
-                <Text weight="bold" style={{ color: teal.b, fontSize: 18 }}>
-                  +
-                </Text>
-              </Pressable>
-            );
-          })}
-          {!sellable.isLoading && results.length === 0 ? (
-            <Text style={{ color: INK.muted, fontSize: 12 }}>{t('sale.noItems')}</Text>
-          ) : null}
+                </Pressable>
+              );
+            })}
+            {!sellable.isLoading && results.length === 0 ? (
+              <Text style={{ color: INK.muted, fontSize: 12 }}>{t('sale.noItems')}</Text>
+            ) : null}
+          </ScrollView>
         </View>
 
         <PaperFrame theme={paperTheme}>

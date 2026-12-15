@@ -99,10 +99,21 @@ export interface ExistingRelationRef {
   archived: boolean;
 }
 
+/**
+ * Why an ID lookup found nothing it can add (server `miss`): an ID of ANOTHER
+ * kind (a field / pet ID typed as an account, the farm's STAFF join code typed
+ * as a field ID), an inactive farm, an account that may not be added here (the
+ * owner / a member), or no such ID at all.
+ */
+export type LookupMiss =
+  | { reason: 'WRONG_KIND'; kind: 'pet' | 'account' | 'field' | 'farmJoin' }
+  | { reason: 'NOT_FOUND' | 'NOT_ELIGIBLE' | 'NOT_ACTIVE' };
+
 export interface AccountLookupResult {
   /** `publicCode` = the account's permanent ID, so staff can confirm the match. */
   account: { id: string; name: string; publicCode?: string | null } | null;
   existing: ExistingRelationRef | null;
+  miss?: LookupMiss;
 }
 
 export interface FarmLookupResult {
@@ -113,6 +124,7 @@ export interface FarmLookupResult {
     species: string | null;
   } | null;
   existing: ExistingRelationRef | null;
+  miss?: LookupMiss;
 }
 
 /** The clinic as the client sees it. Only shared, unlocked sections. */

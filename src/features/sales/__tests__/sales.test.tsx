@@ -229,6 +229,23 @@ describe('NewSaleScreen — the paper receipt', () => {
     );
   });
 
+  it('the picker shows each material image + purchase price in a bounded, scrollable box', async () => {
+    sell.mockResolvedValue([
+      { ...sellable, imageUrl: 'https://cdn.example/i1.jpg', purchasePrice: '9000' },
+      { ...sellable, id: 'i2', name: 'Other', imageUrl: null, purchasePrice: null },
+    ]);
+    renderWithProviders(<NewSaleScreen />);
+    await waitFor(() => expect(screen.getByTestId('sale-pick-i1')).toBeOnTheScreen());
+    // Purchase price only when the server sent it (inventory.cost.read).
+    expect(screen.getByTestId('sale-pick-i1')).toHaveTextContent(/الشراء 9,000/);
+    expect(screen.getByTestId('sale-pick-i2')).not.toHaveTextContent(/الشراء/);
+    const box = screen.getByTestId('sale-pick-list');
+    expect(box.props.style).toEqual(expect.objectContaining({ maxHeight: expect.any(Number) }));
+    // Picking still totals by the sale price, not the cost.
+    fireEvent.press(screen.getByTestId('sale-pick-i1'));
+    await waitFor(() => expect(screen.getByTestId('sale-total')).toHaveTextContent('12,500'));
+  });
+
   it('a credit sale without a client is refused client-side', async () => {
     renderWithProviders(<NewSaleScreen />);
     await waitFor(() => expect(screen.getByTestId('sale-pick-i1')).toBeOnTheScreen());

@@ -145,7 +145,8 @@ const farm: KuNamespace<'farm'> = {
     hint: 'ئەم کۆدە لەگەڵ پزیشکێکی ڤێتێرنەریی پەسەندکراو هاوبەش بکە بۆ ئەوەی پەیوەست ببێت بە کێڵگەکەوە.',
     share: 'هاوبەشکردن',
     regenerate: 'گۆڕینی کۆد',
-    shareMessage: 'ناسنامەی کێڵگەی «{{name}}» بۆ پەیوەستبوون: {{code}}',
+    shareMessage:
+      'کۆدی بەشداربوونی ستافی کێڵگەی «{{name}}» (تەنها بۆ پزیشک و کارمەندان، نەک ناسنامەی کێڵگە): {{code}}',
     regenerated: 'کۆدی پەیوەستبوون گۆڕدرا.',
     regenerateConfirmTitle: 'گۆڕینی کۆدی پەیوەستبوون',
     regenerateConfirmBody:

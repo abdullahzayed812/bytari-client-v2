@@ -22,6 +22,8 @@ import {
   type DoseRule,
 } from '@/features/doseCalculator/dose';
 
+import { doseRuleProblem } from '../doseIssues';
+
 import { DOSE, DoseTip } from './DoseKit';
 
 export interface DoseDraft {
@@ -223,15 +225,17 @@ export function DoseProfileEditor({
                 />
               </View>
             </Row>
+            {/* Required for the calculator — kept outside the collapsed details. */}
+            <Input
+              label={t('doseForm.source')}
+              value={rule.source}
+              onChangeText={(v) => setRule(i, { source: v })}
+              placeholder={t('doseForm.sourcePh')}
+              maxLength={300}
+              testID={`dose-rule-source-${i}`}
+              {...fieldProps}
+            />
             <RuleDetails title={t('doseForm.details')}>
-              <Input
-                label={t('doseForm.source')}
-                value={rule.source}
-                onChangeText={(v) => setRule(i, { source: v })}
-                placeholder={t('doseForm.sourcePh')}
-                maxLength={300}
-                {...fieldProps}
-              />
               <Input
                 label={t('doseForm.warnings')}
                 value={rule.warnings}
@@ -290,10 +294,12 @@ export function DoseProfileEditor({
               >
                 {`✓ ${t('doseForm.usable')}`}
               </Text>
-            ) : issue ? (
-              <DoseTip text={t(`issues.${issue}`)} testID={`dose-rule-issue-${i}`} />
-            ) : !rule.reviewed ? (
-              <DoseTip text={t('issues.INCOMPLETE')} testID={`dose-rule-issue-${i}`} />
+            ) : issue || !rule.reviewed ? (
+              // Names what is missing (fields / the review tick), not just "incomplete".
+              <DoseTip
+                text={doseRuleProblem(rule, profile) ?? t('issues.INCOMPLETE')}
+                testID={`dose-rule-issue-${i}`}
+              />
             ) : null}
           </View>
         );

@@ -10,6 +10,7 @@ import { Row, ScrollScreen, Section } from '@/components/layout';
 import { Heading, Text } from '@/components/typography';
 import { Routes } from '@/constants/routes';
 import { useStartConversation } from '@/features/chat';
+import { LatestPostCard } from '@/features/clinicPosts/components/LatestPostCard';
 import {
   ImageCarousel,
   RatingStars,
@@ -389,6 +390,11 @@ export default function ClinicDetailsScreen() {
               />
             </View>
           </Card>
+        </Section>
+
+        {/* --- Clinic posts: the latest post + "عرض الكل" (above the products) --- */}
+        <Section>
+          <LatestPostCard organizationId={organizationId} />
         </Section>
 
         {/* --- Clinic Store (hidden while the Admin has it turned off) --- */}

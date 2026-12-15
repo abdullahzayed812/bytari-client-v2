@@ -491,6 +491,7 @@ export default {
     purchases: 'المشتريات والموردون',
     finance: 'المصاريف والتقارير',
     org_tools: 'سجل النشاط وإعدادات الوصل',
+    posts: 'منشورات العيادة',
     office_customers: 'زبائن المكتب',
     store_orders: 'طلبات المتجر',
     farm_batches: 'الدفعات',
@@ -785,6 +786,10 @@ export default {
     'receipt.settings.manage': {
       label: 'إعدادات الوصل',
       hint: 'تغيير قالب الوصل وألوانه وشعاره.',
+    },
+    'organization.post.manage': {
+      label: 'إدارة المنشورات',
+      hint: 'إنشاء منشورات العيادة وتعديلها ونشرها وتثبيتها وحذفها.',
     },
     'office.customer.read': {
       label: 'عرض الزبائن',

@@ -13,7 +13,7 @@ import {
   Loading,
   useToast,
 } from '@/components/feedback';
-import { Row, SafeAreaScreen } from '@/components/layout';
+import { SafeAreaScreen } from '@/components/layout';
 import { AppHeader } from '@/components/navigation';
 import { Caption, Heading, Text } from '@/components/typography';
 import { Routes } from '@/constants/routes';
@@ -146,10 +146,35 @@ export default function OfficeCustomerProfileScreen() {
           <Alert tone="info" message={t('customers.profile.pending')} />
         ) : null}
 
+        {archived ? <Alert tone="warning" message={t('customers.profile.archivedNotice')} /> : null}
+
+        <View style={{ rowGap: theme.spacing.sm }}>
+          <Text variant="bodyStrong">{t('customers.profile.sections')}</Text>
+          {tiles.length === 0 ? (
+            <Caption>{t('customers.profile.noSections')}</Caption>
+          ) : (
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.sm }}>
+              {tiles.map((s) => (
+                <SectionTile key={s.key} sectionKey={s.key} onPress={() => open(s.key)} />
+              ))}
+            </View>
+          )}
+        </View>
+        {/* Like the breeder profile: the file's actions sit BELOW its sections. */}
         {canManage ? (
-          <View style={{ rowGap: theme.spacing.sm }}>
+          <View style={{ rowGap: theme.spacing.sm }} testID="customer-actions">
+            {!archived ? (
+              <Button
+                variant="outline"
+                leftIcon="create-outline"
+                label={t('customers.profile.edit')}
+                onPress={() => setEditing(true)}
+                testID="customer-edit"
+              />
+            ) : null}
             {!archived && (c.linkStatus === 'UNLINKED' || c.linkStatus === 'DECLINED') ? (
               <Button
+                variant="outline"
                 leftIcon="link-outline"
                 label={t('customers.profile.link')}
                 onPress={() => setLinking(true)}
@@ -170,56 +195,30 @@ export default function OfficeCustomerProfileScreen() {
                 }
               />
             ) : null}
-            <Row gap="sm">
-              {!archived ? (
-                <View style={{ flex: 1 }}>
-                  <Button
-                    variant="outline"
-                    leftIcon="create-outline"
-                    label={t('customers.profile.edit')}
-                    onPress={() => setEditing(true)}
-                  />
-                </View>
-              ) : null}
-              <View style={{ flex: 1 }}>
-                {archived ? (
-                  <Button
-                    variant="outline"
-                    leftIcon="refresh-outline"
-                    label={t('customers.profile.restore')}
-                    loading={m.restore.isPending}
-                    onPress={() =>
-                      m.restore.mutate(c.id, {
-                        onSuccess: ok(t('customers.profile.restored')),
-                        onError: fail,
-                      })
-                    }
-                  />
-                ) : (
-                  <Button
-                    variant="danger"
-                    leftIcon="archive-outline"
-                    label={t('customers.profile.archive')}
-                    onPress={() => setConfirmArchive(true)}
-                  />
-                )}
-              </View>
-            </Row>
+            {archived ? (
+              <Button
+                leftIcon="arrow-undo-outline"
+                label={t('customers.profile.restore')}
+                loading={m.restore.isPending}
+                onPress={() =>
+                  m.restore.mutate(c.id, {
+                    onSuccess: ok(t('customers.profile.restored')),
+                    onError: fail,
+                  })
+                }
+                testID="customer-restore"
+              />
+            ) : (
+              <Button
+                variant="danger"
+                leftIcon="archive-outline"
+                label={t('customers.profile.archive')}
+                onPress={() => setConfirmArchive(true)}
+                testID="customer-archive"
+              />
+            )}
           </View>
         ) : null}
-
-        <View style={{ rowGap: theme.spacing.sm }}>
-          <Text variant="bodyStrong">{t('customers.profile.sections')}</Text>
-          {tiles.length === 0 ? (
-            <Caption>{t('customers.profile.noSections')}</Caption>
-          ) : (
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.sm }}>
-              {tiles.map((s) => (
-                <SectionTile key={s.key} sectionKey={s.key} onPress={() => open(s.key)} />
-              ))}
-            </View>
-          )}
-        </View>
       </ScrollView>
 
       <CustomerFormSheet

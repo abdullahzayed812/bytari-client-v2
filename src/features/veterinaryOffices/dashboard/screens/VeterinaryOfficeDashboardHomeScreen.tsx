@@ -15,6 +15,7 @@ import { ScrollScreen, Section } from '@/components/layout';
 import { Routes } from '@/constants/routes';
 import { useConversationUnreadSummary } from '@/features/chat';
 import { AlertsStrip, useFinanceAlertsTotal, useFinanceCaps } from '@/features/finance';
+import { OfficeCustomerSearch } from '@/features/officeCustomers/components/OfficeCustomerSearch';
 import {
   orgCapabilities,
   useOrganization,
@@ -38,6 +39,7 @@ export default function VeterinaryOfficeDashboardHomeScreen() {
   const { t: tAcc } = useTranslation('clientAccounts');
   const { t: tSales } = useTranslation('sales');
   const { t: tFin } = useTranslation('finance');
+  const { t: tc } = useTranslation('common');
   const { organizationId } = useLocalSearchParams<{ organizationId: string }>();
   const orgId = organizationId ?? '';
 
@@ -84,6 +86,9 @@ export default function VeterinaryOfficeDashboardHomeScreen() {
             {/* --- `.officeprofile.dashprofile` — office head + stats ------- */}
             <OrgProfileCard
               testID="office-profile-card"
+              // The dashboard has no header: back lives in the profile card.
+              onBack={() => (router.canGoBack() ? router.back() : router.replace('/'))}
+              backLabel={tc('actions.back')}
               name={org.data.name}
               logoUrl={org.data.details.logoUrl ?? org.data.details.galleryUrls?.[0] ?? null}
               icon="paw-outline"
@@ -161,6 +166,13 @@ export default function VeterinaryOfficeDashboardHomeScreen() {
                   <>
                     {/* --- إدارة المكتب (V47) ------------------------------- */}
                     {fin.canViewAlerts ? <AlertsStrip organizationId={orgId} /> : null}
+                    {/* Customer search by ID / name / phone or QR (same reading as the clinic search). */}
+                    {orgCaps.canViewOfficeCustomers ? (
+                      <OfficeCustomerSearch
+                        organizationId={orgId}
+                        canManage={orgCaps.canManageOfficeCustomers}
+                      />
+                    ) : null}
                     {orgCaps.canViewOfficeCustomers ||
                     orgCaps.canViewClientAccounts ||
                     orgCaps.canViewStoreOrders ||

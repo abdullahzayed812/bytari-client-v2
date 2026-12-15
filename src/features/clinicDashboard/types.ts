@@ -41,6 +41,8 @@ export interface ClinicDashboardPermissions {
   canChargeAccounts?: boolean;
   canRecordPayments?: boolean;
   canReverseEntries?: boolean;
+  /** V36 "إدارة المنشورات" (`organization.post.manage`). */
+  canManagePosts?: boolean;
   /** Part 2 — breeder / field medical records (`clinic.medical.*`). */
   canViewClientRecords?: boolean;
   canCreateClientRecords?: boolean;

@@ -10,6 +10,7 @@ import { SafeAreaScreen } from '@/components/layout';
 import { AppHeader } from '@/components/navigation';
 import { Caption } from '@/components/typography';
 import { Routes } from '@/constants/routes';
+import { LinkedClinicsCard } from '@/features/clinicClients/components/LinkedClinicsCard';
 import { useDebouncedValue } from '@/hooks';
 import { useTheme } from '@/theme';
 
@@ -42,6 +43,8 @@ export default function MyPetsScreen() {
         accessibilityLabel={t('list.searchPlaceholder')}
       />
       {q.total > 0 ? <Caption>{t('list.count', { count: q.total })}</Caption> : null}
+      {/* The clinics that currently have this account as a breeder (hidden when none). */}
+      <LinkedClinicsCard kinds={['BREEDER']} testID="my-pets-linked-clinics" />
     </View>
   );
 

@@ -6,7 +6,7 @@ import { Pressable, View } from 'react-native';
 
 import { Icon } from '@/components/content';
 import { Text } from '@/components/typography';
-import { physicalLeft } from '@/lib/rtl';
+import { isRTL, physicalLeft } from '@/lib/rtl';
 import { useTheme } from '@/theme';
 
 import { Bubble, INK, useTone, type Tone } from './primitives';
@@ -270,6 +270,8 @@ export function OrgProfileCard({
   meta,
   status,
   stats,
+  onBack,
+  backLabel = 'Back',
   testID,
 }: {
   name: string;
@@ -278,11 +280,40 @@ export function OrgProfileCard({
   meta?: (string | null | undefined)[];
   status?: string | null;
   stats: { value: number | string; label: string; onPress?: () => void; testID?: string }[];
+  /** Renders the back control INSIDE the card, beside the name (a dashboard with no header). */
+  onBack?: () => void;
+  backLabel?: string;
   testID?: string;
 }) {
   const theme = useTheme();
   const dark = theme.scheme === 'dark';
   const lines = (meta ?? []).filter(Boolean) as string[];
+  // Back sits at the PHYSICAL left and points left in both directions (the
+  // app's back convention): the row's last child in RTL, its first in LTR.
+  const back = onBack ? (
+    <Pressable
+      onPress={onBack}
+      accessibilityRole="button"
+      accessibilityLabel={backLabel}
+      hitSlop={8}
+      testID={testID ? `${testID}-back` : undefined}
+      style={({ pressed }) => ({
+        width: 38,
+        height: 38,
+        borderRadius: 19,
+        alignSelf: 'flex-start',
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: dark ? theme.colors.surface : '#ffffffd9',
+        borderWidth: 1,
+        borderColor: dark ? theme.colors.border : '#cfe5dc',
+        opacity: pressed ? 0.7 : 1,
+      })}
+    >
+      <Ionicons name="chevron-back" size={20} color={dark ? theme.colors.textPrimary : '#087861'} />
+    </Pressable>
+  ) : null;
+  const rtl = isRTL();
   return (
     <View
       testID={testID}
@@ -340,6 +371,7 @@ export function OrgProfileCard({
       )}
       <View style={{ padding: 18 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', columnGap: 12 }}>
+          {rtl ? null : back}
           <View
             style={{
               width: 58,
@@ -380,6 +412,7 @@ export function OrgProfileCard({
               <Text style={{ fontSize: 11, color: '#6f8d7d', marginTop: 3 }}>{status}</Text>
             ) : null}
           </View>
+          {rtl ? back : null}
         </View>
         {stats.length > 0 ? (
           <View

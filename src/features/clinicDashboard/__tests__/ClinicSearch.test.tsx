@@ -76,7 +76,12 @@ describe('ClinicSearch — animals (unchanged behaviour)', () => {
 
   it('idle → hint only, no request', () => {
     renderWithProviders(<ClinicSearch organizationId="c1" canOpen />);
-    expect(screen.getByText(/امسح أي رمز QR/)).toBeOnTheScreen();
+    // Item 2 wording: breeders, fields and animals by ID or camera scan.
+    expect(
+      screen.getByText(
+        /البحث عن المربين والحقول والحيوانات باستخدام رقم المعرف أو عبر المسح بالكاميرا/,
+      ),
+    ).toBeOnTheScreen();
     expect(list).not.toHaveBeenCalled();
   });
 

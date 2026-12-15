@@ -145,6 +145,7 @@ const clientAccounts: TranslationResources['clientAccounts'] = {
     search: 'Find account',
     emptyQuery: "Enter the user's ID first",
     notFound: 'No matching account found',
+    openExisting: 'Open the existing file',
     alreadyLinked: 'This account is already linked to another file',
     verify: 'Make sure this is the same person before linking.',
     send: 'Link account',
@@ -184,6 +185,22 @@ const clientAccounts: TranslationResources['clientAccounts'] = {
     CLIENT_ACCOUNT_REQUEST_REUSED: 'Could not save; reopen the form and try again.',
   },
   customers: {
+    addFlow: {
+      registered: 'Registered app customer',
+      registeredHint:
+        'Search by account ID, scan the QR or enter the email / phone — linked at once.',
+      virtual: 'Customer without an account',
+      virtualHint: 'Enter the customer details manually.',
+      addCta: 'Add as customer',
+      added: 'Customer added.',
+      alreadyHere: 'This account is already a customer of this office.',
+      duplicatePhoneTitle: 'Same phone number',
+      duplicatePhoneBody:
+        'A customer of this office has this phone number. Open their file instead of a duplicate, or add this customer if it is a different person.',
+      duplicateArchivedBody:
+        'An archived customer has this phone number. Open and restore their file, or add this customer if it is a different person.',
+      addAnyway: 'Add anyway',
+    },
     title: 'Customers',
     total: 'Total customers',
     linked: 'Linked accounts',
@@ -233,6 +250,7 @@ const clientAccounts: TranslationResources['clientAccounts'] = {
       archived: 'Customer archived.',
       restore: 'Restore',
       restored: 'Customer restored.',
+      archivedNotice: 'This customer is archived. Restore them to record new sales or debts.',
       link: 'Link to the app',
       linkTitle: 'Link the customer to their app account',
       linkHint:

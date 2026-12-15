@@ -15,7 +15,8 @@ export interface FarmQrScannerModalProps {
   onClose: () => void;
   /** Called once with the join code of a valid Bytari farm QR. */
   onScanned: (joinCode: string) => void;
-  onInvalid: () => void;
+  /** Called once per unreadable / foreign payload, with the raw scanned text. */
+  onInvalid: (data: string) => void;
   /** Payload parser; defaults to the farm join-code QR. */
   parse?: (data: string) => string | null;
   title?: string;
@@ -46,7 +47,7 @@ export function FarmQrScannerModal({
     if (!code) {
       if (lastInvalid.current !== data) {
         lastInvalid.current = data;
-        onInvalid();
+        onInvalid(data);
       }
       return;
     }

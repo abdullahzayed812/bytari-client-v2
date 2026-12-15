@@ -16,6 +16,7 @@ import { SafeAreaScreen } from '@/components/layout';
 import { AppHeader } from '@/components/navigation';
 import { Caption, Text } from '@/components/typography';
 import { Routes } from '@/constants/routes';
+import { FieldClinicsFooter } from '@/features/clinicClients/components/FieldClinicsFooter';
 import {
   useFarmProfile,
   useFarmSubscriptionRenewals,
@@ -415,6 +416,8 @@ export default function PoultryFarmDetailsScreen() {
             )}
           </View>
         ) : null}
+        {/* After the doctors & workers: the field ID + its linked clinics (owner only). */}
+        {isApproved && caps.isOwner ? <FieldClinicsFooter farmId={orgId} /> : null}
       </ScrollView>
 
       <ConfirmationDialog

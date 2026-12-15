@@ -572,6 +572,15 @@ export default function ClinicDashboardHomeScreen() {
           {/* --- الخدمات والتواصل (+ the Clinic Store) ---------------------- */}
           <DashSectionHead title={t('groups.services')} />
           <DashGrid>
+            {/* V36 "إدارة المنشورات" — first tile of the group, per the design. */}
+            {perms?.canManagePosts ? (
+              <DashTile
+                tone="teal"
+                icon="chatbubbles-outline"
+                label={t('posts.manageTitle')}
+                onPress={() => go(Routes.clinicDashboardPosts(orgId))}
+              />
+            ) : null}
             {storeOn && perms?.canViewProducts ? (
               <DashTile
                 tone="purple"

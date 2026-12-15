@@ -41,7 +41,8 @@ export default function MyClinicsScreen() {
 
   const relations = useMyClinicRelations(kind, farmId, kind !== 'FIELD' || Boolean(farmId));
   const all = relations.data ?? [];
-  const linked = all.filter((r) => r.linkStatus === 'LINKED');
+  // An archived link is `previous` (listed below), never also a current one.
+  const linked = all.filter((r) => r.linkStatus === 'LINKED' && !r.previous);
   const previous = all.filter((r) => r.previous || r.linkStatus === 'LEFT');
 
   const title = isOffice

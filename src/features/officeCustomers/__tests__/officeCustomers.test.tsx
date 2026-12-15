@@ -4,6 +4,7 @@ import {
   type ClinicClient,
   type SectionSetting,
 } from '@/features/clinicClients/types';
+import { ApiError } from '@/services/api';
 import { fireEvent, renderWithProviders, screen, waitFor } from '@/test-utils/render';
 import { resetRouterMock, routerMock, setSearchParams } from '@/test-utils/routerMock';
 
@@ -84,6 +85,8 @@ describe('OfficeCustomersScreen', () => {
     expect(screen.getByText('طبيب بيطري')).toBeOnTheScreen();
     expect(screen.getByText('الزبائن المؤرشفون (2)')).toBeOnTheScreen();
     fireEvent.press(screen.getByTestId('customers-add'));
+    // The add flow opens on "registered"; a virtual customer is the second choice.
+    fireEvent.press(screen.getByText('زبون بدون حساب'));
     fireEvent.changeText(screen.getByTestId('customer-name'), 'عمر خالد');
     fireEvent.press(screen.getByText('صاحب حقل'));
     fireEvent.press(screen.getByTestId('customer-save'));
@@ -95,6 +98,91 @@ describe('OfficeCustomersScreen', () => {
     );
     await waitFor(() =>
       expect(routerMock.push).toHaveBeenCalledWith('/(app)/office-customers/o1/k2'),
+    );
+  });
+
+  it('adds a REGISTERED customer by ID with the chosen type (no approval step)', async () => {
+    const lookup = jest.spyOn(officeCustomersApi, 'lookupAccount').mockResolvedValue({
+      account: { id: 'u9', name: 'زهير علي', publicCode: 'W2F28ZV' },
+      existing: null,
+    });
+    const link = jest
+      .spyOn(officeCustomersApi, 'requestLink')
+      .mockResolvedValue({ ...customer, id: 'k9', linkStatus: 'LINKED' });
+    renderWithProviders(<OfficeCustomersScreen />);
+    await waitFor(() => expect(screen.getByText('أحمد محمد علي')).toBeOnTheScreen());
+    fireEvent.press(screen.getByTestId('customers-add'));
+    fireEvent.changeText(screen.getByTestId('link-query'), 'bytari-user:W2F28ZV');
+    fireEvent.press(screen.getByTestId('link-search'));
+    await waitFor(() => expect(screen.getByText('زهير علي')).toBeOnTheScreen());
+    expect(lookup).toHaveBeenCalledWith('o1', 'bytari-user:W2F28ZV');
+    // The list card also shows this type; the chip in the sheet is the last match.
+    fireEvent.press(screen.getAllByText('طبيب بيطري').at(-1)!);
+    fireEvent.press(screen.getByTestId('link-send'));
+    await waitFor(() =>
+      expect(link).toHaveBeenCalledWith('o1', { userId: 'u9', customerType: 'VETERINARIAN' }),
+    );
+    await waitFor(() =>
+      expect(routerMock.push).toHaveBeenCalledWith('/(app)/office-customers/o1/k9'),
+    );
+  });
+
+  it('an account already on file offers its file, never a second one', async () => {
+    jest.spyOn(officeCustomersApi, 'lookupAccount').mockResolvedValue({
+      account: { id: 'u9', name: 'زهير علي', publicCode: 'W2F28ZV' },
+      existing: { id: 'k1', linkStatus: 'LINKED', archived: false },
+    });
+    const link = jest.spyOn(officeCustomersApi, 'requestLink').mockReset();
+    renderWithProviders(<OfficeCustomersScreen />);
+    await waitFor(() => expect(screen.getByText('أحمد محمد علي')).toBeOnTheScreen());
+    fireEvent.press(screen.getByTestId('customers-add'));
+    fireEvent.changeText(screen.getByTestId('link-query'), 'W2F28ZV');
+    fireEvent.press(screen.getByTestId('link-search'));
+    await waitFor(() => expect(screen.getByTestId('link-open-existing')).toBeOnTheScreen());
+    expect(screen.queryByTestId('link-send')).toBeNull();
+    fireEvent.press(screen.getByTestId('link-open-existing'));
+    expect(routerMock.push).toHaveBeenCalledWith('/(app)/office-customers/o1/k1');
+    expect(link).not.toHaveBeenCalled();
+  });
+
+  it('a lookup miss says why (a field ID is not an account)', async () => {
+    jest.spyOn(officeCustomersApi, 'lookupAccount').mockResolvedValue({
+      account: null,
+      existing: null,
+      miss: { reason: 'WRONG_KIND', kind: 'field' },
+    });
+    renderWithProviders(<OfficeCustomersScreen />);
+    await waitFor(() => expect(screen.getByText('أحمد محمد علي')).toBeOnTheScreen());
+    fireEvent.press(screen.getByTestId('customers-add'));
+    fireEvent.changeText(screen.getByTestId('link-query'), 'K7M4QXR');
+    fireEvent.press(screen.getByTestId('link-search'));
+    await waitFor(() => expect(screen.getByText(/هذا معرف حقل وليس معرف حساب/)).toBeOnTheScreen());
+  });
+
+  it('a duplicate phone offers the existing file or "add anyway"', async () => {
+    create.mockReset().mockRejectedValueOnce(
+      new ApiError({
+        message: 'dup',
+        code: 'CLINIC_CLIENT_ALREADY_EXISTS' as never,
+        status: 409,
+        details: [{ path: 'phone', message: 'k1', rule: 'duplicatePhone' }] as never,
+      }),
+    );
+    create.mockResolvedValueOnce({ ...customer, id: 'k3' });
+    renderWithProviders(<OfficeCustomersScreen />);
+    await waitFor(() => expect(screen.getByText('أحمد محمد علي')).toBeOnTheScreen());
+    fireEvent.press(screen.getByTestId('customers-add'));
+    fireEvent.press(screen.getByText('زبون بدون حساب'));
+    fireEvent.changeText(screen.getByTestId('customer-name'), 'أحمد');
+    fireEvent.changeText(screen.getByTestId('customer-phone'), '07701112222');
+    fireEvent.press(screen.getByTestId('customer-save'));
+    await waitFor(() => expect(screen.getByTestId('customer-duplicate-phone')).toBeOnTheScreen());
+    fireEvent.press(screen.getByTestId('customer-duplicate-add'));
+    await waitFor(() =>
+      expect(create).toHaveBeenLastCalledWith(
+        'o1',
+        expect.objectContaining({ phone: '07701112222', allowDuplicatePhone: true }),
+      ),
     );
   });
 

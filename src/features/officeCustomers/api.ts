@@ -14,6 +14,8 @@ export interface CustomerInput {
   phone?: string | null;
   address?: string | null;
   clinicNote?: string | null;
+  /** The office confirmed a second person shares a phone already on file. */
+  allowDuplicatePhone?: boolean;
 }
 
 /** V47 "الزبائن" — VETERINARY_OFFICE-only routes, `office.customer.*` checked server-side. */
@@ -57,9 +59,14 @@ export const officeCustomersApi = {
     apiClient.patch<ClinicClient>(`${base(organizationId)}/${clientId}`, input),
   lookupAccount: (organizationId: string, query: string) =>
     apiClient.post<AccountLookupResult>(`${base(organizationId)}/account-lookup`, { query }),
-  /** Sends the link request — the customer must accept before anything is linked. */
-  requestLink: (organizationId: string, input: { userId: string; clientId?: string }) =>
-    apiClient.post<ClinicClient>(`${base(organizationId)}/links`, input),
+  /**
+   * Links an app account — to an existing file (`clientId`), or as a NEW
+   * registered customer of `customerType`. Immediate: no customer approval.
+   */
+  requestLink: (
+    organizationId: string,
+    input: { userId: string; clientId?: string; customerType?: OfficeCustomerType },
+  ) => apiClient.post<ClinicClient>(`${base(organizationId)}/links`, input),
   cancelLink: (organizationId: string, clientId: string) =>
     apiClient.post<ClinicClient | null>(`${base(organizationId)}/${clientId}/cancel-link`),
   archive: (organizationId: string, clientId: string) =>

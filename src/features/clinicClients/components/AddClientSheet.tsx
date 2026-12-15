@@ -17,6 +17,7 @@ import { clinicClientsApi } from '../api';
 import { clinicClientErrorMessage } from '../errors';
 import { parseFieldQrPayload } from '../fieldQr';
 import { useClinicClientMutations } from '../hooks';
+import { lookupMissMessage } from '../lookupMiss';
 import type { ClinicClient, ClinicClientKind, FarmLookupResult } from '../types';
 
 import { AccountLinkFinder } from './AccountLinkFinder';
@@ -56,7 +57,8 @@ export function AddClientSheet({
   const [query, setQuery] = useState('');
   const [searching, setSearching] = useState(false);
   const [farm, setFarm] = useState<FarmLookupResult | null>(null);
-  const [notFound, setNotFound] = useState(false);
+  /** Why the field lookup found nothing (null = nothing to report). */
+  const [notFound, setNotFound] = useState<string | null>(null);
   const [scanning, setScanning] = useState(false);
 
   useEffect(() => {
@@ -64,7 +66,7 @@ export function AddClientSheet({
     setStep(kind === 'FIELD' ? 'field' : linkClientId ? 'account' : 'choose');
     setQuery('');
     setFarm(null);
-    setNotFound(false);
+    setNotFound(null);
   }, [visible, kind, linkClientId]);
 
   const fail = (e: unknown) => toast.show({ tone: 'danger', message: clinicClientErrorMessage(e) });
@@ -72,14 +74,17 @@ export function AddClientSheet({
   const searchFarm = async (code: string) => {
     if (!code.trim()) return;
     setSearching(true);
-    setNotFound(false);
+    setNotFound(null);
     setFarm(null);
     try {
       const res = await clinicClientsApi.lookupFarm(organizationId, code.trim());
       setFarm(res);
-      setNotFound(!res.farm);
+      // The server says WHY nothing matched (the staff join code, an account
+      // ID, an inactive farm …) — shown instead of one generic "not found".
+      setNotFound(res.farm ? null : lookupMissMessage(res.miss, 'field'));
     } catch (e) {
-      if (e instanceof ApiError && e.status === 404) setNotFound(true);
+      if (e instanceof ApiError && e.status === 404)
+        setNotFound(lookupMissMessage(undefined, 'field'));
       else fail(e);
     } finally {
       setSearching(false);
@@ -156,7 +161,8 @@ export function AddClientSheet({
               onChangeText={(v) => setQuery(v.toUpperCase())}
               autoCapitalize="characters"
               autoCorrect={false}
-              maxLength={12}
+              // Room for "ID: K7M-4QXR" or a pasted "bytari-field:K7M4QXR" (normalized server-side).
+              maxLength={40}
               returnKeyType="search"
               onSubmitEditing={() => void searchFarm(query)}
             />
@@ -166,7 +172,7 @@ export function AddClientSheet({
               loading={searching}
               onPress={() => void searchFarm(query)}
             />
-            {notFound ? <Alert tone="warning" message={t('add.farmNotFound')} /> : null}
+            {notFound ? <Alert tone="warning" message={notFound} /> : null}
             {farm?.farm ? (
               <Card variant="outlined" padding="md">
                 <Row gap="md">
@@ -202,7 +208,15 @@ export function AddClientSheet({
               title={t('add.scanFarm')}
               parse={parseFieldQrPayload}
               onClose={() => setScanning(false)}
-              onInvalid={() => toast.show({ tone: 'warning', message: t('add.farmNotFound') })}
+              onInvalid={(data) =>
+                toast.show({
+                  tone: 'warning',
+                  // A farm STAFF join QR is not a field ID — say so.
+                  message: data.trim().toLowerCase().startsWith('bytari-farm:')
+                    ? lookupMissMessage({ reason: 'WRONG_KIND', kind: 'farmJoin' }, 'field')
+                    : t('add.farmNotFound'),
+                })
+              }
               onScanned={(code) => {
                 setScanning(false);
                 setQuery(code);

@@ -300,6 +300,11 @@ export const CLINIC_PERMISSION_GROUPS = [
     key: 'org_tools',
     permissions: ['org.activity.read', 'receipt.settings.manage'],
   },
+  // V36 "إدارة المنشورات" — owner / explicit grant only.
+  {
+    key: 'posts',
+    permissions: ['organization.post.manage'],
+  },
   // Clinic Store — products + incoming orders (same keys as an office's).
   {
     key: 'products',
@@ -581,6 +586,8 @@ export interface OrgCapabilities {
   /** Slice C — "سجل النشاط" / "إعدادات الوصل": owner / explicit grant only. */
   canViewActivity: boolean;
   canManageReceiptSettings: boolean;
+  /** V36 "إدارة المنشورات" (CLINIC): owner / explicit grant only. */
+  canManagePosts: boolean;
 }
 
 /**
@@ -678,6 +685,7 @@ export function orgCapabilities(
     canViewFinanceReports: privileged,
     canViewActivity: privileged,
     canManageReceiptSettings: privileged,
+    canManagePosts: privileged,
   };
 }
 
@@ -768,6 +776,7 @@ function capabilitiesFromPermissions(
     canViewFinanceReports: has('finance.report.read'),
     canViewActivity: has('org.activity.read'),
     canManageReceiptSettings: has('receipt.settings.manage'),
+    canManagePosts: has('organization.post.manage'),
   };
 }
 
