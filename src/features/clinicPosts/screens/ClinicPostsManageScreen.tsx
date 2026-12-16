@@ -21,6 +21,7 @@ import { useCapabilities, useDebouncedValue } from '@/hooks';
 import { useTheme } from '@/theme';
 
 import { PostCard } from '../components/PostCard';
+import { PostCommentsSheet } from '../components/PostCommentsSheet';
 import { PostEditorSheet } from '../components/PostEditorSheet';
 import { clinicPostErrorMessage } from '../errors';
 import { useClinicPostMutations, useClinicPosts } from '../hooks';
@@ -52,6 +53,8 @@ export default function ClinicPostsManageScreen() {
   const m = useClinicPostMutations(orgId);
   const [editing, setEditing] = useState<ClinicPost | null | undefined>(undefined);
   const [deleting, setDeleting] = useState<ClinicPost | null>(null);
+  // "إدارة التعليقات" — read and delete comments on a published post.
+  const [commentsFor, setCommentsFor] = useState<string | null>(null);
 
   const fail = (e: unknown) => toast.show({ tone: 'danger', message: clinicPostErrorMessage(e) });
   const stats = q.stats ?? { published: 0, drafts: 0, pinned: 0 };
@@ -242,6 +245,16 @@ export default function ClinicPostsManageScreen() {
                         },
                       ),
                   },
+              ...(p.status === 'PUBLISHED' || (p.commentCount ?? 0) > 0
+                ? [
+                    {
+                      key: 'comments',
+                      icon: 'chatbubble-outline' as const,
+                      label: t('posts.actions.comments'),
+                      onPress: () => setCommentsFor(p.id),
+                    },
+                  ]
+                : []),
               {
                 key: 'delete',
                 icon: 'trash-outline',
@@ -270,6 +283,12 @@ export default function ClinicPostsManageScreen() {
         onEndReached={() => {
           if (q.hasNextPage && !q.isFetchingNextPage) void q.fetchNextPage();
         }}
+      />
+      <PostCommentsSheet
+        orgId={orgId}
+        postId={commentsFor}
+        scope="manage"
+        onClose={() => setCommentsFor(null)}
       />
       <PostEditorSheet
         visible={editing !== undefined}

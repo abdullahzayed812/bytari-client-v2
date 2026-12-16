@@ -10,7 +10,16 @@ import { useMemo } from 'react';
 import type { ApiError } from '@/services/api';
 
 import { clinicPostKeys, clinicPostsApi } from './api';
-import type { ClinicPost, PostFilter, PostInput, PostPage } from './types';
+import type {
+  ClinicPost,
+  CommentScope,
+  PostComment,
+  PostCommentPage,
+  PostEngagement,
+  PostFilter,
+  PostInput,
+  PostPage,
+} from './types';
 
 const PAGE_SIZE = 10;
 
@@ -105,4 +114,108 @@ export function useClinicPostMutations(orgId: string) {
     onSuccess: done,
   });
   return { create, update, pin, remove };
+}
+
+/**
+ * Patch every cached copy of one post (management + public lists and details;
+ * never the comment caches that share the organization prefix).
+ */
+function patchPostEverywhere(
+  qc: ReturnType<typeof useQueryClient>,
+  orgId: string,
+  postId: string,
+  patch: (p: ClinicPost) => Partial<ClinicPost>,
+) {
+  const apply = (p: ClinicPost) => (p.id === postId ? { ...p, ...patch(p) } : p);
+  qc.setQueriesData<InfiniteData<PostPage> | ClinicPost>(
+    {
+      queryKey: clinicPostKeys.org(orgId),
+      predicate: (query) => query.queryKey[2] !== 'comments',
+    },
+    (old) => {
+      if (!old) return old;
+      if ('pages' in old) {
+        return { ...old, pages: old.pages.map((pg) => ({ ...pg, items: pg.items.map(apply) })) };
+      }
+      return apply(old);
+    },
+  );
+}
+
+/** "إعجاب" toggle — optimistic, rolled back by a refetch on failure. */
+export function useTogglePostLike(orgId: string) {
+  const qc = useQueryClient();
+  return useMutation<
+    PostEngagement,
+    ApiError,
+    { postId: string; liked: boolean; base: PostEngagement }
+  >({
+    mutationFn: ({ postId, liked }) =>
+      liked ? clinicPostsApi.like(orgId, postId) : clinicPostsApi.unlike(orgId, postId),
+    onMutate: ({ postId, liked, base }) => {
+      patchPostEverywhere(qc, orgId, postId, () => ({
+        likedByMe: liked,
+        likeCount: Math.max(0, base.likeCount + (liked === base.likedByMe ? 0 : liked ? 1 : -1)),
+      }));
+    },
+    onSuccess: (e, { postId }) => patchPostEverywhere(qc, orgId, postId, () => e),
+    onError: () => void qc.invalidateQueries({ queryKey: clinicPostKeys.org(orgId) }),
+  });
+}
+
+const COMMENTS_PAGE = 30;
+
+/** A post's comments (oldest first), public or the clinic's "إدارة التعليقات". */
+export function usePostComments(
+  orgId: string,
+  postId: string | null,
+  scope: CommentScope,
+  enabled = true,
+) {
+  const q = useInfiniteQuery<
+    PostCommentPage,
+    ApiError,
+    InfiniteData<PostCommentPage>,
+    readonly unknown[],
+    number
+  >({
+    queryKey: clinicPostKeys.comments(orgId, postId ?? 'none', scope),
+    initialPageParam: 1,
+    queryFn: ({ pageParam }) =>
+      clinicPostsApi.comments(orgId, postId as string, scope, {
+        page: pageParam,
+        pageSize: COMMENTS_PAGE,
+      }),
+    getNextPageParam: (last) => (last.page < last.totalPages ? last.page + 1 : undefined),
+    enabled: Boolean(orgId && postId) && enabled,
+  });
+  const comments = useMemo<PostComment[]>(
+    () => q.data?.pages.flatMap((p) => p.items) ?? [],
+    [q.data],
+  );
+  const total = q.data?.pages[0]?.total ?? 0;
+  return { ...q, comments, total };
+}
+
+export function usePostCommentMutations(orgId: string, postId: string | null, scope: CommentScope) {
+  const qc = useQueryClient();
+  const refresh = (delta: number) => {
+    void qc.invalidateQueries({ queryKey: [...clinicPostKeys.org(orgId), 'comments', postId] });
+    // keep the card counts in step without refetching the feed
+    if (postId) {
+      patchPostEverywhere(qc, orgId, postId, (p) => ({
+        commentCount: Math.max(0, (p.commentCount ?? 0) + delta),
+      }));
+    }
+  };
+  const add = useMutation<PostComment, ApiError, string>({
+    mutationFn: (body) => clinicPostsApi.addComment(orgId, postId as string, body),
+    onSuccess: () => refresh(1),
+  });
+  const remove = useMutation<{ id: string; deleted: boolean }, ApiError, string>({
+    mutationFn: (commentId) =>
+      clinicPostsApi.deleteComment(orgId, postId as string, commentId, scope),
+    onSuccess: () => refresh(-1),
+  });
+  return { add, remove };
 }

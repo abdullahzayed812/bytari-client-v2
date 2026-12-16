@@ -10,6 +10,7 @@ interface OptionRowProps {
   checked: boolean;
   disabled?: boolean;
   onChange: (next: boolean) => void;
+  testID?: string;
 }
 
 /** Checkbox — square, checkmark when selected. */
@@ -53,10 +54,11 @@ export function Checkbox({ label, description, checked, disabled, onChange }: Op
 }
 
 /** Radio — circular, filled dot when selected. */
-export function Radio({ label, description, checked, disabled, onChange }: OptionRowProps) {
+export function Radio({ label, description, checked, disabled, onChange, testID }: OptionRowProps) {
   const theme = useTheme();
   return (
     <Pressable
+      testID={testID}
       accessibilityRole="radio"
       accessibilityState={{ checked, disabled }}
       accessibilityLabel={label}
@@ -105,13 +107,15 @@ interface SwitchProps {
   onValueChange: (next: boolean) => void;
   label?: string;
   disabled?: boolean;
+  testID?: string;
 }
 
 /** Platform switch, themed to the brand green, with an optional inline label. */
-export function Switch({ value, onValueChange, label, disabled }: SwitchProps) {
+export function Switch({ value, onValueChange, label, disabled, testID }: SwitchProps) {
   const theme = useTheme();
   const control = (
     <RNSwitch
+      testID={testID}
       value={value}
       onValueChange={onValueChange}
       disabled={disabled}

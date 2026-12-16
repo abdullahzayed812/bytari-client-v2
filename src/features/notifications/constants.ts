@@ -130,6 +130,8 @@ export const NOTIFICATION_TYPE_META: Record<NotificationType, { icon: IconName; 
   CLIENT_ACCOUNT_DUE: { icon: 'alarm-outline', tone: 'warning' },
   CLIENT_ACCOUNT_DUE_ORG: { icon: 'alarm-outline', tone: 'warning' },
   CLINIC_RECORD_SHARED: { icon: 'document-text-outline', tone: 'info' },
+  CLINIC_FIELD_MANAGE_CHANGED: { icon: 'key-outline', tone: 'info' },
+  ORGANIZATION_POST_COMMENTED: { icon: 'chatbubble-ellipses-outline', tone: 'primary' },
   VACCINATION_ADDED: { icon: 'shield-checkmark-outline', tone: 'success' },
   VACCINATION_DUE: { icon: 'shield-checkmark-outline', tone: 'warning' },
   REMINDER_ADDED: { icon: 'notifications-outline', tone: 'primary' },
@@ -560,6 +562,15 @@ function hrefByType(
       const rid = id('relationId');
       return orgId && rid ? (Routes.clinicClientDetail(orgId, rid) as never) : Routes.organizations;
     }
+
+    // The farm owner allowed / withdrew "إدارة الحقل" → the clinic's field file.
+    case 'CLINIC_FIELD_MANAGE_CHANGED': {
+      const rid = id('relationId');
+      return orgId && rid ? (Routes.clinicClientDetail(orgId, rid) as never) : Routes.organizations;
+    }
+    // A comment on a clinic post → "إدارة المنشورات" (re-authorized there).
+    case 'ORGANIZATION_POST_COMMENTED':
+      return orgId ? (Routes.clinicDashboardPosts(orgId) as never) : Routes.organizations;
 
     // Client accounts — offices (V47 / V17) and the client's debt section.
     case 'OFFICE_LINK_REQUESTED': {

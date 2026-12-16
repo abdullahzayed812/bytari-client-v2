@@ -304,10 +304,13 @@ function SaleForm({
     );
   };
 
-  // The picker shows ~2–3 rows in a fixed-height box that scrolls on its own,
-  // so the receipt and its actions stay in reach however many items match.
+  // The picker shows exactly two rows in a fixed-height box that scrolls on its
+  // own (clinic and office alike), so the receipt and its actions stay in reach
+  // however many items match. Rows have a fixed height so two always fit.
   const results = (sellable.data ?? []).slice(0, query.trim() ? 40 : 20);
-  const PICK_ROW = 66;
+  const PICK_ROW = 64;
+  const PICK_GAP = 6;
+  const pickScrolls = results.length > 2;
   const methodBtn = (m: PaymentMethod, label: string) => (
     <Pressable
       key={m}
@@ -373,9 +376,10 @@ function SaleForm({
         <View
           testID="sale-pick-list"
           style={{
-            maxHeight: PICK_ROW * 2.6,
+            // two rows + the gap between them + top/bottom padding + border
+            maxHeight: PICK_ROW * 2 + PICK_GAP * 3 + 2,
             borderRadius: 14,
-            borderWidth: results.length > 2 ? 1 : 0,
+            borderWidth: pickScrolls ? 1 : 0,
             borderColor: theme.colors.border,
             overflow: 'hidden',
           }}
@@ -384,7 +388,8 @@ function SaleForm({
             nestedScrollEnabled
             keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator
-            contentContainerStyle={{ rowGap: 6, padding: results.length > 2 ? 6 : 0 }}
+            scrollEnabled={pickScrolls}
+            contentContainerStyle={{ rowGap: PICK_GAP, padding: pickScrolls ? PICK_GAP : 0 }}
           >
             {results.map((i) => {
               const stock = sellableBatches(i.batches).reduce((a, b) => a + b.quantity, 0);
@@ -403,8 +408,8 @@ function SaleForm({
                     borderColor: theme.colors.border,
                     backgroundColor: theme.colors.surface,
                     borderRadius: 12,
-                    padding: 10,
-                    minHeight: PICK_ROW - 6,
+                    paddingHorizontal: 10,
+                    height: PICK_ROW,
                   }}
                 >
                   {/* The material's image (or its type icon). */}

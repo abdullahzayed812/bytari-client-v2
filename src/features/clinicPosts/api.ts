@@ -3,6 +3,10 @@ import type { PresignedUpload } from '@/services/files/types';
 
 import type {
   ClinicPost,
+  CommentScope,
+  PostComment,
+  PostCommentPage,
+  PostEngagement,
   PostFilter,
   PostInput,
   PostMediaKind,
@@ -65,6 +69,35 @@ export const clinicPostsApi = {
     page(pub(orgId), { page: p.page, pageSize: p.pageSize }),
   publicGet: (orgId: string, postId: string) =>
     apiClient.get<ClinicPost>(`${pub(orgId)}/${postId}`),
+
+  // --- likes & comments ---
+  like: (orgId: string, postId: string) =>
+    apiClient.post<PostEngagement>(`${pub(orgId)}/${postId}/like`),
+  unlike: (orgId: string, postId: string) =>
+    apiClient.delete<PostEngagement>(`${pub(orgId)}/${postId}/like`),
+  comments: async (
+    orgId: string,
+    postId: string,
+    scope: CommentScope,
+    p: { page: number; pageSize: number },
+  ): Promise<PostCommentPage> => {
+    const url = `${scope === 'manage' ? manage(orgId) : pub(orgId)}/${postId}/comments`;
+    const env = await apiClient.requestEnvelope<PostComment[]>({ method: 'GET', url, params: p });
+    const meta = (env.meta ?? {}) as { page?: number; total?: number; totalPages?: number };
+    return {
+      items: env.data,
+      page: meta.page ?? p.page,
+      total: meta.total ?? env.data.length,
+      totalPages: meta.totalPages ?? 1,
+    };
+  },
+  addComment: (orgId: string, postId: string, body: string) =>
+    apiClient.post<PostComment>(`${pub(orgId)}/${postId}/comments`, { body }),
+  /** `public` = the caller's own comment; `manage` = any comment (clinic moderation). */
+  deleteComment: (orgId: string, postId: string, commentId: string, scope: CommentScope) =>
+    apiClient.delete<{ id: string; deleted: boolean }>(
+      `${scope === 'manage' ? manage(orgId) : pub(orgId)}/${postId}/comments/${commentId}`,
+    ),
 };
 
 export const clinicPostKeys = {
@@ -77,4 +110,6 @@ export const clinicPostKeys = {
   publicList: (orgId: string) => [...clinicPostKeys.org(orgId), 'public'] as const,
   publicDetail: (orgId: string, postId: string) =>
     [...clinicPostKeys.org(orgId), 'public', postId] as const,
+  comments: (orgId: string, postId: string, scope: CommentScope) =>
+    [...clinicPostKeys.org(orgId), 'comments', postId, scope] as const,
 };

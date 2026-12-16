@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FlatList, Pressable, RefreshControl, View } from 'react-native';
 
-import { Button } from '@/components/actions';
+import { Button, IconButton } from '@/components/actions';
 import { EmptyState, ErrorState, Loading } from '@/components/feedback';
 import { SearchInput } from '@/components/forms';
 import { Row, SafeAreaScreen } from '@/components/layout';
@@ -30,6 +30,7 @@ import { canOpenOfficeSection } from '../sections';
 export default function OfficeCustomersScreen() {
   const theme = useTheme();
   const { t } = useTranslation('clientAccounts');
+  const { t: tc } = useTranslation('clinicClients');
   const params = useLocalSearchParams<{ organizationId: string; archived?: string }>();
   const orgId = params.organizationId ?? '';
   const archived = params.archived === '1';
@@ -70,7 +71,20 @@ export default function OfficeCustomersScreen() {
 
   return (
     <SafeAreaScreen>
-      <AppHeader title={title} showBack />
+      <AppHeader
+        title={title}
+        showBack
+        right={
+          caps.canManageOfficeCustomers ? (
+            <IconButton
+              icon="options-outline"
+              testID="customers-customize"
+              accessibilityLabel={tc('settings.general', { what: t('customers.title') })}
+              onPress={() => router.push(Routes.officeCustomerSettings(orgId) as never)}
+            />
+          ) : undefined
+        }
+      />
       <FlatList
         data={list.customers}
         keyExtractor={(c) => c.id}

@@ -6088,8 +6088,11 @@ export const en: TranslationResources = {
     },
     lock: {
       clinicOnly: 'Clinic only',
+      officeOnly: 'Office only',
       notShared: 'Not shared',
       legend: 'Clinic only: never shared. Not shared: can be shared from icon customization.',
+      officeLegend:
+        'Office only: never shared with the customer. Not shared: can be shared from icon customization.',
     },
     sections: {
       contact: 'Contact',
@@ -6122,6 +6125,10 @@ export const en: TranslationResources = {
       sectionsCount: '{{count}} sections',
       edit: 'Edit details',
       customize: 'Customize icons',
+      manageField: 'Manage field',
+      manageFieldNotAllowed:
+        'The field owner has not allowed your clinic to manage it yet. They can turn on "Allow the clinic to manage the field" in Field clinics.',
+      manageFieldJoined: 'You joined the field as a veterinarian.',
       archive: 'Archive',
       restore: 'Restore',
       archiveConfirmTitle: 'Archive this profile?',
@@ -6201,6 +6208,8 @@ export const en: TranslationResources = {
       title: 'Customize icons',
       notice:
         'Star up to 4 quick icons. Hiding never deletes records. Breeder medical sections always stay clinic-only. You can also decide whether a section appears to the account owner or stays inside the clinic.',
+      officeNotice:
+        'Star up to 4 quick icons. Hiding never deletes data. Decide for each section whether it appears in the customer interface or stays inside the office.',
       preview: 'Compact card preview',
       empty: 'Empty',
       manage: 'Manage icons',
@@ -6253,7 +6262,15 @@ export const en: TranslationResources = {
       farmPicker: 'Field',
       farmCodeTitle: 'Field ID',
       farmCodeHint:
-        'Share this ID or QR code with the clinic to add the field to its records; you will receive a request to approve.',
+        'Share this ID or QR code with the clinic so it adds the field to its records directly.',
+      farmCodeCopy: 'Copy',
+      farmCodeCopied: 'Field ID copied.',
+      farmCodeQr: 'Field QR code',
+      manageAllow: 'Allow the clinic to manage the field',
+      manageAllowHint:
+        'The clinic’s veterinarians can join the field as veterinarians and manage it. Turning it off removes them.',
+      manageAllowed: 'The clinic may now manage the field.',
+      manageRevoked: 'The clinic can no longer manage the field.',
       noFarms: 'You do not own a registered field.',
       entry: 'My clinics',
       entryHint: 'Clinics that follow your animals',
@@ -6598,6 +6615,8 @@ export const en: TranslationResources = {
       CLINIC_CLIENT_ARCHIVED: 'The profile is archived; restore it first.',
       CLINIC_CLIENT_LEFT: 'The other side left the clinic; send a new link request.',
       CLINIC_CLIENT_TARGET_INVALID: 'This account cannot be added to the clinic.',
+      CLINIC_FIELD_MANAGE_NOT_ALLOWED:
+        'The field owner has not allowed your clinic to manage the field yet.',
     },
     lookupMiss: {
       account: {
@@ -6639,9 +6658,31 @@ export const en: TranslationResources = {
       pinnedBadge: 'Pinned',
       views: 'Views {{count}}',
       attachments: 'Attachments {{count}}',
+      likes: 'Likes {{count}}',
+      comments: 'Comments {{count}}',
+      like: 'Like',
+      unlike: 'Unlike',
+      comment: 'Comment',
+      commentsTitle: 'Comments',
+      manageCommentsTitle: 'Manage comments',
+      commentsEmpty: 'No comments yet',
+      commentPh: 'Write a comment…',
+      send: 'Send',
+      deleteComment: 'Delete comment',
+      deleteCommentTitle: 'Delete this comment?',
+      deleteCommentBody: 'The comment will be removed from the post permanently.',
+      commentDeleted: 'Comment deleted.',
+      loadMoreComments: 'Show more',
       video: 'Video',
       file: 'File',
-      actions: { edit: 'Edit', pin: 'Pin', unpin: 'Unpin', publish: 'Publish', delete: 'Delete' },
+      actions: {
+        edit: 'Edit',
+        pin: 'Pin',
+        unpin: 'Unpin',
+        publish: 'Publish',
+        delete: 'Delete',
+        comments: 'Comments',
+      },
       empty: 'No posts in this section',
       emptyHint: 'Create a post to show it on the clinic profile.',
       emptySearch: 'No posts match your search',
@@ -7689,6 +7730,14 @@ export const en: TranslationResources = {
       CLINIC_RECORD_SHARED: {
         title: 'New record from the clinic',
         body: 'The clinic shared a new record with you.',
+      },
+      CLINIC_FIELD_MANAGE_CHANGED: {
+        title: 'Field management permission',
+        body: 'The field owner changed your clinic’s permission to manage the field.',
+      },
+      ORGANIZATION_POST_COMMENTED: {
+        title: 'New comment on a post',
+        body: 'Someone commented on one of the clinic’s posts.',
       },
       CLINIC_CLIENT_LEFT: {
         title: 'Left the clinic',

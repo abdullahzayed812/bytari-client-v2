@@ -12,6 +12,8 @@ import type {
   ClinicClient,
   ClinicClientListPage,
   OfficeCustomerType,
+  SectionSetting,
+  SectionSettingsScope,
 } from '@/features/clinicClients/types';
 import type { ApiError } from '@/services/api';
 
@@ -106,5 +108,23 @@ export function useOfficeCustomerMutations(organizationId: string) {
     mutationFn: (clientId) => officeCustomersApi.restore(organizationId, clientId),
     onSuccess: done,
   });
-  return { create, update, requestLink, cancelLink, archive, restore };
+  /** "تخصيص الأيقونات": one / all / new / all+new customers — refreshes every customer view. */
+  const saveSections = useMutation<
+    SectionSetting[],
+    ApiError,
+    { clientId?: string; scope: SectionSettingsScope; sections: SectionSetting[] }
+  >({
+    mutationFn: (input) => officeCustomersApi.saveSections(organizationId, input),
+    onSuccess: () => done(),
+  });
+  return { create, update, requestLink, cancelLink, archive, restore, saveSections };
+}
+
+/** The office's default customer layout (applies to new customers). */
+export function useOfficeDefaultSections(organizationId: string, enabled = true) {
+  return useQuery<SectionSetting[], ApiError>({
+    queryKey: officeCustomerKeys.defaults(organizationId),
+    queryFn: () => officeCustomersApi.defaultSections(organizationId),
+    enabled: Boolean(organizationId) && enabled,
+  });
 }

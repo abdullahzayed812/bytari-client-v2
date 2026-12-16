@@ -622,6 +622,9 @@ export const Routes = {
     `/(app)/office-customers/${organizationId}${archived ? '?archived=1' : ''}` as const,
   officeCustomerDetail: (organizationId: string, clientId: string) =>
     `/(app)/office-customers/${organizationId}/${clientId}` as const,
+  /** "تخصيص الأيقونات" for the office's customers (default, or one customer). */
+  officeCustomerSettings: (organizationId: string, clientId?: string) =>
+    `/(app)/office-customers/${organizationId}/settings${clientId ? `?clientId=${clientId}` : ''}` as const,
   /** Slice C tools (clinic + office). */
   orgDoseCalculator: (organizationId: string) => `/(app)/org-tools/${organizationId}/dose` as const,
   orgActivity: (organizationId: string) => `/(app)/org-tools/${organizationId}/activity` as const,

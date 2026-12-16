@@ -3,6 +3,8 @@ import type {
   ClinicClient,
   ClinicClientListPage,
   OfficeCustomerType,
+  SectionSetting,
+  SectionSettingsScope,
 } from '@/features/clinicClients/types';
 import { apiClient } from '@/services/api';
 
@@ -73,6 +75,14 @@ export const officeCustomersApi = {
     apiClient.post<ClinicClient>(`${base(organizationId)}/${clientId}/archive`),
   restore: (organizationId: string, clientId: string) =>
     apiClient.post<ClinicClient>(`${base(organizationId)}/${clientId}/restore`),
+  /** "تخصيص الأيقونات" — the office's default customer layout. */
+  defaultSections: (organizationId: string) =>
+    apiClient.get<SectionSetting[]>(`${base(organizationId)}/section-defaults`),
+  /** Saves a customer layout (kind CUSTOMER is fixed by the route). */
+  saveSections: (
+    organizationId: string,
+    input: { clientId?: string; scope: SectionSettingsScope; sections: SectionSetting[] },
+  ) => apiClient.put<SectionSetting[]>(`${base(organizationId)}/sections`, input),
 };
 
 export const officeCustomerKeys = {
@@ -84,4 +94,6 @@ export const officeCustomerKeys = {
     [...officeCustomerKeys.org(organizationId), 'counts'] as const,
   detail: (organizationId: string, clientId: string) =>
     [...officeCustomerKeys.org(organizationId), 'detail', clientId] as const,
+  defaults: (organizationId: string) =>
+    [...officeCustomerKeys.org(organizationId), 'section-defaults'] as const,
 };

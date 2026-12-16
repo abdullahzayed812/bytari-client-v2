@@ -26,7 +26,38 @@ export interface ClinicPost {
   createdAt: string;
   updatedAt: string;
   media: PostMedia[];
+  /** V36 counts "الإعجابات / التعليقات" (older servers omit them → 0). */
+  likeCount?: number;
+  commentCount?: number;
+  /** The signed-in viewer liked it (public reads only). */
+  likedByMe?: boolean;
 }
+
+export interface PostEngagement {
+  likeCount: number;
+  commentCount: number;
+  likedByMe: boolean;
+}
+
+export interface PostComment {
+  id: string;
+  postId: string;
+  author: { userId: string; name: string; avatarUrl: string | null };
+  body: string;
+  createdAt: string;
+  /** Written by the caller (public view offers "delete" on these). */
+  mine: boolean;
+}
+
+export interface PostCommentPage {
+  items: PostComment[];
+  total: number;
+  page: number;
+  totalPages: number;
+}
+
+/** `public` = any signed-in user; `manage` = the clinic's "إدارة التعليقات". */
+export type CommentScope = 'public' | 'manage';
 
 export interface PostStats {
   published: number;
@@ -60,6 +91,7 @@ export interface PostPage {
 export const POST_MEDIA_MAX = 8;
 export const POST_TITLE_MAX = 140;
 export const POST_BODY_MAX = 10000;
+export const POST_COMMENT_MAX = 1000;
 export const POST_MEDIA_LIMITS: Record<PostMediaKind, number> = {
   IMAGE: 10 * 1024 * 1024,
   VIDEO: 50 * 1024 * 1024,

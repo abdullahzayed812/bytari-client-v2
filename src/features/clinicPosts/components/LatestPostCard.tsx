@@ -9,6 +9,7 @@ import { Routes } from '@/constants/routes';
 import { usePublicClinicPosts } from '../hooks';
 
 import { PostCard } from './PostCard';
+import { usePostEngagementUI } from './usePostEngagementUI';
 
 /**
  * The clinic profile's posts block (above the products): "المنشورات" with a
@@ -19,6 +20,7 @@ export function LatestPostCard({ organizationId }: { organizationId: string }) {
   const { t } = useTranslation('clinicDashboard');
   const q = usePublicClinicPosts(organizationId, Boolean(organizationId), 1);
   const latest = q.posts[0];
+  const engage = usePostEngagementUI(organizationId);
   if (!latest) return null;
   const openAll = () => router.push(Routes.clinicPosts(organizationId) as never);
   return (
@@ -47,7 +49,9 @@ export function LatestPostCard({ organizationId }: { organizationId: string }) {
         bodyLines={4}
         maxImages={2}
         onOpen={() => router.push(Routes.clinicPost(organizationId, latest.id) as never)}
+        {...engage.cardProps(latest)}
       />
+      {engage.sheet}
     </View>
   );
 }

@@ -216,56 +216,65 @@ export default function AccountScreen() {
               padding: theme.spacing.lg,
               borderRadius: theme.radius.xl,
               backgroundColor: theme.colors.surface,
-              flexDirection: 'row',
-              alignItems: 'center',
-              columnGap: theme.spacing.lg,
+              rowGap: theme.spacing.md,
             }}
           >
-            <View>
-              <Avatar uri={user?.avatarUrl} name={name} size={AVATAR} />
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={t('changePhoto')}
-                disabled={uploadAvatar.isPending}
-                onPress={() => void changePhoto()}
-                style={{
-                  position: 'absolute',
-                  bottom: 0,
-                  insetInlineEnd: 0,
-                  width: 38,
-                  height: 38,
-                  borderRadius: 19,
-                  backgroundColor: theme.colors.primaryPressed,
-                  borderWidth: 3,
-                  borderColor: theme.colors.surface,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  opacity: uploadAvatar.isPending ? 0.6 : 1,
-                }}
-              >
-                <Icon name="camera" size="iconSm" color="onPrimary" />
-              </Pressable>
-            </View>
-            <View style={{ flex: 1, rowGap: theme.spacing.xs }}>
-              <Text variant="title" weight="bold" numberOfLines={2}>
-                {displayName}
-              </Text>
-              {user?.specialization ? (
-                <Text variant="bodyMedium" color="primary" numberOfLines={1}>
-                  {user.specialization}
+            {/* Photo pinned to the top inline-start corner (top-right in Arabic),
+                name / specialization / place beside it. */}
+            <View
+              style={{
+                flexDirection: 'row',
+                alignItems: 'flex-start',
+                columnGap: theme.spacing.lg,
+              }}
+            >
+              <View testID="profile-photo">
+                <Avatar uri={user?.avatarUrl} name={name} size={AVATAR} />
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={t('changePhoto')}
+                  disabled={uploadAvatar.isPending}
+                  onPress={() => void changePhoto()}
+                  style={{
+                    position: 'absolute',
+                    bottom: 0,
+                    insetInlineEnd: 0,
+                    width: 38,
+                    height: 38,
+                    borderRadius: 19,
+                    backgroundColor: theme.colors.primaryPressed,
+                    borderWidth: 3,
+                    borderColor: theme.colors.surface,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    opacity: uploadAvatar.isPending ? 0.6 : 1,
+                  }}
+                >
+                  <Icon name="camera" size="iconSm" color="onPrimary" />
+                </Pressable>
+              </View>
+              <View style={{ flex: 1, rowGap: theme.spacing.xs, paddingTop: theme.spacing.xs }}>
+                <Text variant="title" weight="bold" numberOfLines={2}>
+                  {displayName}
                 </Text>
-              ) : null}
-              {place ? (
-                <View style={{ flexDirection: 'row', alignItems: 'center', columnGap: 4 }}>
-                  <Icon name="location-outline" size="iconSm" color="primary" />
-                  <Text variant="body" numberOfLines={1} style={{ flexShrink: 1 }}>
-                    {place}
+                {user?.specialization ? (
+                  <Text variant="bodyMedium" color="primary" numberOfLines={1}>
+                    {user.specialization}
                   </Text>
-                </View>
-              ) : null}
-              {/* account ID + QR on one line; QR opens full screen */}
-              <AccountIdInline />
+                ) : null}
+                {place ? (
+                  <View style={{ flexDirection: 'row', alignItems: 'center', columnGap: 4 }}>
+                    <Icon name="location-outline" size="iconSm" color="primary" />
+                    <Text variant="body" numberOfLines={1} style={{ flexShrink: 1 }}>
+                      {place}
+                    </Text>
+                  </View>
+                ) : null}
+              </View>
             </View>
+            {/* Full-width ID row (QR · whole ID · copy) — never clipped by the
+                photo column; the QR opens full screen. */}
+            <AccountIdInline />
           </View>
 
           {/* contact row: phone · email · WhatsApp */}

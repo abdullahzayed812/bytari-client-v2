@@ -18,6 +18,7 @@ import type {
   ClinicClient,
   ClinicClientKind,
   ClinicClientListPage,
+  ManageFieldResult,
   CreateBreederInput,
   FarmLookupResult,
   MyFarm,
@@ -86,6 +87,9 @@ export const clinicClientsApi = {
     apiClient.post<ClinicClient>(`${base(organizationId)}/${clientId}/archive`),
   restore: (organizationId: string, clientId: string) =>
     apiClient.post<ClinicClient>(`${base(organizationId)}/${clientId}/restore`),
+  /** "إدارة الحقل": join the field's farm as VETERINARIAN (only while the owner allows it). */
+  manageField: (organizationId: string, clientId: string) =>
+    apiClient.post<ManageFieldResult>(`${base(organizationId)}/${clientId}/manage-field`),
   defaultSections: (organizationId: string, kind: ClinicClientKind) =>
     apiClient.get<SectionSetting[]>(`${base(organizationId)}/section-defaults`, { kind }),
   saveSections: (
@@ -120,6 +124,9 @@ export const myClinicRelationsApi = {
     apiClient.post<ClientRelation | null>(`/me/clinic-relations/${relationId}/respond`, { accept }),
   leave: (relationId: string) =>
     apiClient.post<ClientRelation>(`/me/clinic-relations/${relationId}/leave`),
+  /** FIELD owner: allow / withdraw "إدارة الحقل" for this clinic. */
+  setFieldManage: (relationId: string, allowed: boolean) =>
+    apiClient.put<ClientRelation>(`/me/clinic-relations/${relationId}/field-manage`, { allowed }),
 };
 
 type Meta = RecordPage<unknown>['meta'];

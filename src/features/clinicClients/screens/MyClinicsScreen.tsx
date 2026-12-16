@@ -1,17 +1,17 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RefreshControl, ScrollView, View } from 'react-native';
 
-import { Avatar, Badge, Card, Chip, Icon } from '@/components/content';
+import { Avatar, Badge, Chip, Icon } from '@/components/content';
 import { EmptyState, ErrorState, Loading } from '@/components/feedback';
 import { Row, SafeAreaScreen } from '@/components/layout';
-import { QrCode } from '@/components/media';
 import { AppHeader } from '@/components/navigation';
-import { Caption, Heading, Text } from '@/components/typography';
-import { Routes } from '@/constants/routes';
+import { Caption, Text } from '@/components/typography';
 import { useTheme } from '@/theme';
 
+import { OrgRelationCard } from '../components/OrgRelationCard';
+import { PublicIdQr } from '../components/PublicIdQr';
 import { fieldQrPayload } from '../fieldQr';
 import { useMyClinicRelations, useMyFarms } from '../hooks';
 import type { ClientRelation, ClinicClientKind } from '../types';
@@ -89,23 +89,22 @@ export default function MyClinicsScreen() {
         ) : null}
 
         {farm ? (
-          <Card variant="outlined" padding="lg">
-            <Row gap="lg">
-              <QrCode
-                value={fieldQrPayload(farm.publicCode)}
-                size={96}
-                accessibilityLabel={t('viewer.farmCodeTitle')}
-              />
-              <View style={{ flex: 1, rowGap: theme.spacing.xs }}>
-                <Caption>{t('viewer.farmCodeTitle')}</Caption>
-                <Heading level={3} selectable>
-                  {farm.publicCode}
-                </Heading>
-                <Text variant="bodyStrong">{farm.name}</Text>
-                <Caption>{t('viewer.farmCodeHint')}</Caption>
-              </View>
-            </Row>
-          </Card>
+          <View style={{ rowGap: theme.spacing.xs }}>
+            <Text variant="bodyStrong">{farm.name}</Text>
+            <PublicIdQr
+              variant="card"
+              code={farm.publicCode}
+              qrValue={fieldQrPayload(farm.publicCode)}
+              testID="my-clinics-field-id"
+              labels={{
+                title: t('viewer.farmCodeTitle'),
+                hint: t('viewer.farmCodeHint'),
+                copy: t('viewer.farmCodeCopy'),
+                copied: t('viewer.farmCodeCopied'),
+                qr: t('viewer.farmCodeQr'),
+              }}
+            />
+          </View>
         ) : null}
 
         {relations.isLoading && !noFarms ? <Loading /> : null}
@@ -129,15 +128,7 @@ export default function MyClinicsScreen() {
           ) : (
             <View style={{ rowGap: theme.spacing.sm }}>
               {linked.map((r) => (
-                <Card
-                  key={r.relationId}
-                  variant="outlined"
-                  padding="md"
-                  accessibilityLabel={r.clinic.name}
-                  onPress={() => router.push(Routes.myClinicRelation(r.relationId) as never)}
-                >
-                  <ClinicRow relation={r} chevron />
-                </Card>
+                <OrgRelationCard key={r.relationId} relation={r} />
               ))}
             </View>
           )
@@ -150,16 +141,7 @@ export default function MyClinicsScreen() {
             </Text>
             <Caption>{t('viewer.previousHint')}</Caption>
             {previous.map((r) => (
-              <Card
-                key={r.relationId}
-                variant="outlined"
-                padding="md"
-                style={{ opacity: 0.8 }}
-                accessibilityLabel={r.clinic.name}
-                onPress={() => router.push(Routes.myClinicRelation(r.relationId) as never)}
-              >
-                <ClinicRow relation={r} chevron previous />
-              </Card>
+              <OrgRelationCard key={r.relationId} relation={r} previous />
             ))}
           </View>
         ) : null}

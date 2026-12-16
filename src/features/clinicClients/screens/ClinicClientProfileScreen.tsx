@@ -32,6 +32,7 @@ import {
 } from '../components';
 import { ACCOUNT_SECTIONS, SALES_SECTIONS, clinicTiles } from '../constants';
 import { clinicClientErrorMessage } from '../errors';
+import { farmDetailRoute } from '../fieldQr';
 import { useClinicClient, useClinicClientMutations } from '../hooks';
 import { isRecordSection, recordAccess } from '../recordAccess';
 import type { ClinicClientSectionKey, ClinicClient } from '../types';
@@ -109,6 +110,18 @@ export default function ClinicClientProfileScreen() {
     else setContact(true);
   };
   const canResend = !archived || c.archiveReason !== 'CLINIC';
+  // "إدارة الحقل" — a current, linked field; the server decides (owner's switch,
+  // approved veterinarian) and joins the vet to the farm as VETERINARIAN.
+  const canOfferManage = c.kind === 'FIELD' && c.linkStatus === 'LINKED' && !archived && !!c.farm;
+  const manageField = () =>
+    m.manageField.mutate(c.id, {
+      onSuccess: (r) => {
+        if (!r.alreadyMember)
+          toast.show({ tone: 'success', message: t('profile.manageFieldJoined') });
+        router.push(farmDetailRoute(r.farmOrganizationId, r.species ?? c.farm?.species) as never);
+      },
+      onError: fail,
+    });
   const resend = () => {
     if (c.kind === 'FIELD' && c.farm) {
       m.requestFieldLink.mutate(
@@ -167,6 +180,23 @@ export default function ClinicClientProfileScreen() {
 
         {canManage ? (
           <View style={{ rowGap: theme.spacing.sm }}>
+            {canOfferManage ? (
+              <View style={{ rowGap: theme.spacing.xs }} testID="manage-field">
+                <Button
+                  variant="outline"
+                  leftIcon={c.fieldManageAllowed ? 'settings-outline' : 'lock-closed-outline'}
+                  label={t('profile.manageField')}
+                  loading={m.manageField.isPending}
+                  onPress={manageField}
+                  testID="manage-field-button"
+                />
+                {!c.fieldManageAllowed ? (
+                  <Caption style={{ textAlign: 'center' }}>
+                    {t('profile.manageFieldNotAllowed')}
+                  </Caption>
+                ) : null}
+              </View>
+            ) : null}
             {!archived ? (
               <>
                 <Button

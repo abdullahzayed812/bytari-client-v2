@@ -107,11 +107,6 @@ const orgTools: TranslationResources['orgTools'] = {
     pickItemPlaceholder: 'Choose the item',
     noItems:
       'No item has a reviewed dose. Edit a stock item or add a new one and record its leaflet data.',
-    needsWorkTitle: 'Items that need dose data ({{count}})',
-    needsWorkHint:
-      'These medical items are not in the calculator yet. Open the item, complete a regimen and tick the review box.',
-    noRules: 'No dose regimen recorded.',
-    completeCta: 'Complete',
     openStock: 'Open items & stock',
     itemLine: '{{batch}} · {{qty}} available',
     noBatch: 'No batch',

@@ -25,6 +25,8 @@ export function PostCard({
   bodyLines,
   maxImages,
   actions,
+  onToggleLike,
+  onOpenComments,
   testID,
 }: {
   post: ClinicPost;
@@ -40,6 +42,10 @@ export function PostCard({
     danger?: boolean;
     busy?: boolean;
   }[];
+  /** Public view: the "إعجاب" toggle (shown when given). */
+  onToggleLike?: () => void;
+  /** Public view: opens the comments sheet (shown when given). */
+  onOpenComments?: () => void;
   testID?: string;
 }) {
   const { t } = useTranslation('clinicDashboard');
@@ -113,10 +119,14 @@ export function PostCard({
         <View>{head}</View>
       )}
       <PostMediaGrid media={post.media} max={maxImages} />
+      {/* `.bp18-counts`: المشاهدات · الإعجابات · التعليقات */}
       <View
+        testID={testID ? `${testID}-counts` : undefined}
         style={{
           flexDirection: 'row',
+          flexWrap: 'wrap',
           justifyContent: 'space-between',
+          gap: 5,
           borderTopWidth: 1,
           borderTopColor: '#edf0ee',
           paddingTop: 9,
@@ -125,12 +135,49 @@ export function PostCard({
         <Text style={{ fontSize: 10, color: '#71867a' }}>
           {t('posts.views', { count: post.viewCount })}
         </Text>
+        <Text style={{ fontSize: 10, color: '#71867a' }}>
+          {t('posts.likes', { count: post.likeCount ?? 0 })}
+        </Text>
+        <Text style={{ fontSize: 10, color: '#71867a' }}>
+          {t('posts.comments', { count: post.commentCount ?? 0 })}
+        </Text>
         {post.media.length > 0 ? (
           <Text style={{ fontSize: 10, color: '#71867a' }}>
             {t('posts.attachments', { count: post.media.length })}
           </Text>
         ) : null}
       </View>
+      {onToggleLike || onOpenComments ? (
+        <View
+          style={{
+            flexDirection: 'row',
+            gap: 6,
+            borderTopWidth: 1,
+            borderTopColor: '#edf0ee',
+            paddingTop: 9,
+          }}
+        >
+          {onToggleLike ? (
+            <EngageButton
+              icon={post.likedByMe ? 'heart' : 'heart-outline'}
+              label={post.likedByMe ? t('posts.unlike') : t('posts.like')}
+              text={t('posts.like')}
+              active={post.likedByMe === true}
+              onPress={onToggleLike}
+              testID={`post-like-${post.id}`}
+            />
+          ) : null}
+          {onOpenComments ? (
+            <EngageButton
+              icon="chatbubble-outline"
+              label={t('posts.comment')}
+              text={t('posts.comment')}
+              onPress={onOpenComments}
+              testID={`post-comments-${post.id}`}
+            />
+          ) : null}
+        </View>
+      ) : null}
       {actions && actions.length > 0 ? (
         <View
           style={{
@@ -172,5 +219,50 @@ export function PostCard({
         </View>
       ) : null}
     </View>
+  );
+}
+
+/** `.bp18-actions button` look; red heart when the viewer liked the post. */
+function EngageButton({
+  icon,
+  label,
+  text,
+  active,
+  onPress,
+  testID,
+}: {
+  icon: IoniconName;
+  label: string;
+  text: string;
+  active?: boolean;
+  onPress: () => void;
+  testID: string;
+}) {
+  const color = active ? '#c43d5a' : '#087b58';
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ selected: active }}
+      onPress={onPress}
+      testID={testID}
+      style={({ pressed }) => ({
+        flex: 1,
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        columnGap: 4,
+        borderRadius: 8,
+        backgroundColor: active ? '#fdeef1' : '#f1f6f3',
+        paddingVertical: 9,
+        paddingHorizontal: 5,
+        opacity: pressed ? 0.7 : 1,
+      })}
+    >
+      <Ionicons name={icon} size={16} color={color} />
+      <Text weight="bold" style={{ fontSize: 11, color }}>
+        {text}
+      </Text>
+    </Pressable>
   );
 }

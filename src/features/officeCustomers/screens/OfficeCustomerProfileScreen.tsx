@@ -45,6 +45,7 @@ export default function OfficeCustomerProfileScreen() {
   const theme = useTheme();
   const { t } = useTranslation('clientAccounts');
   const { t: tc } = useTranslation('common');
+  const { t: tcc } = useTranslation('clinicClients');
   const toast = useToast();
   const { organizationId, clientId } = useLocalSearchParams<{
     organizationId: string;
@@ -170,6 +171,15 @@ export default function OfficeCustomerProfileScreen() {
                 label={t('customers.profile.edit')}
                 onPress={() => setEditing(true)}
                 testID="customer-edit"
+              />
+            ) : null}
+            {!archived ? (
+              <Button
+                variant="outline"
+                leftIcon="options-outline"
+                label={tcc('profile.customize')}
+                onPress={() => router.push(Routes.officeCustomerSettings(orgId, c.id) as never)}
+                testID="customer-customize"
               />
             ) : null}
             {!archived && (c.linkStatus === 'UNLINKED' || c.linkStatus === 'DECLINED') ? (

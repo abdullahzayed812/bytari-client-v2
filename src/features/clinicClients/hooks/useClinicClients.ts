@@ -24,6 +24,7 @@ import type {
   ClinicClientKind,
   ClinicClientListPage,
   CreateBreederInput,
+  ManageFieldResult,
   MyFarm,
   SectionSetting,
   SectionSettingsScope,
@@ -161,6 +162,11 @@ export function useClinicClientMutations(organizationId: string) {
     mutationFn: (clientId) => clinicClientsApi.restore(organizationId, clientId),
     onSuccess: done,
   });
+  const manageField = useMutation<ManageFieldResult, ApiError, string>({
+    mutationFn: (clientId) => clinicClientsApi.manageField(organizationId, clientId),
+    // The vet's farm list / capabilities change with the new membership.
+    onSuccess: () => void qc.invalidateQueries(),
+  });
   const saveSections = useMutation<
     SectionSetting[],
     ApiError,
@@ -187,6 +193,7 @@ export function useClinicClientMutations(organizationId: string) {
     cancelLink,
     archive,
     restore,
+    manageField,
     saveSections,
   };
 }
@@ -255,5 +262,14 @@ export function useMyClinicRelationMutations() {
     mutationFn: (relationId) => myClinicRelationsApi.leave(relationId),
     onSuccess: refresh,
   });
-  return { respond, leave };
+  const setFieldManage = useMutation<
+    ClientRelation,
+    ApiError,
+    { relationId: string; allowed: boolean }
+  >({
+    mutationFn: ({ relationId, allowed }) =>
+      myClinicRelationsApi.setFieldManage(relationId, allowed),
+    onSuccess: refresh,
+  });
+  return { respond, leave, setFieldManage };
 }

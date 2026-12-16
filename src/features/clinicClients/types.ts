@@ -72,6 +72,8 @@ export interface ClinicClient {
   /** Chat target (linked account / field owner) — only while LINKED. */
   contactUserId: string | null;
   farm: { id: string; name: string; publicCode: string; species: string | null } | null;
+  /** FIELD only: the farm owner allows this clinic's vets to manage the field ("إدارة الحقل"). */
+  fieldManageAllowed?: boolean;
   archivedAt: string | null;
   archiveReason: ClinicClientArchiveReason | null;
   sections: SectionSetting[];
@@ -142,10 +144,20 @@ export interface ClientRelation {
     type?: string;
   };
   farm: { id: string; name: string; publicCode: string } | null;
+  /** FIELD only — the owner's "allow the clinic to manage the field" switch. */
+  fieldManageAllowed?: boolean;
   sections: SectionSetting[];
   requestedAt: string | null;
   leftAt: string | null;
   previous: boolean;
+}
+
+/** `POST …/clinic-clients/:id/manage-field` — the vet is now (or already was) a farm member. */
+export interface ManageFieldResult {
+  farmOrganizationId: string;
+  species: string | null;
+  roleKey: string;
+  alreadyMember: boolean;
 }
 
 export interface MyFarm {
@@ -296,6 +308,8 @@ export interface ViewerSectionCounter {
   section: ClinicRecordSection;
   unread: number;
   due: number;
+  /** Records the viewer can see in the section (older servers omit it). */
+  total?: number;
 }
 
 export interface AttachmentLink {

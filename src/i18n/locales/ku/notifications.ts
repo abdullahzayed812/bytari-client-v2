@@ -429,6 +429,14 @@ const notifications: KuNamespace<'notifications'> = {
       title: 'تۆمارێکی نوێ لە کلینیکەوە',
       body: 'کلینیک تۆمارێکی نوێی لەگەڵت هاوبەش کرد.',
     },
+    CLINIC_FIELD_MANAGE_CHANGED: {
+      title: 'دەسەڵاتی بەڕێوەبردنی کێڵگە',
+      body: 'خاوەنی کێڵگە دەسەڵاتی کلینیکەکەتی بۆ بەڕێوەبردنی کێڵگە گۆڕی.',
+    },
+    ORGANIZATION_POST_COMMENTED: {
+      title: 'لێدوانێکی نوێ لەسەر پۆست',
+      body: 'بەکارهێنەرێک لێدوانی لەسەر پۆستی کلینیک نووسی.',
+    },
     CLINIC_CLIENT_LEFT: {
       title: 'جێهێشتنی کلینیک',
       body: 'بەخێوکەرێک یان کێڵگەیەک کلینیکەکەی جێهێشت.',

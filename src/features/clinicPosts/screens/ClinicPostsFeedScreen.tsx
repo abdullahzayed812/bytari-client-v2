@@ -9,6 +9,7 @@ import { Routes } from '@/constants/routes';
 import { useTheme } from '@/theme';
 
 import { PostCard } from '../components/PostCard';
+import { usePostEngagementUI } from '../components/usePostEngagementUI';
 import { usePublicClinicPosts } from '../hooks';
 
 /**
@@ -23,6 +24,7 @@ export default function ClinicPostsFeedScreen() {
   const orgId = organizationId ?? '';
   const q = usePublicClinicPosts(orgId);
   const name = q.posts[0]?.author.name;
+  const engage = usePostEngagementUI(orgId);
   return (
     <SafeAreaScreen>
       <AppHeader title={name ? t('posts.feedTitleOf', { name }) : t('posts.feedTitle')} showBack />
@@ -49,6 +51,7 @@ export default function ClinicPostsFeedScreen() {
             maxImages={4}
             testID={`feed-post-${item.id}`}
             onOpen={() => router.push(Routes.clinicPost(orgId, item.id) as never)}
+            {...engage.cardProps(item)}
           />
         )}
         ListEmptyComponent={
@@ -66,6 +69,7 @@ export default function ClinicPostsFeedScreen() {
           if (q.hasNextPage && !q.isFetchingNextPage) void q.fetchNextPage();
         }}
       />
+      {engage.sheet}
     </SafeAreaScreen>
   );
 }

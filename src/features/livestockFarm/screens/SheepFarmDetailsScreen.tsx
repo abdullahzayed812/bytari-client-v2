@@ -54,7 +54,6 @@ import {
 export default function SheepFarmDetailsScreen() {
   const theme = useTheme();
   const { t } = useTranslation('sheepCattleFarm');
-  const { t: tClinics } = useTranslation('clinicClients');
   const toast = useToast();
   const { isAdmin } = useCapabilities();
   const { organizationId } = useLocalSearchParams<{ organizationId: string }>();
@@ -360,14 +359,6 @@ export default function SheepFarmDetailsScreen() {
                   onPress={() => router.push(Routes.sheepFarmSection(orgId, s.key))}
                 />
               ))}
-              {/* V12 "عيادات الحقل" — owner only (the server re-checks ownership). */}
-              {caps.isOwner ? (
-                <FarmSectionCard
-                  icon="medkit-outline"
-                  label={tClinics('viewer.fieldTitle')}
-                  onPress={() => router.push(Routes.myClinics('FIELD', orgId) as never)}
-                />
-              ) : null}
             </View>
           </View>
         ) : null}
@@ -410,7 +401,8 @@ export default function SheepFarmDetailsScreen() {
             )}
           </View>
         ) : null}
-        {/* After the doctors & workers: the field ID + its linked clinics (owner only). */}
+        {/* After the doctors & workers: the field ID, its linked clinics, then the
+            "عيادات الحقل" card at the very bottom (owner only). */}
         {isApproved && caps.isOwner ? <FieldClinicsFooter farmId={orgId} /> : null}
       </ScrollView>
 

@@ -1,16 +1,14 @@
-import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
-import { Card } from '@/components/content';
 import { Row } from '@/components/layout';
 import { Caption, Text } from '@/components/typography';
-import { Routes } from '@/constants/routes';
 import { useTheme } from '@/theme';
 
 import { useMyClinicRelations } from '../hooks';
-import { ClinicRow } from '../screens/MyClinicsScreen';
 import type { ClientRelation, ClinicClientKind } from '../types';
+
+import { OrgRelationCard } from './OrgRelationCard';
 
 /** A relationship the user currently has: linked and not archived / left. */
 export function isCurrentRelation(r: ClientRelation): boolean {
@@ -22,8 +20,8 @@ export function isCurrentRelation(r: ClientRelation): boolean {
  * user (or one of their farms) as a breeder, field or customer. Rendered only
  * when at least one CURRENT relationship exists: an archived, left or
  * cancelled link drops out (the server marks it `previous`), and a clinic is
- * listed once however many relationship kinds it holds. Each row opens the
- * clinic's shared view.
+ * listed once however many relationship kinds it holds. Each one is the shared
+ * organization card (`OrgRelationCard`): shortcuts with counts + "إظهار المزيد".
  */
 export function LinkedClinicsCard({
   kinds,
@@ -66,16 +64,7 @@ export function LinkedClinicsCard({
         <Caption>{t('linkedCard.count', { count: current.length })}</Caption>
       </Row>
       {current.map((r) => (
-        <View key={r.relationId} testID={`linked-clinic-${r.clinic.id}`}>
-          <Card
-            variant="outlined"
-            padding="md"
-            accessibilityLabel={r.clinic.name}
-            onPress={() => router.push(Routes.myClinicRelation(r.relationId) as never)}
-          >
-            <ClinicRow relation={r} chevron />
-          </Card>
-        </View>
+        <OrgRelationCard key={r.relationId} relation={r} testID={`linked-clinic-${r.clinic.id}`} />
       ))}
     </View>
   );

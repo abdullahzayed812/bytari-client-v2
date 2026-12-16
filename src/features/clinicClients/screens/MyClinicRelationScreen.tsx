@@ -13,6 +13,7 @@ import {
   Loading,
   useToast,
 } from '@/components/feedback';
+import { Switch } from '@/components/forms';
 import { SafeAreaScreen } from '@/components/layout';
 import { AppHeader } from '@/components/navigation';
 import { Caption, Text } from '@/components/typography';
@@ -43,7 +44,7 @@ export default function MyClinicRelationScreen() {
   const toast = useToast();
   const { relationId } = useLocalSearchParams<{ relationId: string }>();
   const query = useMyClinicRelation(relationId);
-  const { leave } = useMyClinicRelationMutations();
+  const { leave, setFieldManage } = useMyClinicRelationMutations();
   const [contact, setContact] = useState(false);
   const [confirmLeave, setConfirmLeave] = useState(false);
   const current = query.data?.linkStatus === 'LINKED' && !query.data.previous;
@@ -153,6 +154,34 @@ export default function MyClinicRelationScreen() {
         </Card>
 
         {!isLinked ? <Alert tone="info" message={t('viewer.previousHint')} /> : null}
+
+        {/* FIELD owner only: let this clinic's vets join and manage the field. */}
+        {isLinked && r.kind === 'FIELD' ? (
+          <Card variant="outlined" padding="md">
+            <View style={{ rowGap: theme.spacing.xs }} testID="field-manage-switch">
+              <Switch
+                label={t('viewer.manageAllow')}
+                value={r.fieldManageAllowed === true}
+                disabled={setFieldManage.isPending}
+                onValueChange={(allowed) =>
+                  setFieldManage.mutate(
+                    { relationId: r.relationId, allowed },
+                    {
+                      onSuccess: () =>
+                        toast.show({
+                          tone: 'success',
+                          message: allowed ? t('viewer.manageAllowed') : t('viewer.manageRevoked'),
+                        }),
+                      onError: (e) =>
+                        toast.show({ tone: 'danger', message: clinicClientErrorMessage(e) }),
+                    },
+                  )
+                }
+              />
+              <Caption>{t('viewer.manageAllowHint')}</Caption>
+            </View>
+          </Card>
+        ) : null}
 
         {isLinked ? (
           tiles.length === 0 ? (
