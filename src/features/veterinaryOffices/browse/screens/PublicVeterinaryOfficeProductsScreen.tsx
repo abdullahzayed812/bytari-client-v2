@@ -1,13 +1,13 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FlatList, useWindowDimensions, View, type LayoutChangeEvent } from 'react-native';
+import { FlatList, View, type LayoutChangeEvent } from 'react-native';
 
 import { Button } from '@/components/actions';
 import { Chip, type IconName } from '@/components/content';
 import { Alert, EmptyState, ErrorState, Loading } from '@/components/feedback';
 import { SearchInput } from '@/components/forms';
-import { SafeAreaScreen } from '@/components/layout';
+import { SafeAreaScreen, useContentWidth } from '@/components/layout';
 import { AppHeader } from '@/components/navigation';
 import { BottomSheet } from '@/components/overlays';
 import { Caption, Label } from '@/components/typography';
@@ -72,7 +72,7 @@ export default function PublicVeterinaryOfficeProductsScreen() {
 
   // The grid's real width (a web/desktop shell can be narrower than the
   // window); the window is only the first-frame estimate.
-  const { width: windowWidth } = useWindowDimensions();
+  const windowWidth = useContentWidth();
   const [measuredWidth, setMeasuredWidth] = useState(0);
   const gridWidth = (measuredWidth || windowWidth) - theme.screenPadding * 2;
   const columns = officeProductColumns(gridWidth);

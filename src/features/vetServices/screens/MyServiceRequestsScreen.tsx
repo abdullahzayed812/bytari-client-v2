@@ -1,13 +1,13 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FlatList, RefreshControl, useWindowDimensions, View } from 'react-native';
+import { FlatList, RefreshControl, View } from 'react-native';
 
 import { Button } from '@/components/actions';
 import { Avatar, Card } from '@/components/content';
 import { EmptyState, ErrorState, Loading, useToast } from '@/components/feedback';
 import { SegmentedControl } from '@/components/forms';
-import { SafeAreaScreen } from '@/components/layout';
+import { SafeAreaScreen, useContentWidth } from '@/components/layout';
 import { AppHeader } from '@/components/navigation';
 import { Caption, Text } from '@/components/typography';
 import { Routes } from '@/constants/routes';
@@ -41,7 +41,7 @@ export default function MyServiceRequestsScreen() {
   const { t, i18n } = useTranslation('vetServices');
   const toast = useToast();
   const [tab, setTab] = useState<Tab>('sent');
-  const { width } = useWindowDimensions();
+  const width = useContentWidth();
   const columns = requestGridColumns(width);
 
   const sentQ = useMyListingRequests(undefined, { enabled: tab === 'sent' });

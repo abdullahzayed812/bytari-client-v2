@@ -6,7 +6,6 @@ import {
   Pressable,
   RefreshControl,
   ScrollView,
-  useWindowDimensions,
   View,
   type ViewToken,
 } from 'react-native';
@@ -15,7 +14,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '@/components/actions';
 import { Icon } from '@/components/content';
 import { EmptyState, ErrorState } from '@/components/feedback';
-import { Row, Section } from '@/components/layout';
+import { Row, Section, useContentWidth } from '@/components/layout';
 import { Heading, Text } from '@/components/typography';
 import { Routes } from '@/constants/routes';
 import { Advertisement, useAds } from '@/features/ads';
@@ -37,7 +36,7 @@ export default function PetsLandingScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const { t } = useTranslation('pets');
-  const { width } = useWindowDimensions();
+  const width = useContentWidth();
 
   const ads = useAds('PETS');
   const pets = usePets({ pageSize: 10 });

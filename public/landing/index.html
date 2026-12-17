@@ -125,9 +125,9 @@
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 <div class="flex items-center justify-between h-20">
 <!-- Logo (Right in RTL) -->
-<a class="flex items-center gap-3 group" href="#hero"><div class="w-12 h-12 rounded-2xl bg-white border border-brand-100 p-1 flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform duration-200 overflow-hidden"><img alt="شعار بيطري" class="w-full h-full object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBp6SiGpKE0vOA7eLEPLAP3wM6U5u3y477jF7iBLVBPxYrT6ILUT0O5J5P30YGJcg394WI12t8-JX_1MvG6RQPilonb8DZYpvh_KsgGAVg1Xk2n3Y2Y6jEIvYlSisGhtkuAPxBtbqe510OXWhMrAkw_H9esFxKdBg13y12q79mBk913bv3etU6MwN9HFwIuM52Accfx5yTf-xW_t266uCKnw_MRklCqRHSD_BpKD9DtSlOja8yAz_2k"/></div><div class="flex flex-col"><span class="text-2xl font-black text-brand-700 tracking-tight leading-tight">بيطري</span><span class="text-[11px] font-semibold text-slate-500 -mt-0.5">رعاية بيطرية متكاملة في مكان واحد</span></div></a>
-<!-- Desktop Navigation Links -->
-<nav class="hidden md:flex items-center gap-1 lg:gap-2">
+<a class="flex items-center gap-3 group" href="#hero"><div class="w-12 h-12 rounded-2xl bg-white border border-brand-100 p-1 flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform duration-200 overflow-hidden"><img alt="شعار بيطري" class="w-full h-full object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBp6SiGpKE0vOA7eLEPLAP3wM6U5u3y477jF7iBLVBPxYrT6ILUT0O5J5P30YGJcg394WI12t8-JX_1MvG6RQPilonb8DZYpvh_KsgGAVg1Xk2n3Y2Y6jEIvYlSisGhtkuAPxBtbqe510OXWhMrAkw_H9esFxKdBg13y12q79mBk913bv3etU6MwN9HFwIuM52Accfx5yTf-xW_t266uCKnw_MRklCqRHSD_BpKD9DtSlOja8yAz_2k"/></div><div class="flex flex-col"><span class="text-2xl font-black text-brand-700 tracking-tight leading-tight">بيطري</span><span class="xl:hidden 2xl:block text-[11px] font-semibold text-slate-500 -mt-0.5 whitespace-nowrap">رعاية بيطرية متكاملة في مكان واحد</span></div></a>
+<!-- Desktop Navigation Links (xl+: the 8 links + both buttons only fit from ~1280px; tablets use the menu) -->
+<nav class="hidden xl:flex items-center gap-0 2xl:gap-2 whitespace-nowrap [&>*]:px-3 2xl:[&>*]:px-4">
 <a class="px-4 py-2 text-sm font-bold text-brand-600 rounded-xl hover:bg-brand-50 transition-colors" href="#hero">الرئيسية</a>
 <a class="px-4 py-2 text-sm font-semibold text-slate-600 hover:text-brand-600 rounded-xl hover:bg-slate-50 transition-colors" href="#interfaces">واجهتا التطبيق</a>
 <a class="px-4 py-2 text-sm font-semibold text-slate-600 hover:text-brand-600 rounded-xl hover:bg-slate-50 transition-colors" href="#services">الخدمات</a>
@@ -139,7 +139,7 @@
 </nav>
 <!-- CTA & Actions (Left in RTL) -->
 <div class="flex items-center gap-3">
-<div class="hidden sm:flex items-center gap-2.5">
+<div class="hidden sm:flex items-center gap-2.5 whitespace-nowrap">
 <a class="px-4 py-2 text-sm font-bold text-slate-700 hover:text-brand-600 rounded-full border border-slate-200 hover:border-brand-500 hover:bg-brand-50/50 transition-all duration-200" href="/sign-in" rel="noopener noreferrer" target="_blank">
     تسجيل الدخول
   </a>
@@ -148,14 +148,14 @@
   </a>
 </div>
 <!-- Mobile Menu Button -->
-<button aria-label="القائمة" class="md:hidden p-2 rounded-xl text-slate-600 hover:bg-slate-100 transition-colors" id="mobileMenuBtn">
+<button aria-label="القائمة" class="xl:hidden p-2 rounded-xl text-slate-600 hover:bg-slate-100 transition-colors" id="mobileMenuBtn">
 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M4 6h16M4 12h16m-7 6h7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
 </button>
 </div>
 </div>
 </div>
 <!-- Mobile Menu dropdown -->
-<div class="hidden md:hidden border-t border-slate-100 bg-white px-4 pt-3 pb-6 space-y-2 shadow-lg" id="mobileMenu">
+<div class="hidden xl:hidden border-t border-slate-100 bg-white px-4 pt-3 pb-6 space-y-2 shadow-lg" id="mobileMenu">
 <a class="block px-4 py-2.5 rounded-lg text-sm font-bold text-brand-600 bg-brand-50" href="#hero">الرئيسية</a>
 <a class="block px-4 py-2.5 rounded-lg text-sm font-semibold text-slate-700 hover:bg-slate-50" href="#interfaces">واجهتا التطبيق</a>
 <a class="block px-4 py-2.5 rounded-lg text-sm font-semibold text-slate-700 hover:bg-slate-50" href="#services">الخدمات</a>

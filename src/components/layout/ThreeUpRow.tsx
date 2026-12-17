@@ -1,9 +1,11 @@
 import { useState, type ReactNode } from 'react';
-import { useWindowDimensions, View } from 'react-native';
+import { View } from 'react-native';
 
 import { useTheme } from '@/theme';
 
 import { Skeleton } from '../feedback/Skeleton';
+
+import { useContentWidth } from './responsive';
 
 const GAP = 8;
 export const THREE_UP_COUNT = 3;
@@ -30,7 +32,7 @@ export function ThreeUpRow<T>({
   skeletonHeight?: number;
 }) {
   const theme = useTheme();
-  const { width: windowWidth } = useWindowDimensions();
+  const windowWidth = useContentWidth();
   const [measured, setWidth] = useState(0);
   // Window width minus the gutters until measured (0 on the static web export).
   const width = measured || Math.max(0, windowWidth - theme.screenPadding * 2);

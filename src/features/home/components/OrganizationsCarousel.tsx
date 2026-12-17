@@ -4,12 +4,12 @@ import {
   Pressable,
   ScrollView,
   View,
-  useWindowDimensions,
   type LayoutChangeEvent,
   type NativeScrollEvent,
   type NativeSyntheticEvent,
 } from 'react-native';
 
+import { useContentWidth } from '@/components/layout';
 import { ClinicCard } from '@/features/organizations/components/ClinicCard';
 import type { PublicOrganization } from '@/features/organizations/types';
 import { isRTL } from '@/lib/rtl';
@@ -44,7 +44,7 @@ export function OrganizationsCarousel({
   const rtl = isRTL();
   const count = organizations.length;
 
-  const { width: windowWidth } = useWindowDimensions();
+  const windowWidth = useContentWidth();
   const [measured, setMeasured] = useState(0);
   // Window width (minus the screen gutters) until the strip is measured; the
   // static web export reports 0 there, so it simply renders after layout.

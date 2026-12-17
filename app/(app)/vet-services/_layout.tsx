@@ -1,16 +1,14 @@
-import { Stack } from 'expo-router';
+import { DashboardStack } from '@/components/layout';
 
-import { useTheme } from '@/theme';
+/** Data-entry / reading routes shown in the narrower form column on wide screens. */
+const FORM_ROUTES = [
+  'listings/new',
+  'requests/new',
+  'listings/[listingId]/request',
+  'requests/[requestId]/offer',
+] as const;
 
 /** Veterinary Services stack — hub → listings / requests / my services / deals. */
 export default function VetServicesLayout() {
-  const theme = useTheme();
-  return (
-    <Stack
-      screenOptions={{
-        headerShown: false,
-        contentStyle: { backgroundColor: theme.colors.background },
-      }}
-    />
-  );
+  return <DashboardStack formRoutes={FORM_ROUTES} />;
 }

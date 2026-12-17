@@ -1,5 +1,7 @@
 import { useCallback, useState } from 'react';
-import { useWindowDimensions, type LayoutChangeEvent } from 'react-native';
+import { type LayoutChangeEvent } from 'react-native';
+
+import { useContentWidth } from '@/components/layout';
 
 /**
  * Job lists ("عروض الوظائف" / "الباحثون عن عمل"): two columns when each card
@@ -7,7 +9,7 @@ import { useWindowDimensions, type LayoutChangeEvent } from 'react-native';
  * with `onLayout` (window width until then — 0 on the static web export).
  */
 export function useJobGridColumns(minCardWidth: number, gap: number, padding: number) {
-  const { width: windowWidth } = useWindowDimensions();
+  const windowWidth = useContentWidth();
   const [measured, setMeasured] = useState(0);
   const width = measured || windowWidth;
   const columns: 1 | 2 = width > 0 && (width - padding * 2 - gap) / 2 >= minCardWidth ? 2 : 1;

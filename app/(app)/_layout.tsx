@@ -1,6 +1,15 @@
 import { Stack } from 'expo-router';
 
-import { useTheme } from '@/theme';
+import { DashboardStack } from '@/components/layout';
+
+/**
+ * Wide-screen columns (see `DashboardStack`): every route renders in the
+ * centred dashboard column, except the admin Management Centre (its own
+ * full-width sidebar shell) and the reviews page (reading width). Route groups
+ * narrow their own forms further in their `_layout`.
+ */
+const FULL_WIDTH_ROUTES = ['admin'] as const;
+const FORM_ROUTES = ['organization-reviews/[organizationId]'] as const;
 
 /**
  * Authenticated area. Sub-groups:
@@ -21,14 +30,8 @@ import { useTheme } from '@/theme';
  * The auth gate itself is `AuthRedirector` in the root layout.
  */
 export default function AppLayout() {
-  const theme = useTheme();
   return (
-    <Stack
-      screenOptions={{
-        headerShown: false,
-        contentStyle: { backgroundColor: theme.colors.background },
-      }}
-    >
+    <DashboardStack fullWidthRoutes={FULL_WIDTH_ROUTES} formRoutes={FORM_ROUTES}>
       <Stack.Screen name="(tabs)" />
       <Stack.Screen name="pets" />
       <Stack.Screen name="poultry" />
@@ -42,6 +45,6 @@ export default function AppLayout() {
       <Stack.Screen name="chat" />
       <Stack.Screen name="admin" />
       <Stack.Screen name="showcase" options={{ presentation: 'card' }} />
-    </Stack>
+    </DashboardStack>
   );
 }

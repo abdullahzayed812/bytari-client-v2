@@ -1,19 +1,12 @@
 import { router } from 'expo-router';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  FlatList,
-  Pressable,
-  RefreshControl,
-  ScrollView,
-  useWindowDimensions,
-  View,
-} from 'react-native';
+import { FlatList, Pressable, RefreshControl, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/content';
 import { EmptyState, ErrorState } from '@/components/feedback';
-import { THREE_UP_COUNT, Section } from '@/components/layout';
+import { Section, THREE_UP_COUNT, useContentWidth } from '@/components/layout';
 import { Heading, Text } from '@/components/typography';
 import { Routes } from '@/constants/routes';
 import { Advertisement } from '@/features/ads';
@@ -35,7 +28,7 @@ export default function PoultryFarmsLandingScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const { t } = useTranslation('poultry');
-  const { width } = useWindowDimensions();
+  const width = useContentWidth();
 
   const farms = usePoultryFarms();
   const farmPreview = farms.farms.slice(0, 3);

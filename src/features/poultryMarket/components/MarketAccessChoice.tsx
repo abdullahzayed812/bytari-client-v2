@@ -1,9 +1,10 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, useWindowDimensions, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { Icon, type IconName } from '@/components/content';
+import { useContentWidth } from '@/components/layout';
 import { Text } from '@/components/typography';
 import { useTheme } from '@/theme';
 import type { ColorTokens } from '@/theme/colors';
@@ -189,7 +190,7 @@ export function MarketAccessChoice({
 }: MarketAccessChoiceProps) {
   const theme = useTheme();
   const { t } = useTranslation('poultryMarket');
-  const { width } = useWindowDimensions();
+  const width = useContentWidth();
   const stacked = width < STACK_BELOW;
 
   const farmFeatures = FARM_FEATURES.map((f) => ({

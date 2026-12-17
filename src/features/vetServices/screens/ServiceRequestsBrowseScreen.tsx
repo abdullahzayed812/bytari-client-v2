@@ -1,13 +1,13 @@
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FlatList, RefreshControl, useWindowDimensions, View } from 'react-native';
+import { FlatList, RefreshControl, View } from 'react-native';
 
 import { IconButton } from '@/components/actions';
 import { Chip } from '@/components/content';
 import { EmptyState, ErrorState, Loading } from '@/components/feedback';
 import { SearchInput } from '@/components/forms';
-import { SafeAreaScreen } from '@/components/layout';
+import { SafeAreaScreen, useContentWidth } from '@/components/layout';
 import { AppHeader } from '@/components/navigation';
 import { Caption } from '@/components/typography';
 import { Routes } from '@/constants/routes';
@@ -35,7 +35,7 @@ export default function ServiceRequestsBrowseScreen() {
   const { t } = useTranslation('vetServices');
   const { user } = useAuth();
   const caps = useCapabilities();
-  const { width } = useWindowDimensions();
+  const width = useContentWidth();
   const columns = requestGridColumns(width);
 
   const [scope, setScope] = useState<MineScope>('all');

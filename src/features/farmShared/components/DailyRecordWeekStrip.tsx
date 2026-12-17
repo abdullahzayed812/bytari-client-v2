@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, ScrollView, View, useWindowDimensions } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 
 import { Icon } from '@/components/content';
+import { useContentWidth } from '@/components/layout';
 import { Caption, Text } from '@/components/typography';
 import { useTheme } from '@/theme';
 
@@ -47,7 +48,7 @@ export function DailyRecordWeekStrip<R extends WeekStripRecord>({
 }: DailyRecordWeekStripProps<R>) {
   const theme = useTheme();
   const { t } = useTranslation('farm');
-  const { width } = useWindowDimensions();
+  const width = useContentWidth();
   // ~1.15 cards per screen on phones (a peek of the next day), 2 on wide screens.
   const cardWidth = Math.min(
     340,

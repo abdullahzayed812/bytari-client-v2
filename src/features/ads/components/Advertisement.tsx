@@ -3,9 +3,10 @@ import * as Linking from 'expo-linking';
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FlatList, Pressable, useWindowDimensions, View, type ViewToken } from 'react-native';
+import { FlatList, Pressable, View, type ViewToken } from 'react-native';
 
 import { Icon } from '@/components/content';
+import { useContentWidth } from '@/components/layout';
 import { Text } from '@/components/typography';
 import { isRTL } from '@/lib/rtl';
 import { useTheme } from '@/theme';
@@ -15,6 +16,13 @@ import { AD_IMAGE_SIZE, type AdPlacement, type AdSlide } from '../types';
 
 const CARD_ASPECT_RATIO = AD_IMAGE_SIZE.width / AD_IMAGE_SIZE.height;
 const AUTO_SLIDE_INTERVAL_MS = 5000;
+/**
+ * Widest a slide gets (px). Phones are narrower, so it only matters on tablets
+ * and desktop, where a full-column 16:9 banner would fill the whole first
+ * screen; the slide keeps its aspect ratio (the image is never cropped) and
+ * is centred.
+ */
+const AD_MAX_WIDTH = 760;
 
 interface AdvertisementProps {
   /** The screen this slot belongs to. The backend decides what (and how) to render. */
@@ -35,18 +43,23 @@ interface AdvertisementProps {
  */
 export function Advertisement({ placement }: AdvertisementProps) {
   const theme = useTheme();
-  const { width } = useWindowDimensions();
+  const width = useContentWidth();
   const { data: campaigns } = useAds(placement);
 
   const slides: AdSlide[] = campaigns?.flatMap((c) => c.slides) ?? [];
   if (slides.length === 0) return null;
 
-  const cardWidth = width - theme.screenPadding * 2;
+  const cardWidth = Math.min(width - theme.screenPadding * 2, AD_MAX_WIDTH);
 
-  if (slides.length === 1) {
-    return <SlideView slide={slides[0]!} width={cardWidth} />;
-  }
-  return <AdCarousel slides={slides} cardWidth={cardWidth} />;
+  return (
+    <View style={{ width: cardWidth, alignSelf: 'center' }}>
+      {slides.length === 1 ? (
+        <SlideView slide={slides[0]!} width={cardWidth} />
+      ) : (
+        <AdCarousel slides={slides} cardWidth={cardWidth} />
+      )}
+    </View>
+  );
 }
 
 function onPressCta(url: string): void {

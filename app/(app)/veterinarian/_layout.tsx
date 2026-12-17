@@ -1,16 +1,9 @@
-import { Stack } from 'expo-router';
+import { DashboardStack } from '@/components/layout';
 
-import { useTheme } from '@/theme';
+/** Data-entry / reading routes shown in the narrower form column on wide screens. */
+const FORM_ROUTES = ['apply', 'join-farm'] as const;
 
 /** Veterinarian stack: Veterinarian Home → apply (re-apply). */
 export default function VeterinarianLayout() {
-  const theme = useTheme();
-  return (
-    <Stack
-      screenOptions={{
-        headerShown: false,
-        contentStyle: { backgroundColor: theme.colors.background },
-      }}
-    />
-  );
+  return <DashboardStack formRoutes={FORM_ROUTES} />;
 }

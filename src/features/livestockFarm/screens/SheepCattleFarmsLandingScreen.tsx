@@ -1,18 +1,11 @@
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import {
-  FlatList,
-  Pressable,
-  RefreshControl,
-  ScrollView,
-  useWindowDimensions,
-  View,
-} from 'react-native';
+import { FlatList, Pressable, RefreshControl, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/content';
 import { EmptyState, ErrorState } from '@/components/feedback';
-import { THREE_UP_COUNT, Section } from '@/components/layout';
+import { Section, THREE_UP_COUNT, useContentWidth } from '@/components/layout';
 import { Heading, Text } from '@/components/typography';
 import { Routes } from '@/constants/routes';
 import { Advertisement } from '@/features/ads';
@@ -74,7 +67,7 @@ export default function SheepCattleFarmsLandingScreen() {
   const farms = useMyFarms(['SHEEP', 'CATTLE']);
   const farmPreview = farms.farms.slice(0, 3);
   // Same sizing as the poultry landing — a peek of the next card, never wider than the screen.
-  const { width: windowWidth } = useWindowDimensions();
+  const windowWidth = useContentWidth();
   const farmWidth = Math.min(320, (windowWidth - theme.screenPadding * 2) * 0.86);
   // Sheep + cattle feeds only (additional corrections §11).
   // Same query keys as the three-card previews below — pull-to-refresh refetches them.

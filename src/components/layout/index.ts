@@ -14,5 +14,7 @@ export {
   DashboardStack,
   contentFrame,
   fitColumns,
+  useContentWidth,
   useResponsiveGrid,
+  type ContentFrameKind,
 } from './responsive';

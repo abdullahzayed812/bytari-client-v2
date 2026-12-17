@@ -1,7 +1,6 @@
 import { Image } from 'expo-image';
 import { useCallback, useState } from 'react';
 import {
-  Dimensions,
   Pressable,
   ScrollView,
   View,
@@ -10,13 +9,13 @@ import {
 } from 'react-native';
 
 import { Icon } from '@/components/content';
+import { useContentWidth } from '@/components/layout';
 import { ImageViewer } from '@/components/media';
 import { BackButton } from '@/components/navigation';
 import { physicalLeft } from '@/lib/rtl';
 import { useTheme } from '@/theme';
 
 const HEIGHT = 260;
-const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
 export interface ImageCarouselProps {
   images: string[];
@@ -38,11 +37,18 @@ export function ImageCarousel({ images, enableViewer = true }: ImageCarouselProp
   const theme = useTheme();
   const [activeIndex, setActiveIndex] = useState(0);
   const [viewerIndex, setViewerIndex] = useState<number | null>(null);
+  // Full-bleed across the screen's content column (the whole window on a
+  // phone; the centred column on tablets / desktop). Read per render — a
+  // module-level `Dimensions.get` froze the first window size.
+  const slideWidth = useContentWidth();
 
-  const onScroll = useCallback((e: NativeSyntheticEvent<NativeScrollEvent>) => {
-    const index = Math.round(e.nativeEvent.contentOffset.x / SCREEN_WIDTH);
-    setActiveIndex(index);
-  }, []);
+  const onScroll = useCallback(
+    (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+      const index = Math.round(e.nativeEvent.contentOffset.x / slideWidth);
+      setActiveIndex(index);
+    },
+    [slideWidth],
+  );
 
   return (
     <View style={{ height: HEIGHT, backgroundColor: theme.colors.surfaceMuted }}>
@@ -63,7 +69,7 @@ export function ImageCarousel({ images, enableViewer = true }: ImageCarouselProp
             >
               <Image
                 source={uri}
-                style={{ width: SCREEN_WIDTH, height: HEIGHT }}
+                style={{ width: slideWidth, height: HEIGHT }}
                 contentFit="cover"
                 accessibilityIgnoresInvertColors
               />

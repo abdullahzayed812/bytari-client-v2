@@ -1,16 +1,6 @@
-import { Stack } from 'expo-router';
+import { DashboardStack } from '@/components/layout';
 
-import { useTheme } from '@/theme';
-
+/** Sign-in / registration: one short centred card column on tablets and desktop. */
 export default function AuthLayout() {
-  const theme = useTheme();
-  return (
-    <Stack
-      screenOptions={{
-        headerShown: false,
-        contentStyle: { backgroundColor: theme.colors.background },
-        animation: 'fade',
-      }}
-    />
-  );
+  return <DashboardStack defaultKind="auth" screenOptions={{ animation: 'fade' }} />;
 }

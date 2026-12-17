@@ -1,12 +1,12 @@
 import { router, type Href } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Linking, Pressable, useWindowDimensions, View } from 'react-native';
+import { Linking, Pressable, View } from 'react-native';
 
 import { Button } from '@/components/actions';
 import { Avatar, Card, Icon, type IconName } from '@/components/content';
 import { ConfirmationDialog, useToast } from '@/components/feedback';
-import { ScrollScreen } from '@/components/layout';
+import { ScrollScreen, useContentWidth } from '@/components/layout';
 import { Caption, Text } from '@/components/typography';
 import { Routes } from '@/constants/routes';
 import { useLogoutMutation } from '@/features/auth';
@@ -50,7 +50,7 @@ export default function AccountScreen() {
   const logout = useLogoutMutation();
   const uploadAvatar = useUploadMyAvatar();
   const [confirmLogout, setConfirmLogout] = useState(false);
-  const { width } = useWindowDimensions();
+  const width = useContentWidth();
 
   const isVet = caps.isApprovedVeterinarian;
   const vetMode = mode.isVeterinarianMode;

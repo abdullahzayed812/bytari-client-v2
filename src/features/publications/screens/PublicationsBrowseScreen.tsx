@@ -1,11 +1,11 @@
 import { router, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FlatList, Pressable, RefreshControl, View, useWindowDimensions } from 'react-native';
+import { FlatList, Pressable, RefreshControl, View } from 'react-native';
 
 import { Chip, Icon } from '@/components/content';
 import { EmptyState, ErrorState, Loading } from '@/components/feedback';
-import { SafeAreaScreen } from '@/components/layout';
+import { SafeAreaScreen, useContentWidth } from '@/components/layout';
 import { BackButton } from '@/components/navigation';
 import { Caption, Heading, Text } from '@/components/typography';
 import { Routes } from '@/constants/routes';
@@ -33,7 +33,7 @@ type Scope = 'all' | 'mine' | 'requests';
  */
 export default function PublicationsBrowseScreen() {
   const theme = useTheme();
-  const { width } = useWindowDimensions();
+  const width = useContentWidth();
   const { t } = useTranslation('publications');
   const { kind: kindSlug } = useLocalSearchParams<{ kind: string }>();
   const kind = publicationKindFromSlug(kindSlug);

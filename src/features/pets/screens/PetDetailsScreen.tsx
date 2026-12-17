@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useRef, useState, type ComponentProps } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Modal as RNModal, Pressable, View } from 'react-native';
+import { Modal as RNModal, Pressable, ScrollView, View } from 'react-native';
 
 import { Button } from '@/components/actions';
 import { Card } from '@/components/content';
@@ -411,81 +411,90 @@ export default function PetDetailsScreen() {
       ) : null}
 
       {/* --- Tabs --- */}
+      {/* Spread evenly when they fit; on a narrow phone (4 tabs at 320px) the
+          strip scrolls sideways instead of pushing the last tab off-screen. */}
       <View
-        accessibilityRole="tablist"
         style={{
           marginTop: 8,
-          flexDirection: 'row',
-          justifyContent: 'space-around',
           borderBottomWidth: 1,
           borderBottomColor: theme.scheme === 'dark' ? theme.colors.border : C.border,
-          paddingHorizontal: 8,
         }}
       >
-        {tabs.map((it) => {
-          const active = tab === it.key;
-          const badge = it.badge > 0 ? t('detail.newCount', { count: it.badge }) : null;
-          return (
-            <Pressable
-              key={it.key}
-              accessibilityRole="tab"
-              accessibilityState={{ selected: active }}
-              accessibilityLabel={badge ? `${it.label}، ${badge}` : it.label}
-              onPress={() => setTab(it.key)}
-              style={{
-                paddingVertical: 12,
-                paddingHorizontal: 12,
-                flexDirection: 'row',
-                columnGap: 4,
-              }}
-            >
-              <Text
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          accessibilityRole="tablist"
+          contentContainerStyle={{
+            flexGrow: 1,
+            justifyContent: 'space-around',
+            paddingHorizontal: 8,
+          }}
+        >
+          {tabs.map((it) => {
+            const active = tab === it.key;
+            const badge = it.badge > 0 ? t('detail.newCount', { count: it.badge }) : null;
+            return (
+              <Pressable
+                key={it.key}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: active }}
+                accessibilityLabel={badge ? `${it.label}، ${badge}` : it.label}
+                onPress={() => setTab(it.key)}
                 style={{
-                  fontSize: 15,
-                  fontWeight: active ? '700' : '600',
-                  color: active
-                    ? C.green
-                    : theme.scheme === 'dark'
-                      ? theme.colors.textSecondary
-                      : C.tabIdle,
+                  paddingVertical: 12,
+                  paddingHorizontal: 12,
+                  flexDirection: 'row',
+                  columnGap: 4,
                 }}
               >
-                {it.label}
-              </Text>
-              {badge ? (
-                <View
+                <Text
                   style={{
-                    minWidth: 18,
-                    height: 18,
-                    borderRadius: 9,
-                    paddingHorizontal: 4,
-                    backgroundColor: C.red,
-                    alignItems: 'center',
-                    justifyContent: 'center',
+                    fontSize: 15,
+                    fontWeight: active ? '700' : '600',
+                    color: active
+                      ? C.green
+                      : theme.scheme === 'dark'
+                        ? theme.colors.textSecondary
+                        : C.tabIdle,
                   }}
                 >
-                  <Text style={{ fontSize: 11, fontWeight: '700', color: '#FFFFFF' }}>
-                    {it.badge}
-                  </Text>
-                </View>
-              ) : null}
-              {active ? (
-                <View
-                  style={{
-                    position: 'absolute',
-                    bottom: -1,
-                    left: 0,
-                    right: 0,
-                    height: 2.5,
-                    backgroundColor: C.green,
-                    borderTopLeftRadius: 999,
-                    borderTopRightRadius: 999,
-                  }}
-                />
-              ) : null}
-            </Pressable>
-          );
-        })}
+                  {it.label}
+                </Text>
+                {badge ? (
+                  <View
+                    style={{
+                      minWidth: 18,
+                      height: 18,
+                      borderRadius: 9,
+                      paddingHorizontal: 4,
+                      backgroundColor: C.red,
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                  >
+                    <Text style={{ fontSize: 11, fontWeight: '700', color: '#FFFFFF' }}>
+                      {it.badge}
+                    </Text>
+                  </View>
+                ) : null}
+                {active ? (
+                  <View
+                    style={{
+                      position: 'absolute',
+                      bottom: 0,
+                      left: 0,
+                      right: 0,
+                      height: 2.5,
+                      backgroundColor: C.green,
+                      borderTopLeftRadius: 999,
+                      borderTopRightRadius: 999,
+                    }}
+                  />
+                ) : null}
+              </Pressable>
+            );
+          })}
+        </ScrollView>
       </View>
 
       <View style={{ paddingHorizontal: 20, paddingTop: 16, paddingBottom: 24 }}>

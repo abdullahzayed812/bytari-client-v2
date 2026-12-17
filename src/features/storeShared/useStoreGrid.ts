@@ -1,5 +1,7 @@
 import { useCallback, useState } from 'react';
-import { useWindowDimensions, type LayoutChangeEvent } from 'react-native';
+import { type LayoutChangeEvent } from 'react-native';
+
+import { useContentWidth } from '@/components/layout';
 
 /**
  * Responsive product grid of the store references: 3 compact cards per row on
@@ -10,7 +12,7 @@ import { useWindowDimensions, type LayoutChangeEvent } from 'react-native';
 export function useStoreGrid(opts: { gap?: number; padding?: number } = {}) {
   const gap = opts.gap ?? 8;
   const padding = opts.padding ?? 12;
-  const { width: windowWidth } = useWindowDimensions();
+  const windowWidth = useContentWidth();
   const [measured, setMeasured] = useState(0);
   const width = measured || windowWidth;
 
