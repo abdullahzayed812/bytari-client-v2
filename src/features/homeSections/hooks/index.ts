@@ -10,3 +10,9 @@ export {
   useFeaturedOrganizationMutations,
   useFeaturedOrganizations,
 } from './useFeaturedOrganizations';
+export {
+  useAdminSectionVisibility,
+  useIsSectionHidden,
+  useSectionVisibility,
+  useUpdateSectionVisibility,
+} from './useSectionVisibility';

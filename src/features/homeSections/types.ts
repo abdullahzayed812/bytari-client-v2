@@ -90,3 +90,11 @@ export type UpdateFeaturedOrganizationInput = Partial<
 
 /** Square crop exported at a fixed size — the cards render it in a square tile. */
 export const HOME_SECTION_IMAGE_SIZE = { width: 512, height: 512 } as const;
+
+/**
+ * `GET /home-sections/visibility` — admin on/off switches for Sections-page
+ * sections (effective values: an unsaved switch is its default, `true`).
+ */
+export interface SectionVisibility {
+  veterinarySyndicateSectionEnabled: boolean;
+}

@@ -266,6 +266,7 @@ export const en: TranslationResources = {
     accountInactive: 'This account is suspended or deactivated. Contact support.',
     emailVerificationRequired: 'You need to verify your email first.',
     veterinarianPendingApproval: 'Your veterinarian account is awaiting admin approval.',
+    syndicateSectionDisabled: 'The Veterinary Syndicate section is not available right now.',
     organizationNotActive:
       'This organization is not active right now (under review or suspended) and cannot be managed.',
     organizationSubscriptionExpired:
@@ -7992,7 +7993,7 @@ export const en: TranslationResources = {
         },
         homeSections: {
           title: 'Home page section images',
-          subtitle: 'Upload and replace the images of the home page sections',
+          subtitle: 'Section images and the Syndicate section switch',
           unit: 'sections',
         },
         featuredOrganizations: {
@@ -8474,6 +8475,16 @@ export const en: TranslationResources = {
       hasImage: 'The uploaded image is shown on the home page.',
       noImage: 'No image — the default icon is shown.',
       removed: 'Image removed; the default icon is back.',
+      visibility: {
+        title: 'Section visibility',
+        syndicate: 'Show Veterinary Syndicate Section',
+        stateOn: 'On — the section appears on the Sections page.',
+        stateOff: 'Off — the section is hidden from the Sections page.',
+        saving: 'Saving…',
+        savedOn: 'The Veterinary Syndicate section is now shown.',
+        savedOff: 'The Veterinary Syndicate section is now hidden.',
+        hint: 'Hiding deletes nothing: syndicates, registrations and requests stay as they are, and the section comes back unchanged when re-enabled. While hidden, users cannot browse syndicates, register or send new requests.',
+      },
     },
     notificationVideos: {
       intro:

@@ -9,6 +9,7 @@ import type {
   FeaturedPlacement,
   HomeSectionImage,
   HomeSectionKey,
+  SectionVisibility,
   UpdateFeaturedOrganizationInput,
 } from '../types';
 
@@ -22,6 +23,20 @@ import type {
 export const homeSectionsApi = {
   list(): Promise<HomeSectionImage[]> {
     return apiClient.get<HomeSectionImage[]>('/home-sections');
+  },
+
+  /** Sections-page switches — any signed-in user (the Sections page reads it). */
+  visibility(): Promise<SectionVisibility> {
+    return apiClient.get<SectionVisibility>('/home-sections/visibility');
+  },
+
+  adminVisibility(): Promise<SectionVisibility> {
+    return apiClient.get<SectionVisibility>('/admin/home-sections/visibility');
+  },
+
+  /** `home_section.manage` (ADMIN); audited old → new server-side. */
+  updateVisibility(input: Partial<SectionVisibility>): Promise<SectionVisibility> {
+    return apiClient.patch<SectionVisibility>('/admin/home-sections/visibility', input);
   },
 
   adminList(): Promise<HomeSectionImage[]> {

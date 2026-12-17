@@ -1,0 +1,134 @@
+import VeterinarianCategoriesScreen from '@/features/hub/screens/VeterinarianCategoriesScreen';
+import { ApiError } from '@/services/api';
+import { fireEvent, renderWithProviders, screen, waitFor } from '@/test-utils/render';
+import { resetRouterMock, routerMock } from '@/test-utils/routerMock';
+
+import { homeSectionsApi } from '../api';
+import AdminHomeSectionsScreen from '../screens/AdminHomeSectionsScreen';
+import { HOME_SECTION_KEYS, type HomeSectionImage } from '../types';
+
+jest.mock('expo-router', () => require('@/test-utils/routerMock').expoRouter);
+jest.mock('expo-image', () => ({ Image: require('react-native').Image }));
+
+const SYNDICATE = 'نقابة الأطباء البيطريين';
+
+const sections: HomeSectionImage[] = HOME_SECTION_KEYS.map((key) => ({
+  key,
+  page: key.startsWith('VET_') ? 'VETERINARIAN_HOME' : 'PET_OWNER_HOME',
+  imageUrl: null,
+  updatedAt: null,
+}));
+
+const serverError = () =>
+  new ApiError({ status: 500, code: 'INTERNAL_ERROR', message: 'boom' } as never);
+
+describe('Sections page — Veterinary Syndicate visibility', () => {
+  const visibility = jest.spyOn(homeSectionsApi, 'visibility');
+
+  beforeEach(() => {
+    resetRouterMock();
+    visibility.mockReset();
+  });
+  afterAll(() => jest.restoreAllMocks());
+
+  it('enabled → the syndicate card is shown and opens the syndicates', async () => {
+    visibility.mockResolvedValue({ veterinarySyndicateSectionEnabled: true });
+    renderWithProviders(<VeterinarianCategoriesScreen />);
+    await waitFor(() => expect(visibility).toHaveBeenCalled());
+    fireEvent.press(await screen.findByText(SYNDICATE));
+    expect(routerMock.push).toHaveBeenCalledWith('/(app)/syndicates');
+  });
+
+  it('disabled → the card is hidden; every other section keeps its place', async () => {
+    visibility.mockResolvedValue({ veterinarySyndicateSectionEnabled: false });
+    renderWithProviders(<VeterinarianCategoriesScreen />);
+    await waitFor(() => expect(screen.queryByText(SYNDICATE)).toBeNull());
+    for (const label of ['استفسارات', 'المجلة البيطرية', 'المتجر', 'الإعدادات']) {
+      expect(screen.queryAllByText(label).length).toBeGreaterThan(0);
+    }
+  });
+
+  it('while loading, or when the read fails, the card stays (a failure is not "disabled")', async () => {
+    visibility.mockReturnValue(new Promise(() => {}));
+    const loading = renderWithProviders(<VeterinarianCategoriesScreen />);
+    expect(screen.getByText(SYNDICATE)).toBeTruthy();
+    loading.unmount();
+
+    visibility.mockRejectedValue(serverError());
+    renderWithProviders(<VeterinarianCategoriesScreen />);
+    await waitFor(() => expect(visibility).toHaveBeenCalled());
+    await new Promise((r) => setTimeout(r, 0));
+    expect(screen.getByText(SYNDICATE)).toBeTruthy();
+  });
+});
+
+describe('Admin — "إظهار قسم نقابة الأطباء البيطريين" switch', () => {
+  beforeEach(() => {
+    jest.spyOn(homeSectionsApi, 'adminList').mockResolvedValue(sections);
+  });
+  afterEach(() => jest.restoreAllMocks());
+
+  it('shows the saved status and disables the section (saving state, then confirmation)', async () => {
+    jest
+      .spyOn(homeSectionsApi, 'adminVisibility')
+      .mockResolvedValue({ veterinarySyndicateSectionEnabled: true });
+    let resolve!: (v: { veterinarySyndicateSectionEnabled: boolean }) => void;
+    const update = jest
+      .spyOn(homeSectionsApi, 'updateVisibility')
+      .mockReturnValue(new Promise((r) => (resolve = r)));
+
+    renderWithProviders(<AdminHomeSectionsScreen />);
+    expect(await screen.findByText('إظهار قسم نقابة الأطباء البيطريين')).toBeTruthy();
+    expect(screen.getByText('مُفعّل — يظهر القسم في صفحة الأقسام.')).toBeTruthy();
+
+    fireEvent(screen.getByTestId('toggle-syndicate-section'), 'valueChange', false);
+    await waitFor(() =>
+      expect(update).toHaveBeenCalledWith({ veterinarySyndicateSectionEnabled: false }),
+    );
+    expect(await screen.findByText('جارٍ الحفظ…')).toBeTruthy();
+
+    resolve({ veterinarySyndicateSectionEnabled: false });
+    expect(await screen.findByText('معطّل — القسم مخفي من صفحة الأقسام.')).toBeTruthy();
+    expect(await screen.findByText('تم إخفاء قسم نقابة الأطباء البيطريين.')).toBeTruthy();
+  });
+
+  it('re-enables a disabled section', async () => {
+    jest
+      .spyOn(homeSectionsApi, 'adminVisibility')
+      .mockResolvedValue({ veterinarySyndicateSectionEnabled: false });
+    const update = jest
+      .spyOn(homeSectionsApi, 'updateVisibility')
+      .mockResolvedValue({ veterinarySyndicateSectionEnabled: true });
+    renderWithProviders(<AdminHomeSectionsScreen />);
+    expect(await screen.findByText('معطّل — القسم مخفي من صفحة الأقسام.')).toBeTruthy();
+    fireEvent(screen.getByTestId('toggle-syndicate-section'), 'valueChange', true);
+    await waitFor(() =>
+      expect(update).toHaveBeenCalledWith({ veterinarySyndicateSectionEnabled: true }),
+    );
+    expect(await screen.findByText('تم إظهار قسم نقابة الأطباء البيطريين.')).toBeTruthy();
+  });
+
+  it('a failed save shows an error and keeps the saved status', async () => {
+    jest
+      .spyOn(homeSectionsApi, 'adminVisibility')
+      .mockResolvedValue({ veterinarySyndicateSectionEnabled: true });
+    const update = jest.spyOn(homeSectionsApi, 'updateVisibility').mockRejectedValue(serverError());
+    renderWithProviders(<AdminHomeSectionsScreen />);
+    await screen.findByText('إظهار قسم نقابة الأطباء البيطريين');
+    fireEvent(screen.getByTestId('toggle-syndicate-section'), 'valueChange', false);
+    await waitFor(() => expect(update).toHaveBeenCalled());
+    expect(await screen.findByText('حدثت مشكلة في الخادم. يرجى المحاولة بعد قليل.')).toBeTruthy();
+    await waitFor(() =>
+      expect(screen.getByText('مُفعّل — يظهر القسم في صفحة الأقسام.')).toBeTruthy(),
+    );
+    expect(screen.queryByText('تم إخفاء قسم نقابة الأطباء البيطريين.')).toBeNull();
+  });
+
+  it('a failed read shows the error state with retry, not a fake "off"', async () => {
+    jest.spyOn(homeSectionsApi, 'adminVisibility').mockRejectedValue(serverError());
+    renderWithProviders(<AdminHomeSectionsScreen />);
+    await waitFor(() => expect(homeSectionsApi.adminVisibility).toHaveBeenCalled());
+    expect(screen.queryByText('معطّل — القسم مخفي من صفحة الأقسام.')).toBeNull();
+    expect(screen.queryByTestId('toggle-syndicate-section')).toBeNull();
+  });
+});

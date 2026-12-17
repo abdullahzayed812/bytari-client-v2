@@ -20,6 +20,7 @@ const errors: KuNamespace<'errors'> = {
     'هەژمارەکەت وەک پزیشکی ڤێتێرنەری چاوەڕێی ڕەزامەندیی بەڕێوەبەرایەتییە.',
   organizationSubscriptionExpired:
     'بەشداریکردنی ئەم دامەزراوەیە بەسەرچووە. بۆ بەردەوامبوون لە بەڕێوەبردن نوێی بکەرەوە.',
+  syndicateSectionDisabled: 'بەشی سەندیکای پزیشکانی ڤێتێرنەری ئێستا بەردەست نییە.',
   invalidVerificationCode: 'ئەو کۆدەی نووسیوتە هەڵەیە.',
   verificationCodeExpired: 'ماوەی کۆدەکە بەسەرچوو. کۆدێکی نوێ داوا بکە.',
   tooManyVerificationAttempts: 'هەوڵی زۆر درا. کۆدێکی نوێ داوا بکە و دووبارە هەوڵبدەرەوە.',

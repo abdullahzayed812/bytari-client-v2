@@ -7,6 +7,7 @@ import { useToast } from '@/components/feedback';
 import { ScrollScreen, Section } from '@/components/layout';
 import { Caption, Text } from '@/components/typography';
 import { Routes } from '@/constants/routes';
+import { useIsSectionHidden } from '@/features/homeSections/hooks';
 import { useUnreadCount } from '@/features/notifications/hooks';
 import { useTheme } from '@/theme';
 import type { ColorTokens } from '@/theme/colors';
@@ -136,6 +137,10 @@ export default function VeterinarianCategoriesScreen() {
   const theme = useTheme();
   const toast = useToast();
   const { data: unread = 0 } = useUnreadCount();
+  // Admin switch "إظهار قسم نقابة الأطباء البيطريين": dropped only once the
+  // server confirms it is off (loading / a failed read keep it, see the hook).
+  const syndicateHidden = useIsSectionHidden('veterinarySyndicateSectionEnabled');
+  const categories = syndicateHidden ? CATEGORIES.filter((c) => c.key !== 'syndicate') : CATEGORIES;
 
   const open = (c: Category) => {
     if (c.route) router.push(c.route);
@@ -175,7 +180,7 @@ export default function VeterinarianCategoriesScreen() {
 
       <Section spacing="xl">
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.md }}>
-          {CATEGORIES.map((c) => {
+          {categories.map((c) => {
             const tone = TONES[c.tone];
             const label = t(`vetCategories.items.${c.key}`);
             return (
@@ -209,8 +214,10 @@ export default function VeterinarianCategoriesScreen() {
                 >
                   <Icon name={c.icon} size="iconLg" color={tone.accent} />
                 </View>
-                <View style={{ rowGap: 2, alignItems: 'center' }}>
-                  <Text variant="bodyStrong" numberOfLines={1} style={{ textAlign: 'center' }}>
+                {/* Stretched so a long label (English on a 320px phone) wraps
+                    inside the tile instead of spilling past its edges. */}
+                <View style={{ rowGap: 2, alignItems: 'center', alignSelf: 'stretch' }}>
+                  <Text variant="bodyStrong" numberOfLines={2} style={{ textAlign: 'center' }}>
                     {label}
                   </Text>
                   <Caption numberOfLines={2} style={{ textAlign: 'center' }}>

@@ -33,6 +33,8 @@ export function apiErrorMessage(error: unknown): string {
       return t('organizationSubscriptionExpired');
     case ApiErrorCode.ORGANIZATION_NOT_ACTIVE:
       return t('organizationNotActive');
+    case ApiErrorCode.SYNDICATE_SECTION_DISABLED:
+      return t('syndicateSectionDisabled');
     case ApiErrorCode.USER_BLOCKED:
       return t('userBlocked');
     case ApiErrorCode.FORBIDDEN:
