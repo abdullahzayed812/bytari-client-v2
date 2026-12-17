@@ -190,7 +190,13 @@ export default function MyClinicRelationScreen() {
           ) : (
             <View style={{ rowGap: theme.spacing.sm }}>
               <Text variant="bodyStrong">{t('profile.allSections')}</Text>
-              <DashGrid minColumns={4} maxColumns={8} minCell={120} gap={theme.spacing.sm}>
+              <DashGrid
+                minColumns={4}
+                maxColumns={8}
+                minCell={120}
+                gap={theme.spacing.sm}
+                fitLabels={{ labels: tiles.map((s) => t(`sections.${s.key}`)), compact: true }}
+              >
                 {tiles.map((s) => (
                   <SectionTile
                     key={s.key}

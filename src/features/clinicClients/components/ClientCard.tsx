@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
 
 import { Avatar, Card, Icon } from '@/components/content';
+import { DashGrid } from '@/components/designKit';
 import { Row } from '@/components/layout';
 import { Caption, Text } from '@/components/typography';
 import { useTheme } from '@/theme';
@@ -94,16 +95,19 @@ export function ClientCard({
       {expanded ? (
         <View style={{ marginTop: theme.spacing.md, rowGap: theme.spacing.md }}>
           {tiles.length > 0 ? (
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.sm }}>
+            // ≤4 shortcut slots in one row; fewer per row only when a label's
+            // longest word would otherwise break mid-word (narrow phones).
+            <DashGrid
+              minColumns={4}
+              maxColumns={4}
+              minCell={1}
+              gap={theme.spacing.sm}
+              fitLabels={{ labels: tiles.map((s) => t(`sections.${s.key}`)), compact: true }}
+            >
               {tiles.map((s) => (
-                <SectionTile
-                  key={s.key}
-                  sectionKey={s.key}
-                  minWidth="22%"
-                  onPress={() => onSection(s.key)}
-                />
+                <SectionTile key={s.key} sectionKey={s.key} onPress={() => onSection(s.key)} />
               ))}
-            </View>
+            </DashGrid>
           ) : null}
           <Pressable
             accessibilityRole="button"

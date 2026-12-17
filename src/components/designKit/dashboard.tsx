@@ -6,6 +6,8 @@ import {
   createContext,
   Fragment,
   isValidElement,
+  useCallback,
+  useMemo,
   useContext,
   useState,
   type ComponentProps,
@@ -93,6 +95,7 @@ export function DashGrid({
   maxColumns = GRID_MAX_COLUMNS,
   minCell = GRID_MIN_CELL,
   gap = GRID_GAP,
+  fitLabels,
   testID,
 }: {
   children: ReactNode;
@@ -101,14 +104,26 @@ export function DashGrid({
   maxColumns?: number;
   minCell?: number;
   gap?: number;
+  /**
+   * The tiles' labels (and whether the tiles are `compact`): the grid then
+   * drops a column (below `minColumns`, never below 2) whenever the longest
+   * word would not fit a tile and break mid-word — e.g. "Appointments" in a
+   * 4-per-row grid on a 320px phone. Text size is never reduced.
+   */
+  fitLabels?: { labels: readonly string[]; compact?: boolean };
 }) {
   const [width, setWidth] = useState(0);
+  const longestWord = useLongestWord(fitLabels?.labels ?? []);
   // A short grid (e.g. 4 tiles) fills the row on a wide screen instead of
   // leaving it half empty — never fewer than the phone's columns. Computed per
   // render: tiles gated on async permissions can appear after the measure.
   const count = countTiles(children);
   const max = Math.max(minColumns, Math.min(maxColumns, count));
-  const columns = fitColumns(width, { minCell, gap, min: minColumns, max });
+  let columns = fitColumns(width, { minCell, gap, min: minColumns, max });
+  if (longestWord.width > 0) {
+    const need = Math.ceil(longestWord.width) + TILE_LABEL_CHROME;
+    columns = Math.min(columns, fitColumns(width, { minCell: need, gap, min: 2, max }));
+  }
   const cell: number | `${number}%` =
     width > 0 ? Math.floor((width - gap * (columns - 1)) / columns) : DASH_CELL;
   return (
@@ -122,6 +137,78 @@ export function DashGrid({
       style={{ flexDirection: 'row', flexWrap: 'wrap', gap }}
     >
       <DashCellContext.Provider value={cell}>{children}</DashCellContext.Provider>
+      {fitLabels ? (
+        <WordProbe
+          words={longestWord.words}
+          fontSize={fitLabels.compact ? TILE_LABEL_SIZE_COMPACT : TILE_LABEL_SIZE}
+          onWidth={longestWord.report}
+        />
+      ) : null}
+    </View>
+  );
+}
+
+/** A tile's horizontal chrome around its label: 5px padding + 1px border per side. */
+const TILE_LABEL_CHROME = 12;
+const TILE_LABEL_SIZE = 12;
+const TILE_LABEL_SIZE_COMPACT = 11;
+
+/** Distinct words of `labels` and the widest one's rendered width (0 until measured). */
+function useLongestWord(labels: readonly string[]) {
+  const key = labels.join('\n');
+  const words = useMemo(
+    () => [...new Set(key.split(/\s+/).filter(Boolean))],
+    // `key` is the content identity of `labels`.
+    [key],
+  );
+  const [widths, setWidths] = useState<Record<string, number>>({});
+  const report = useCallback((word: string, w: number) => {
+    setWidths((prev) => (prev[word] === w ? prev : { ...prev, [word]: w }));
+  }, []);
+  const width = words.reduce((m, word) => Math.max(m, widths[word] ?? 0), 0);
+  return { words, width, report };
+}
+
+/**
+ * Invisible, zero-height strip that lays each word out on its own line in the
+ * tile label's font and reports its width. Inside the grid's own box, so it
+ * never widens the page.
+ */
+function WordProbe({
+  words,
+  fontSize,
+  onWidth,
+}: {
+  words: readonly string[];
+  fontSize: number;
+  onWidth: (word: string, width: number) => void;
+}) {
+  return (
+    <View
+      pointerEvents="none"
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      aria-hidden
+      style={{
+        position: 'absolute',
+        top: 0,
+        left: 0,
+        right: 0,
+        height: 0,
+        overflow: 'hidden',
+        opacity: 0,
+      }}
+    >
+      {words.map((word) => (
+        <Text
+          key={word}
+          weight="bold"
+          onLayout={(e) => onWidth(word, e.nativeEvent.layout.width)}
+          style={{ alignSelf: 'flex-start', fontSize, lineHeight: 18 }}
+        >
+          {word}
+        </Text>
+      ))}
     </View>
   );
 }
@@ -200,7 +287,7 @@ export function DashTile({
           numberOfLines={2}
           style={{
             color: t.text,
-            fontSize: compact ? 11 : 12,
+            fontSize: compact ? TILE_LABEL_SIZE_COMPACT : TILE_LABEL_SIZE,
             textAlign: 'center',
             lineHeight: 18,
           }}
