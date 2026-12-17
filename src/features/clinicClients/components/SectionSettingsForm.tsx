@@ -5,6 +5,7 @@ import { ScrollView, View } from 'react-native';
 
 import { Button, IconButton } from '@/components/actions';
 import { Badge, Card, Icon } from '@/components/content';
+import { DashGrid, useDashCell } from '@/components/designKit';
 import { Alert, ErrorState, Loading, useToast } from '@/components/feedback';
 import { Radio, Switch } from '@/components/forms';
 import { Row } from '@/components/layout';
@@ -165,35 +166,21 @@ export function SectionSettingsForm({
         <Text variant="bodyStrong" style={{ marginBottom: theme.spacing.sm }}>
           {t('settings.preview')}
         </Text>
-        <View style={{ flexDirection: 'row', gap: theme.spacing.sm }}>
+        <DashGrid
+          minColumns={MAX_QUICK_SECTIONS}
+          maxColumns={MAX_QUICK_SECTIONS}
+          minCell={1}
+          gap={theme.spacing.sm}
+          fitLabels={{ labels: quick.map((s) => t(`sections.${s.key}`)), compact: true }}
+        >
           {Array.from({ length: MAX_QUICK_SECTIONS }, (_, i) => quick[i]).map((s, i) =>
             s ? (
-              <SectionTile
-                key={s.key}
-                sectionKey={s.key}
-                minWidth="22%"
-                onPress={() => toggleQuick(s)}
-              />
+              <SectionTile key={s.key} sectionKey={s.key} onPress={() => toggleQuick(s)} />
             ) : (
-              <View
-                key={`empty-${i}`}
-                style={{
-                  flexGrow: 1,
-                  minWidth: '22%',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  paddingVertical: theme.spacing.lg,
-                  borderRadius: theme.radius.xl,
-                  borderWidth: 1,
-                  borderStyle: 'dashed',
-                  borderColor: theme.colors.border,
-                }}
-              >
-                <Caption>{t('settings.empty')}</Caption>
-              </View>
+              <EmptySlot key={`empty-${i}`} label={t('settings.empty')} />
             ),
           )}
-        </View>
+        </DashGrid>
       </Card>
 
       <Text variant="bodyStrong">{t('settings.manage')}</Text>
@@ -323,5 +310,27 @@ export function SectionSettingsForm({
       ) : null}
       <Button label={t('settings.save')} loading={saving} onPress={save} testID="sections-save" />
     </ScrollView>
+  );
+}
+
+/** A dashed, unfilled preview slot sized to its DashGrid cell. */
+function EmptySlot({ label }: { label: string }) {
+  const theme = useTheme();
+  const cell = useDashCell();
+  return (
+    <View
+      style={{
+        width: cell,
+        alignItems: 'center',
+        justifyContent: 'center',
+        paddingVertical: theme.spacing.lg,
+        borderRadius: theme.radius.xl,
+        borderWidth: 1,
+        borderStyle: 'dashed',
+        borderColor: theme.colors.border,
+      }}
+    >
+      <Caption>{label}</Caption>
+    </View>
   );
 }

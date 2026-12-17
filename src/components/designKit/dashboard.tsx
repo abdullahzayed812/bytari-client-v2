@@ -70,6 +70,11 @@ export const DASH_CELL = '31%' as const;
 /** The measured cell width of the enclosing DashGrid (px), or the % fallback. */
 const DashCellContext = createContext<number | `${number}%`>(DASH_CELL);
 
+/** The enclosing DashGrid's cell width, for custom (non-tile) cells. */
+export function useDashCell(): number | `${number}%` {
+  return useContext(DashCellContext);
+}
+
 /** Rendered tiles, looking through fragments (conditional tile groups). */
 function countTiles(children: ReactNode): number {
   return Children.toArray(children).reduce<number>(

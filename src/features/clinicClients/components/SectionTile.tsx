@@ -16,19 +16,16 @@ const DESIGN_TONE: Record<string, Tone> = {
 
 /**
  * One client-section tile, coloured / iconed per the V36 section catalogue
- * (`.v5tile`). Without `minWidth` it takes the enclosing `DashGrid`'s cell
- * (the responsive section grids); a fixed-slot strip passes `'22%'`.
+ * (`.v5tile`). It takes the enclosing `DashGrid`'s cell.
  */
 export function SectionTile({
   sectionKey,
   onPress,
   badge,
-  minWidth,
 }: {
   sectionKey: ClinicClientSectionKey;
   onPress: () => void;
   badge?: number;
-  minWidth?: `${number}%` | number;
 }) {
   const { t } = useTranslation('clinicClients');
   const meta = SECTION_META[sectionKey];
@@ -39,7 +36,6 @@ export function SectionTile({
       tone={DESIGN_TONE[meta.tone.surface] ?? 'green'}
       label={t(`sections.${sectionKey}`)}
       badge={badge}
-      width={minWidth}
       compact
       onPress={onPress}
     />
