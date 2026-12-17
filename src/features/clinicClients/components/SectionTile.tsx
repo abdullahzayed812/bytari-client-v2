@@ -14,12 +14,16 @@ const DESIGN_TONE: Record<string, Tone> = {
   dashboardRoseSurface: 'pink',
 };
 
-/** One client-section tile, coloured / iconed per the V36 section catalogue (`.v5tile`). */
+/**
+ * One client-section tile, coloured / iconed per the V36 section catalogue
+ * (`.v5tile`). Without `minWidth` it takes the enclosing `DashGrid`'s cell
+ * (the responsive section grids); a fixed-slot strip passes `'22%'`.
+ */
 export function SectionTile({
   sectionKey,
   onPress,
   badge,
-  minWidth = '22%',
+  minWidth,
 }: {
   sectionKey: ClinicClientSectionKey;
   onPress: () => void;

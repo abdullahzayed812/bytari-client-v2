@@ -98,6 +98,9 @@ export const Input = forwardRef<TextInput, InputProps>(function Input(
           style={[
             {
               flex: 1,
+              // Shrink below the field's intrinsic width (web `<input>` size)
+              // so half-width fields in a row fit a 320px screen.
+              minWidth: 0,
               paddingVertical: theme.spacing.sm,
               fontFamily: theme.fontFamily.bodyRegular,
               fontSize: theme.typography.body.fontSize,

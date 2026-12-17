@@ -168,7 +168,12 @@ export function SectionSettingsForm({
         <View style={{ flexDirection: 'row', gap: theme.spacing.sm }}>
           {Array.from({ length: MAX_QUICK_SECTIONS }, (_, i) => quick[i]).map((s, i) =>
             s ? (
-              <SectionTile key={s.key} sectionKey={s.key} onPress={() => toggleQuick(s)} />
+              <SectionTile
+                key={s.key}
+                sectionKey={s.key}
+                minWidth="22%"
+                onPress={() => toggleQuick(s)}
+              />
             ) : (
               <View
                 key={`empty-${i}`}

@@ -5,6 +5,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Text } from '@/components/typography';
 import { useTheme } from '@/theme';
 
+/** Widest the panel gets on a tablet / desktop window. */
+const SHEET_MAX_WIDTH = 640;
+
 export interface BottomSheetProps {
   visible: boolean;
   onClose: () => void;
@@ -45,6 +48,11 @@ export function BottomSheet({ visible, onClose, title, titleColor, children }: B
         />
         <View
           style={{
+            // Phones: edge to edge. Tablets / desktop web: a centred panel —
+            // a 1400px-wide sheet stretches rows and actions apart.
+            width: '100%',
+            maxWidth: SHEET_MAX_WIDTH,
+            alignSelf: 'center',
             maxHeight: '90%',
             backgroundColor: theme.colors.surface,
             borderTopLeftRadius: theme.radius.xxl,

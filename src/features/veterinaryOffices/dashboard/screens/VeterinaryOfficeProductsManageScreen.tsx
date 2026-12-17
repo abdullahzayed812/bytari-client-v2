@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FlatList, useWindowDimensions, View } from 'react-native';
+import { FlatList, View } from 'react-native';
 
 import { DesignButton } from '@/components/designKit';
 import {
@@ -13,6 +13,7 @@ import {
   useToast,
 } from '@/components/feedback';
 import { SearchInput, SegmentedControl } from '@/components/forms';
+import { useResponsiveGrid } from '@/components/layout';
 import { AppHeader } from '@/components/navigation';
 import { Caption } from '@/components/typography';
 import { Routes } from '@/constants/routes';
@@ -29,7 +30,8 @@ import {
   useVeterinaryOfficeProducts,
 } from '../hooks';
 
-const NUM_COLUMNS = 3;
+/** Narrowest product card before a row drops a column (wide screens only). */
+const MIN_CARD_WIDTH = 160;
 const GRID_GAP = 12;
 
 /**
@@ -76,9 +78,16 @@ export default function VeterinaryOfficeProductsManageScreen() {
   const del = useDeleteVeterinaryOfficeProduct(orgId);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
-  const { width: windowWidth } = useWindowDimensions();
-  const cardWidth =
-    (windowWidth - theme.screenPadding * 2 - GRID_GAP * (NUM_COLUMNS - 1)) / NUM_COLUMNS;
+  // 3 cards per row on a phone (the design); more on a tablet / desktop
+  // column, measured from the list itself.
+  const grid = useResponsiveGrid({
+    minCell: MIN_CARD_WIDTH,
+    gap: GRID_GAP,
+    padding: theme.screenPadding,
+    min: 3,
+    max: 6,
+  });
+  const cardWidth = grid.cellWidth;
 
   const onToggleHidden = (product: VeterinaryOfficeProduct) => {
     const nextHidden = !product.isHidden;
@@ -174,7 +183,10 @@ export default function VeterinaryOfficeProductsManageScreen() {
         <FlatList
           data={q.products}
           keyExtractor={(p) => p.id}
-          numColumns={NUM_COLUMNS}
+          // numColumns cannot change on a mounted FlatList — remount per count.
+          key={`grid-${grid.columns}`}
+          onLayout={grid.onLayout}
+          numColumns={grid.columns}
           columnWrapperStyle={{ columnGap: GRID_GAP }}
           ItemSeparatorComponent={() => <View style={{ height: theme.spacing.md }} />}
           contentContainerStyle={{

@@ -1,16 +1,23 @@
-import { Stack } from 'expo-router';
+import { DashboardStack } from '@/components/layout';
 
-import { useTheme } from '@/theme';
+const FORM_ROUTES = [
+  'create',
+  'trader-register',
+  'market/create',
+  'egg-market/create',
+  'hatchery-market/create',
+  'exchange-rates/entry',
+  'egg-exchange-rates/entry',
+  '[organizationId]/settings',
+  '[organizationId]/subscription-renewal',
+] as const;
 
-/** Poultry Farms stack — landing → farm details → management sub-pages. */
-export default function PoultryLayout() {
-  const theme = useTheme();
-  return (
-    <Stack
-      screenOptions={{
-        headerShown: false,
-        contentStyle: { backgroundColor: theme.colors.background },
-      }}
-    />
-  );
+/**
+ * Poultry Farms stack — landing → farm details → management sub-pages.
+ *
+ * Screens share the responsive dashboard column (centred, width-capped on
+ * tablets / desktop web; data-entry forms in the narrower form column).
+ */
+export default function Layout() {
+  return <DashboardStack formRoutes={FORM_ROUTES} />;
 }

@@ -1,16 +1,19 @@
-import { Stack } from 'expo-router';
+import { DashboardStack } from '@/components/layout';
 
-import { useTheme } from '@/theme';
+const FORM_ROUTES = [
+  '[organizationId]/edit',
+  '[organizationId]/announcements/new',
+  '[organizationId]/announcements/[announcementId]/edit',
+  '[organizationId]/admins/new',
+  '[organizationId]/members/broadcast',
+] as const;
 
-/** Veterinary Syndicates stack — entry → syndicate home / branches / announcements / submissions. */
-export default function SyndicatesLayout() {
-  const theme = useTheme();
-  return (
-    <Stack
-      screenOptions={{
-        headerShown: false,
-        contentStyle: { backgroundColor: theme.colors.background },
-      }}
-    />
-  );
+/**
+ * Veterinary Syndicates stack — entry → syndicate home / branches / announcements / submissions.
+ *
+ * Screens share the responsive dashboard column (centred, width-capped on
+ * tablets / desktop web; data-entry forms in the narrower form column).
+ */
+export default function Layout() {
+  return <DashboardStack formRoutes={FORM_ROUTES} />;
 }

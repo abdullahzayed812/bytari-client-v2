@@ -1,10 +1,20 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import { createContext, useContext, useState, type ComponentProps, type ReactNode } from 'react';
+import {
+  Children,
+  createContext,
+  Fragment,
+  isValidElement,
+  useContext,
+  useState,
+  type ComponentProps,
+  type ReactNode,
+} from 'react';
 import { Pressable, View } from 'react-native';
 
 import { Icon } from '@/components/content';
+import { fitColumns } from '@/components/layout/responsive';
 import { Text } from '@/components/typography';
 import { isRTL, physicalLeft } from '@/lib/rtl';
 import { useTheme } from '@/theme';
@@ -46,7 +56,11 @@ export function CounterBadge({ count }: { count?: number }) {
 }
 
 const GRID_GAP = 10;
-const GRID_COLUMNS = 3;
+/** Phone layout of the design: three tiles per row. */
+const GRID_MIN_COLUMNS = 3;
+const GRID_MAX_COLUMNS = 6;
+/** Narrowest tile once the grid is wide enough to add a column (tablet / desktop). */
+const GRID_MIN_CELL = 150;
 
 /** Width of one `.dashgrid` cell before the grid has measured itself. */
 export const DASH_CELL = '31%' as const;
@@ -54,22 +68,58 @@ export const DASH_CELL = '31%' as const;
 /** The measured cell width of the enclosing DashGrid (px), or the % fallback. */
 const DashCellContext = createContext<number | `${number}%`>(DASH_CELL);
 
+/** Rendered tiles, looking through fragments (conditional tile groups). */
+function countTiles(children: ReactNode): number {
+  return Children.toArray(children).reduce<number>(
+    (n, child) =>
+      n +
+      (isValidElement<{ children?: ReactNode }>(child) && child.type === Fragment
+        ? countTiles(child.props.children)
+        : 1),
+    0,
+  );
+}
+
 /**
- * `.dashgrid` — three equal columns, 10px gaps (rows wrap; a short last row
- * keeps tile width). The cell width is measured in px: a fixed percentage plus
- * px gaps overflowed narrow (~360px) phones and wrapped to 2 columns.
+ * `.dashgrid` — equal columns, 10px gaps (rows wrap; a short last row keeps
+ * tile width). Three columns on a phone (the design); wider containers
+ * (tablet, desktop web) add columns while a tile stays ≥ `minCell` wide, up to
+ * `maxColumns`. The cell width is measured in px: a fixed percentage plus px
+ * gaps overflowed narrow (~360px) phones and wrapped to 2 columns.
  */
-export function DashGrid({ children }: { children: ReactNode }) {
-  const [cell, setCell] = useState<number | `${number}%`>(DASH_CELL);
+export function DashGrid({
+  children,
+  minColumns = GRID_MIN_COLUMNS,
+  maxColumns = GRID_MAX_COLUMNS,
+  minCell = GRID_MIN_CELL,
+  gap = GRID_GAP,
+  testID,
+}: {
+  children: ReactNode;
+  testID?: string;
+  minColumns?: number;
+  maxColumns?: number;
+  minCell?: number;
+  gap?: number;
+}) {
+  const [width, setWidth] = useState(0);
+  // A short grid (e.g. 4 tiles) fills the row on a wide screen instead of
+  // leaving it half empty — never fewer than the phone's columns. Computed per
+  // render: tiles gated on async permissions can appear after the measure.
+  const count = countTiles(children);
+  const max = Math.max(minColumns, Math.min(maxColumns, count));
+  const columns = fitColumns(width, { minCell, gap, min: minColumns, max });
+  const cell: number | `${number}%` =
+    width > 0 ? Math.floor((width - gap * (columns - 1)) / columns) : DASH_CELL;
   return (
     <View
+      testID={testID}
       onLayout={(e) => {
-        const w = e.nativeEvent.layout.width;
+        const w = Math.floor(e.nativeEvent.layout.width);
         if (w <= 0) return;
-        const next = Math.floor((w - GRID_GAP * (GRID_COLUMNS - 1)) / GRID_COLUMNS);
-        setCell((prev) => (prev === next ? prev : next));
+        setWidth((prev) => (prev === w ? prev : w));
       }}
-      style={{ flexDirection: 'row', flexWrap: 'wrap', gap: GRID_GAP }}
+      style={{ flexDirection: 'row', flexWrap: 'wrap', gap }}
     >
       <DashCellContext.Provider value={cell}>{children}</DashCellContext.Provider>
     </View>

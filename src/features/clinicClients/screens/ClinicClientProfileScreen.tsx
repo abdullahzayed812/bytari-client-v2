@@ -5,6 +5,7 @@ import { RefreshControl, ScrollView, View } from 'react-native';
 
 import { Button } from '@/components/actions';
 import { Avatar, Card, Icon } from '@/components/content';
+import { DashGrid } from '@/components/designKit';
 import {
   Alert,
   ConfirmationDialog,
@@ -171,11 +172,11 @@ export default function ClinicClientProfileScreen() {
             <Text variant="bodyStrong">{t('profile.allSections')}</Text>
             <Caption>{t('profile.sectionsCount', { count: tiles.length })}</Caption>
           </Row>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.sm }}>
+          <DashGrid minColumns={4} maxColumns={8} minCell={120} gap={theme.spacing.sm}>
             {tiles.map((s) => (
               <SectionTile key={s.key} sectionKey={s.key} onPress={() => openTile(s.key)} />
             ))}
-          </View>
+          </DashGrid>
         </View>
 
         {canManage ? (

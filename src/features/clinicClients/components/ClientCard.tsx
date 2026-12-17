@@ -96,7 +96,12 @@ export function ClientCard({
           {tiles.length > 0 ? (
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.sm }}>
               {tiles.map((s) => (
-                <SectionTile key={s.key} sectionKey={s.key} onPress={() => onSection(s.key)} />
+                <SectionTile
+                  key={s.key}
+                  sectionKey={s.key}
+                  minWidth="22%"
+                  onPress={() => onSection(s.key)}
+                />
               ))}
             </View>
           ) : null}

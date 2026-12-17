@@ -1,15 +1,11 @@
-import { Stack } from 'expo-router';
+import { DashboardStack } from '@/components/layout';
 
-import { useTheme } from '@/theme';
-
+/**
+ * Client accounts (debt ledger) stack.
+ *
+ * Screens share the responsive dashboard column (centred, width-capped on
+ * tablets / desktop web; data-entry forms in the narrower form column).
+ */
 export default function Layout() {
-  const theme = useTheme();
-  return (
-    <Stack
-      screenOptions={{
-        headerShown: false,
-        contentStyle: { backgroundColor: theme.colors.background },
-      }}
-    />
-  );
+  return <DashboardStack />;
 }

@@ -1,16 +1,25 @@
-import { Stack } from 'expo-router';
+import { DashboardStack } from '@/components/layout';
 
-import { useTheme } from '@/theme';
+const FORM_ROUTES = [
+  'create',
+  'register-clinic',
+  'register-office',
+  '[organizationId]/edit',
+  '[organizationId]/subscription-renewal',
+  '[organizationId]/office-products/create',
+  '[organizationId]/office-products/[productId]/edit',
+  '[organizationId]/poultry/create',
+  '[organizationId]/poultry/[flockId]/edit',
+  '[organizationId]/store-products/create',
+  '[organizationId]/store-products/[productId]/edit',
+] as const;
 
-/** Organizations stack: My Organizations → Details → (Edit · Members · Supervisors), plus Create. */
-export default function OrganizationsLayout() {
-  const theme = useTheme();
-  return (
-    <Stack
-      screenOptions={{
-        headerShown: false,
-        contentStyle: { backgroundColor: theme.colors.background },
-      }}
-    />
-  );
+/**
+ * Organization management stack (list → detail → members / supervisors / edit, + create).
+ *
+ * Screens share the responsive dashboard column (centred, width-capped on
+ * tablets / desktop web; data-entry forms in the narrower form column).
+ */
+export default function Layout() {
+  return <DashboardStack formRoutes={FORM_ROUTES} />;
 }
