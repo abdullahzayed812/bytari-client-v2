@@ -14,12 +14,13 @@ import { PublicIdQr } from './PublicIdQr';
 
 /**
  * The bottom of a field's details (owner only), after "الأطباء والعاملون":
- *  - the field's PUBLIC ID — same pattern as the user ID: tap the QR to show
- *    it full screen for scanning, copy button beside the ID (never the staff
- *    join code, which grants membership);
  *  - the clinics currently linked to this field (hidden when none);
- *  - last, the "عيادات الحقل" card (all clinics, previous ones, the
- *    "manage the field" switch).
+ *  - the "عيادات الحقل" card (all clinics, previous ones, the
+ *    "manage the field" switch);
+ *  - last, at the very end of the screen, the field's PUBLIC ID — same
+ *    pattern as the user ID: tap the QR to show it full screen for scanning,
+ *    copy button beside the ID (never the staff join code, which grants
+ *    membership).
  */
 export function FieldClinicsFooter({ farmId }: { farmId: string }) {
   const theme = useTheme();
@@ -28,6 +29,14 @@ export function FieldClinicsFooter({ farmId }: { farmId: string }) {
   const farm = farms.data?.find((f) => f.id === farmId);
   return (
     <View style={{ rowGap: theme.spacing.md }} testID="field-clinics-footer">
+      <LinkedClinicsCard kinds={['FIELD']} farmId={farmId} testID="field-linked-clinics" />
+      <View testID="field-clinics-entry" style={{ flexDirection: 'row' }}>
+        <FarmSectionCard
+          icon="medkit-outline"
+          label={t('viewer.fieldTitle')}
+          onPress={() => router.push(Routes.myClinics('FIELD', farmId) as never)}
+        />
+      </View>
       {farm ? (
         <PublicIdQr
           variant="card"
@@ -43,14 +52,6 @@ export function FieldClinicsFooter({ farmId }: { farmId: string }) {
           }}
         />
       ) : null}
-      <LinkedClinicsCard kinds={['FIELD']} farmId={farmId} testID="field-linked-clinics" />
-      <View testID="field-clinics-entry" style={{ flexDirection: 'row' }}>
-        <FarmSectionCard
-          icon="medkit-outline"
-          label={t('viewer.fieldTitle')}
-          onPress={() => router.push(Routes.myClinics('FIELD', farmId) as never)}
-        />
-      </View>
     </View>
   );
 }
