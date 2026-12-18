@@ -7993,7 +7993,7 @@ export const en: TranslationResources = {
         },
         homeSections: {
           title: 'Home page section images',
-          subtitle: 'Section images and the Syndicate section switch',
+          subtitle: 'Upload and replace the images of the home page sections',
           unit: 'sections',
         },
         featuredOrganizations: {

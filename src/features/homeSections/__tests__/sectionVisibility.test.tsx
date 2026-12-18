@@ -4,6 +4,7 @@ import { fireEvent, renderWithProviders, screen, waitFor } from '@/test-utils/re
 import { resetRouterMock, routerMock } from '@/test-utils/routerMock';
 
 import { homeSectionsApi } from '../api';
+import { SyndicateSectionSwitch } from '../components';
 import AdminHomeSectionsScreen from '../screens/AdminHomeSectionsScreen';
 import { HOME_SECTION_KEYS, type HomeSectionImage } from '../types';
 
@@ -77,7 +78,7 @@ describe('Admin — "إظهار قسم نقابة الأطباء البيطري�
       .spyOn(homeSectionsApi, 'updateVisibility')
       .mockReturnValue(new Promise((r) => (resolve = r)));
 
-    renderWithProviders(<AdminHomeSectionsScreen />);
+    renderWithProviders(<SyndicateSectionSwitch />);
     expect(await screen.findByText('إظهار قسم نقابة الأطباء البيطريين')).toBeTruthy();
     expect(screen.getByText('مُفعّل — يظهر القسم في صفحة الأقسام.')).toBeTruthy();
 
@@ -99,7 +100,7 @@ describe('Admin — "إظهار قسم نقابة الأطباء البيطري�
     const update = jest
       .spyOn(homeSectionsApi, 'updateVisibility')
       .mockResolvedValue({ veterinarySyndicateSectionEnabled: true });
-    renderWithProviders(<AdminHomeSectionsScreen />);
+    renderWithProviders(<SyndicateSectionSwitch />);
     expect(await screen.findByText('معطّل — القسم مخفي من صفحة الأقسام.')).toBeTruthy();
     fireEvent(screen.getByTestId('toggle-syndicate-section'), 'valueChange', true);
     await waitFor(() =>
@@ -113,7 +114,7 @@ describe('Admin — "إظهار قسم نقابة الأطباء البيطري�
       .spyOn(homeSectionsApi, 'adminVisibility')
       .mockResolvedValue({ veterinarySyndicateSectionEnabled: true });
     const update = jest.spyOn(homeSectionsApi, 'updateVisibility').mockRejectedValue(serverError());
-    renderWithProviders(<AdminHomeSectionsScreen />);
+    renderWithProviders(<SyndicateSectionSwitch />);
     await screen.findByText('إظهار قسم نقابة الأطباء البيطريين');
     fireEvent(screen.getByTestId('toggle-syndicate-section'), 'valueChange', false);
     await waitFor(() => expect(update).toHaveBeenCalled());
@@ -124,9 +125,17 @@ describe('Admin — "إظهار قسم نقابة الأطباء البيطري�
     expect(screen.queryByText('تم إخفاء قسم نقابة الأطباء البيطريين.')).toBeNull();
   });
 
+  it('is no longer on the home-section images screen (it moved to syndicate management)', async () => {
+    const read = jest.spyOn(homeSectionsApi, 'adminVisibility');
+    renderWithProviders(<AdminHomeSectionsScreen />);
+    expect(await screen.findByText('صور أقسام الصفحة الرئيسية')).toBeTruthy();
+    expect(screen.queryByTestId('toggle-syndicate-section')).toBeNull();
+    expect(read).not.toHaveBeenCalled();
+  });
+
   it('a failed read shows the error state with retry, not a fake "off"', async () => {
     jest.spyOn(homeSectionsApi, 'adminVisibility').mockRejectedValue(serverError());
-    renderWithProviders(<AdminHomeSectionsScreen />);
+    renderWithProviders(<SyndicateSectionSwitch />);
     await waitFor(() => expect(homeSectionsApi.adminVisibility).toHaveBeenCalled());
     expect(screen.queryByText('معطّل — القسم مخفي من صفحة الأقسام.')).toBeNull();
     expect(screen.queryByTestId('toggle-syndicate-section')).toBeNull();

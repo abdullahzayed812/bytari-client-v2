@@ -1,0 +1,1 @@
+export { SyndicateSectionSwitch } from './SyndicateSectionSwitch';

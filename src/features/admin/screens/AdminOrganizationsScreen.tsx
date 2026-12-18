@@ -10,6 +10,7 @@ import { ImageViewer } from '@/components/media';
 import { Caption, Text } from '@/components/typography';
 import { Permission } from '@/constants/permissions';
 import { Routes } from '@/constants/routes';
+import { SyndicateSectionSwitch } from '@/features/homeSections/components';
 import { useCapabilities } from '@/hooks';
 import { apiErrorMessage } from '@/lib/apiError';
 import { useTheme } from '@/theme';
@@ -108,9 +109,18 @@ export default function AdminOrganizationsScreen() {
 
   const canCreateSyndicate = type === 'SYNDICATE' && caps.can(Permission.SYNDICATE_ADMIN_CREATE);
   const canCreateChatRoom = type === 'CHAT_ROOM' && caps.can(Permission.CHAT_ROOM_ADMIN_CREATE);
+  // "إظهار قسم نقابة الأطباء البيطريين" — the Sections-page switch lives on the
+  // syndicate management list (ADMIN only: `home_section.manage`).
+  const canToggleSyndicateSection =
+    type === 'SYNDICATE' && caps.can(Permission.HOME_SECTION_MANAGE);
 
   const filterBar = (
     <>
+      {canToggleSyndicateSection ? (
+        <View style={{ paddingHorizontal: theme.screenPadding, paddingTop: theme.spacing.md }}>
+          <SyndicateSectionSwitch />
+        </View>
+      ) : null}
       <AdminSearchBar
         value={rawSearch}
         onChangeText={setRawSearch}

@@ -135,7 +135,7 @@ export default {
       },
       homeSections: {
         title: 'صور أقسام الصفحة الرئيسية',
-        subtitle: 'إدارة صور الأقسام وإظهار قسم النقابة',
+        subtitle: 'إدارة صور الأقسام',
         unit: 'قسم',
       },
       featuredOrganizations: {
