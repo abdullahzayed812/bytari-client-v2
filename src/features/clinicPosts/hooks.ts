@@ -212,10 +212,17 @@ export function usePostCommentMutations(orgId: string, postId: string | null, sc
     mutationFn: (body) => clinicPostsApi.addComment(orgId, postId as string, body),
     onSuccess: () => refresh(1),
   });
-  const remove = useMutation<{ id: string; deleted: boolean }, ApiError, string>({
-    mutationFn: (commentId) =>
-      clinicPostsApi.deleteComment(orgId, postId as string, commentId, scope),
-    onSuccess: () => refresh(-1),
+  // A deleted comment takes its replies with it (the server cascades).
+  const remove = useMutation<{ id: string; deleted: boolean }, ApiError, PostComment>({
+    mutationFn: (comment) =>
+      clinicPostsApi.deleteComment(orgId, postId as string, comment.id, scope),
+    onSuccess: (_r, comment) => refresh(-(1 + (comment.replies?.length ?? 0))),
   });
-  return { add, remove };
+  /** The clinic's reply (manage scope only; the server checks the permission). */
+  const reply = useMutation<PostComment, ApiError, { commentId: string; body: string }>({
+    mutationFn: ({ commentId, body }) =>
+      clinicPostsApi.replyAsClinic(orgId, postId as string, commentId, body),
+    onSuccess: () => refresh(1),
+  });
+  return { add, remove, reply };
 }

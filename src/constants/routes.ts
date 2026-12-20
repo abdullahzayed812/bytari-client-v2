@@ -613,6 +613,18 @@ export const Routes = {
     `/(app)/org-sales/${organizationId}/client-items?clientId=${clientId}` as const,
   /** The client's own receipts with one clinic / office. */
   myReceipts: (relationId: string) => `/(app)/my-accounts/${relationId}/receipts` as const,
+  /** "المواد" — the client's materials with one clinic / office. */
+  myItems: (relationId: string) => `/(app)/my-accounts/${relationId}/items` as const,
+  /** "الإشعارات" — the client's alerts from one clinic / office. */
+  myRelationAlerts: (relationId: string) =>
+    `/(app)/my-clinics/alerts?relationId=${relationId}` as const,
+  /** "ملف العيادة / المكتب" — the seller's info as the client sees it. */
+  myRelationInfo: (relationId: string) =>
+    `/(app)/my-clinics/info?relationId=${relationId}` as const,
+  /** Previous clinics / offices of one kind ("العيادات السابقة" / "المكاتب السابقة"). */
+  myHerd: '/(app)/my-clinics/herd',
+  myPreviousOrgs: (kind: 'BREEDER' | 'FIELD' | 'CUSTOMER', farmId?: string) =>
+    `/(app)/my-clinics?kind=${kind}&previous=1${farmId ? `&farmId=${farmId}` : ''}` as const,
   /** The client's own account with one clinic / office. */
   myAccount: (relationId: string) => `/(app)/my-accounts/${relationId}` as const,
   myAccountPayments: (relationId: string) => `/(app)/my-accounts/${relationId}/payments` as const,

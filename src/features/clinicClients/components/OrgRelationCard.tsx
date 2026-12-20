@@ -13,7 +13,7 @@ import { Routes } from '@/constants/routes';
 import { useMyAccount } from '@/features/clientAccounts/hooks';
 import { useMyReceipts } from '@/features/sales/hooks';
 
-import { SECTION_META, quickTiles, viewerTiles } from '../constants';
+import { SECTION_META, quickTiles, sectionLabelKey, viewerTiles } from '../constants';
 import { useViewerCounters } from '../hooks';
 import { isRecordSection } from '../recordAccess';
 import type { ClientRelation, ClinicClientSectionKey } from '../types';
@@ -59,7 +59,13 @@ export function openViewerSection(
       openContact();
       return;
     case 'owner_info':
-      router.push(Routes.organizationDiscoverDetail(r.clinic.id));
+      router.push(Routes.myRelationInfo(r.relationId) as never);
+      return;
+    case 'owner_alerts':
+      router.push(Routes.myRelationAlerts(r.relationId) as never);
+      return;
+    case 'finitems':
+      router.push(Routes.myItems(r.relationId) as never);
       return;
     case 'owner_catalog':
       router.push(Routes.veterinaryOfficeProducts(r.clinic.id) as never);
@@ -256,7 +262,7 @@ export function OrgRelationCard({
             {tiles.map((s) => {
               const meta = SECTION_META[s.key];
               const { count, badge } = countFor(s.key);
-              const label = t(`sections.${s.key}`);
+              const label = t(sectionLabelKey(s.key, office));
               return (
                 <Pressable
                   key={s.key}

@@ -42,6 +42,7 @@ const OFFICE_VIEWER_SECTIONS: ReadonlySet<ClinicClientSectionKey> = new Set([
   'owner_payments',
   'owner_info',
   'owner_catalog',
+  'owner_alerts',
   'owner_orders',
 ]);
 

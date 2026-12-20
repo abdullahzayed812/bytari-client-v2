@@ -437,6 +437,10 @@ const notifications: KuNamespace<'notifications'> = {
       title: 'لێدوانێکی نوێ لەسەر پۆست',
       body: 'بەکارهێنەرێک لێدوانی لەسەر پۆستی کلینیک نووسی.',
     },
+    ORGANIZATION_POST_COMMENT_REPLIED: {
+      title: 'کلینیک وەڵامی لێدوانەکەتی دایەوە',
+      body: 'کلینیک وەڵامی لێدوانەکەت لەسەر پۆستەکەی دایەوە.',
+    },
     CLINIC_CLIENT_LEFT: {
       title: 'جێهێشتنی کلینیک',
       body: 'بەخێوکەرێک یان کێڵگەیەک کلینیکەکەی جێهێشت.',

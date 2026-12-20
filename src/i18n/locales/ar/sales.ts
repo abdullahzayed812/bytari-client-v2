@@ -6,6 +6,13 @@
 const sales = {
   money: '{{amount}} د.ع',
   noAccess: 'ليس لديك صلاحية لهذا القسم.',
+  /** "بيع" on a breeder / field / customer card — the new receipt with that client chosen. */
+  sell: {
+    button: 'بيع',
+    a11y: 'بيع إلى {{name}}',
+    closed: 'لا يمكن إصدار وصل لهذا العميل: ملفه مؤرشف أو غادر. أعد تفعيله أولاً.',
+    notFound: 'هذا العميل غير موجود لدى هذه المؤسسة.',
+  },
   tiles: {
     financeGroup: 'الإدارة المالية والمخزون',
     newSale: 'بيع جديد',
@@ -226,6 +233,23 @@ const sales = {
   viewer: {
     title: 'الوصولات',
     empty: 'لا توجد وصولات',
+  },
+  /** V17 / V18 "المواد" — what the client bought, grouped by material. */
+  viewerItems: {
+    title: 'المواد',
+    hint: 'جميع المواد التي اشتريتها من {{org}}، مجمّعة حسب المادة.',
+    empty: 'لا توجد مواد مسجلة',
+    emptyFiltered: 'لا توجد مواد في هذه الفترة',
+    from: 'من تاريخ',
+    to: 'إلى تاريخ',
+    clear: 'مسح التصفية',
+    badRange: 'تاريخ البداية بعد تاريخ النهاية.',
+    total: '{{qty}} · {{amount}}',
+    times: 'مرات الشراء: {{count}}',
+    entry: 'وصل رقم {{no}} · {{date}}',
+    entryQty: '{{count}} × {{price}}',
+    openReceipts: 'عرض الوصولات',
+    loadMore: 'تحميل المزيد',
   },
   scanner: {
     title: 'مسح الباركود',

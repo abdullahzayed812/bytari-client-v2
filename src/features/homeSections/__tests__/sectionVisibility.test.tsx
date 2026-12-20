@@ -79,8 +79,8 @@ describe('Admin — "إظهار قسم نقابة الأطباء البيطري�
       .mockReturnValue(new Promise((r) => (resolve = r)));
 
     renderWithProviders(<SyndicateSectionSwitch />);
-    expect(await screen.findByText('إظهار قسم نقابة الأطباء البيطريين')).toBeTruthy();
-    expect(screen.getByText('مُفعّل — يظهر القسم في صفحة الأقسام.')).toBeTruthy();
+    expect(await screen.findByText('إظهار نقابة الأطباء البيطريين في صفحة الأقسام')).toBeTruthy();
+    expect(screen.getByText('مُفعّل — تظهر نقابة الأطباء البيطريين في صفحة الأقسام.')).toBeTruthy();
 
     fireEvent(screen.getByTestId('toggle-syndicate-section'), 'valueChange', false);
     await waitFor(() =>
@@ -89,8 +89,12 @@ describe('Admin — "إظهار قسم نقابة الأطباء البيطري�
     expect(await screen.findByText('جارٍ الحفظ…')).toBeTruthy();
 
     resolve({ veterinarySyndicateSectionEnabled: false });
-    expect(await screen.findByText('معطّل — القسم مخفي من صفحة الأقسام.')).toBeTruthy();
-    expect(await screen.findByText('تم إخفاء قسم نقابة الأطباء البيطريين.')).toBeTruthy();
+    expect(
+      await screen.findByText('معطّل — نقابة الأطباء البيطريين مخفية من صفحة الأقسام.'),
+    ).toBeTruthy();
+    expect(
+      await screen.findByText('تم إخفاء نقابة الأطباء البيطريين من صفحة الأقسام.'),
+    ).toBeTruthy();
   });
 
   it('re-enables a disabled section', async () => {
@@ -101,12 +105,16 @@ describe('Admin — "إظهار قسم نقابة الأطباء البيطري�
       .spyOn(homeSectionsApi, 'updateVisibility')
       .mockResolvedValue({ veterinarySyndicateSectionEnabled: true });
     renderWithProviders(<SyndicateSectionSwitch />);
-    expect(await screen.findByText('معطّل — القسم مخفي من صفحة الأقسام.')).toBeTruthy();
+    expect(
+      await screen.findByText('معطّل — نقابة الأطباء البيطريين مخفية من صفحة الأقسام.'),
+    ).toBeTruthy();
     fireEvent(screen.getByTestId('toggle-syndicate-section'), 'valueChange', true);
     await waitFor(() =>
       expect(update).toHaveBeenCalledWith({ veterinarySyndicateSectionEnabled: true }),
     );
-    expect(await screen.findByText('تم إظهار قسم نقابة الأطباء البيطريين.')).toBeTruthy();
+    expect(
+      await screen.findByText('تم إظهار نقابة الأطباء البيطريين في صفحة الأقسام.'),
+    ).toBeTruthy();
   });
 
   it('a failed save shows an error and keeps the saved status', async () => {
@@ -115,14 +123,16 @@ describe('Admin — "إظهار قسم نقابة الأطباء البيطري�
       .mockResolvedValue({ veterinarySyndicateSectionEnabled: true });
     const update = jest.spyOn(homeSectionsApi, 'updateVisibility').mockRejectedValue(serverError());
     renderWithProviders(<SyndicateSectionSwitch />);
-    await screen.findByText('إظهار قسم نقابة الأطباء البيطريين');
+    await screen.findByText('إظهار نقابة الأطباء البيطريين في صفحة الأقسام');
     fireEvent(screen.getByTestId('toggle-syndicate-section'), 'valueChange', false);
     await waitFor(() => expect(update).toHaveBeenCalled());
     expect(await screen.findByText('حدثت مشكلة في الخادم. يرجى المحاولة بعد قليل.')).toBeTruthy();
     await waitFor(() =>
-      expect(screen.getByText('مُفعّل — يظهر القسم في صفحة الأقسام.')).toBeTruthy(),
+      expect(
+        screen.getByText('مُفعّل — تظهر نقابة الأطباء البيطريين في صفحة الأقسام.'),
+      ).toBeTruthy(),
     );
-    expect(screen.queryByText('تم إخفاء قسم نقابة الأطباء البيطريين.')).toBeNull();
+    expect(screen.queryByText('تم إخفاء نقابة الأطباء البيطريين من صفحة الأقسام.')).toBeNull();
   });
 
   it('is no longer on the home-section images screen (it moved to syndicate management)', async () => {
@@ -137,7 +147,7 @@ describe('Admin — "إظهار قسم نقابة الأطباء البيطري�
     jest.spyOn(homeSectionsApi, 'adminVisibility').mockRejectedValue(serverError());
     renderWithProviders(<SyndicateSectionSwitch />);
     await waitFor(() => expect(homeSectionsApi.adminVisibility).toHaveBeenCalled());
-    expect(screen.queryByText('معطّل — القسم مخفي من صفحة الأقسام.')).toBeNull();
+    expect(screen.queryByText('معطّل — نقابة الأطباء البيطريين مخفية من صفحة الأقسام.')).toBeNull();
     expect(screen.queryByTestId('toggle-syndicate-section')).toBeNull();
   });
 });

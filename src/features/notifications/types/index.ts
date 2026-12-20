@@ -130,6 +130,7 @@ export const NOTIFICATION_TYPES = [
   'CLINIC_RECORD_SHARED',
   'CLINIC_FIELD_MANAGE_CHANGED',
   'ORGANIZATION_POST_COMMENTED',
+  'ORGANIZATION_POST_COMMENT_REPLIED',
   'VACCINATION_ADDED',
   'VACCINATION_DUE',
   'REMINDER_ADDED',
@@ -199,6 +200,8 @@ export interface NotificationListFilter {
   /** `true` = read only, `false` = unread only, omitted = all. */
   read?: boolean;
   type?: NotificationType;
+  /** Only one client relationship's alerts (a breeder's / customer's clinic or office). */
+  relationId?: string;
 }
 
 export interface NotificationPreferences {

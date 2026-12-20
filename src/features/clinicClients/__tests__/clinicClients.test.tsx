@@ -101,11 +101,13 @@ describe('clinic clients — pure helpers', () => {
       'treat',
       'debt',
       ...records.slice(2),
+      'finitems',
       'finreceipts',
       'finstatement',
       'owner_payments',
       'owner_info',
       'owner_catalog',
+      'owner_alerts',
       'owner_orders',
     ]);
   });
@@ -256,7 +258,7 @@ describe('client viewer — عياداتي', () => {
     leave.mockReset();
   });
 
-  it('shows linked and previous clinics — no invitation / accept step', async () => {
+  it('shows linked clinics and a "previous" row with its count — no invitation / accept step', async () => {
     setSearchParams({ kind: 'BREEDER' });
     list.mockResolvedValue([
       relation(),
@@ -268,14 +270,34 @@ describe('client viewer — عياداتي', () => {
       }),
     ]);
     renderWithProviders(<MyClinicsScreen />);
-    await waitFor(() => expect(screen.getByText('العيادات السابقة')).toBeOnTheScreen());
-    expect(screen.getByText('عيادة قديمة')).toBeOnTheScreen();
+    await waitFor(() => expect(screen.getByText('العيادات السابقة (1)')).toBeOnTheScreen());
+    // V18: previous clinics live on their own page.
+    expect(screen.queryByText('عيادة قديمة')).toBeNull();
     expect(screen.queryByText('طلبات الربط')).toBeNull();
     expect(screen.queryByRole('button', { name: 'قبول' })).toBeNull();
     fireEvent.press(screen.getAllByLabelText(relation().clinic.name)[0]!);
     expect(routerMock.push).toHaveBeenCalledWith('/(app)/my-clinics/r1');
     expect(respond).not.toHaveBeenCalled();
     expect(list).toHaveBeenCalledWith('BREEDER', undefined);
+    fireEvent.press(screen.getByTestId('my-orgs-previous'));
+    expect(routerMock.push).toHaveBeenLastCalledWith('/(app)/my-clinics?kind=BREEDER&previous=1');
+  });
+
+  it('the previous page lists only previous clinics', async () => {
+    setSearchParams({ kind: 'BREEDER', previous: '1' });
+    list.mockResolvedValue([
+      relation(),
+      relation({
+        relationId: 'old',
+        linkStatus: 'LEFT',
+        previous: true,
+        clinic: { ...relation().clinic, name: 'عيادة قديمة' },
+      }),
+    ]);
+    renderWithProviders(<MyClinicsScreen />);
+    await waitFor(() => expect(screen.getByText('عيادة قديمة')).toBeOnTheScreen());
+    expect(screen.queryByText(relation().clinic.name)).toBeNull();
+    expect(screen.queryByTestId('my-orgs-previous')).toBeNull();
   });
 
   it('a linked clinic shows only shared sections; leaving needs confirmation', async () => {
@@ -286,7 +308,7 @@ describe('client viewer — عياداتي', () => {
     await waitFor(() => expect(screen.getByTestId('section-owner_info')).toBeOnTheScreen());
     expect(screen.queryByTestId('section-owner_catalog')).toBeNull();
     fireEvent.press(screen.getByTestId('section-owner_info'));
-    expect(routerMock.push).toHaveBeenCalledWith('/(app)/organizations/discover/c1');
+    expect(routerMock.push).toHaveBeenCalledWith('/(app)/my-clinics/info?relationId=r1');
     fireEvent.press(screen.getByRole('button', { name: 'مغادرة العيادة' }));
     expect(leave).not.toHaveBeenCalled();
     await waitFor(() => expect(screen.getByText('مغادرة العيادة؟')).toBeOnTheScreen());

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
 
@@ -25,6 +25,7 @@ export function ClientCard({
   onSection,
   canOpen,
   tag,
+  action,
 }: {
   client: ClinicClient;
   /** Chip text in place of the animal types (office customers: "نوع المستخدم"). */
@@ -33,6 +34,8 @@ export function ClientCard({
   onSection: (key: ClinicClientSectionKey) => void;
   /** Hide tiles the caller may not open (Part 2 record permissions). */
   canOpen?: (key: ClinicClientSectionKey) => boolean;
+  /** An action shown when the card is expanded, above "إظهار المزيد" (e.g. "بيع"). */
+  action?: ReactNode;
 }) {
   const theme = useTheme();
   const { t } = useTranslation('clinicClients');
@@ -109,6 +112,7 @@ export function ClientCard({
               ))}
             </DashGrid>
           ) : null}
+          {action}
           <Pressable
             accessibilityRole="button"
             onPress={onOpen}

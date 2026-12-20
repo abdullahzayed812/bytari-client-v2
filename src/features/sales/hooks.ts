@@ -27,6 +27,7 @@ import type {
   SellableItem,
   UpdateItemInput,
   ReceiptTheme,
+  ViewerItem,
   ViewerReceipt,
 } from './types';
 
@@ -75,15 +76,36 @@ export function useInventoryItem(organizationId: string, itemId: string | undefi
   });
 }
 
-/** The sale screen's item search (sellable items with their batches, FEFO). */
+const SELLABLE_PAGE_SIZE = 30;
+
+/**
+ * The sale screen's item search (sellable items with their batches, FEFO).
+ * Paged: the picker loads the next page as it scrolls, so every sellable item
+ * can be reached without searching.
+ */
 export function useSellableItems(organizationId: string, search: string, enabled = true) {
   const s = search.trim();
-  return useQuery<SellableItem[], ApiError>({
+  const query = useInfiniteQuery<
+    Page<SellableItem>,
+    ApiError,
+    InfiniteData<Page<SellableItem>>,
+    ReturnType<typeof salesKeys.sellable>,
+    number
+  >({
     queryKey: salesKeys.sellable(organizationId, s),
-    queryFn: () => salesApi.sellable(organizationId, s || undefined),
+    initialPageParam: 1,
+    queryFn: ({ pageParam }) =>
+      salesApi.sellable(organizationId, {
+        search: s || undefined,
+        page: pageParam,
+        pageSize: SELLABLE_PAGE_SIZE,
+      }),
+    getNextPageParam: (last) =>
+      last.meta.page < last.meta.totalPages ? last.meta.page + 1 : undefined,
     enabled: Boolean(organizationId) && enabled,
     staleTime: 5_000,
   });
+  return { ...query, items: useFlat(query.data) };
 }
 
 export function useReceipts(
@@ -122,6 +144,15 @@ export function useClientItems(organizationId: string, clientId: string, enabled
     salesKeys.clientItems(organizationId, clientId),
     (page) => salesApi.clientItems(organizationId, clientId, { page, pageSize: PAGE_SIZE }),
     Boolean(organizationId && clientId) && enabled,
+  );
+}
+
+/** "المواد" in the client's view — paged material lines, optionally by sale-date range. */
+export function useMyItems(relationId: string, range: { from?: string; to?: string }) {
+  return usePaged<ViewerItem, ReturnType<typeof salesKeys.mineItems>>(
+    salesKeys.mineItems(relationId, range),
+    (page) => mySalesApi.items(relationId, { page, pageSize: 50, ...range }),
+    Boolean(relationId),
   );
 }
 

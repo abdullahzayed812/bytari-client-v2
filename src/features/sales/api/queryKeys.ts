@@ -16,4 +16,6 @@ export const salesKeys = {
   clientItems: (organizationId: string, clientId: string) =>
     [...salesKeys.org(organizationId), 'client-items', clientId] as const,
   mine: (relationId: string) => [...salesKeys.all, 'mine', relationId] as const,
+  mineItems: (relationId: string, range: { from?: string; to?: string }) =>
+    [...salesKeys.all, 'mine', relationId, 'items', range] as const,
 };

@@ -42,11 +42,22 @@ export interface PostEngagement {
 export interface PostComment {
   id: string;
   postId: string;
-  author: { userId: string; name: string; avatarUrl: string | null };
+  /** null on a top-level comment; the comment it answers on a reply. */
+  parentId?: string | null;
+  /** `ORGANIZATION` = the clinic's own reply (shown under the clinic's name). */
+  authorKind?: 'USER' | 'ORGANIZATION';
+  author: {
+    userId: string | null;
+    organizationId?: string | null;
+    name: string;
+    avatarUrl: string | null;
+  };
   body: string;
   createdAt: string;
-  /** Written by the caller (public view offers "delete" on these). */
+  /** Written by the caller as themselves (public view offers "delete"); never a clinic reply. */
   mine: boolean;
+  /** Top-level comments: their replies, oldest first. */
+  replies?: PostComment[];
 }
 
 export interface PostCommentPage {

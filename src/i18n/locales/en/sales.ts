@@ -4,6 +4,14 @@ import type { TranslationResources } from '../ar';
 const sales: TranslationResources['sales'] = {
   money: 'IQD {{amount}}',
   noAccess: 'You do not have permission for this section.',
+  /** "بيع" on a breeder / field / customer card — the new receipt with that client chosen. */
+  sell: {
+    button: 'Sell',
+    a11y: 'Sell to {{name}}',
+    closed:
+      "A receipt can't be issued to this client: the file is archived or the client left. Restore it first.",
+    notFound: 'This client was not found in this organization.',
+  },
   tiles: {
     financeGroup: 'Finance & inventory',
     newSale: 'New sale',
@@ -225,6 +233,22 @@ const sales: TranslationResources['sales'] = {
   viewer: {
     title: 'Receipts',
     empty: 'No receipts',
+  },
+  viewerItems: {
+    title: 'Materials',
+    hint: 'Everything you bought from {{org}}, grouped by material.',
+    empty: 'No materials yet',
+    emptyFiltered: 'No materials in this period',
+    from: 'From',
+    to: 'To',
+    clear: 'Clear filter',
+    badRange: 'The start date is after the end date.',
+    total: '{{qty}} · {{amount}}',
+    times: 'Purchases: {{count}}',
+    entry: 'Receipt {{no}} · {{date}}',
+    entryQty: '{{count}} × {{price}}',
+    openReceipts: 'View receipts',
+    loadMore: 'Load more',
   },
   scanner: {
     title: 'Scan barcode',

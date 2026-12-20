@@ -11,6 +11,8 @@ import { AppHeader } from '@/components/navigation';
 import { Caption, Text } from '@/components/typography';
 import { Routes } from '@/constants/routes';
 import { useClinicDashboard } from '@/features/clinicDashboard/hooks';
+import { isOpenForSale } from '@/features/sales/clientSale';
+import { SellButton } from '@/features/sales/components/SellButton';
 import { useSalesCaps } from '@/features/sales/useSalesCaps';
 import { ApiError } from '@/services/api';
 import { useTheme } from '@/theme';
@@ -153,6 +155,16 @@ export default function ClinicClientsScreen() {
               onOpen={() => router.push(Routes.clinicClientDetail(orgId, item.id) as never)}
               onSection={(key) => onSection(item, key)}
               canOpen={canOpen}
+              action={
+                sales.canSell && isOpenForSale(item) ? (
+                  <SellButton
+                    organizationId={orgId}
+                    clientId={item.id}
+                    clientName={item.displayName}
+                    style={{ alignSelf: 'stretch' }}
+                  />
+                ) : null
+              }
             />
           )}
         />

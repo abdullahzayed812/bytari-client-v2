@@ -15,6 +15,8 @@ import { StatCard } from '@/features/clientAccounts/components';
 import { ClientCard } from '@/features/clinicClients/components';
 import type { ClinicClientSectionKey } from '@/features/clinicClients/types';
 import { orgCapabilities } from '@/features/organizations';
+import { isOpenForSale } from '@/features/sales/clientSale';
+import { SellButton } from '@/features/sales/components/SellButton';
 import { useCapabilities, useDebouncedValue } from '@/hooks';
 import { useTheme } from '@/theme';
 
@@ -148,6 +150,16 @@ export default function OfficeCustomersScreen() {
             canOpen={(key) => canOpenOfficeSection(key, tileCaps)}
             onOpen={() => router.push(Routes.officeCustomerDetail(orgId, item.id) as never)}
             onSection={(key) => onSection(item.id, key)}
+            action={
+              caps.canCreateSale && isOpenForSale(item) ? (
+                <SellButton
+                  organizationId={orgId}
+                  clientId={item.id}
+                  clientName={item.displayName}
+                  style={{ alignSelf: 'stretch' }}
+                />
+              ) : null
+            }
           />
         )}
         ListEmptyComponent={

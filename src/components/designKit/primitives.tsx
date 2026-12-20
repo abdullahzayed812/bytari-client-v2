@@ -230,6 +230,7 @@ export function DesignButton({
   loading,
   testID,
   style,
+  accessibilityLabel,
 }: {
   tone: Tone;
   label: string;
@@ -240,6 +241,8 @@ export function DesignButton({
   loading?: boolean;
   testID?: string;
   style?: ViewStyle;
+  /** Defaults to the visible label. */
+  accessibilityLabel?: string;
 }) {
   const t = useTone(tone);
   const solid = variant === 'solid';
@@ -248,7 +251,7 @@ export function DesignButton({
     <Pressable
       testID={testID}
       accessibilityRole="button"
-      accessibilityLabel={label}
+      accessibilityLabel={accessibilityLabel ?? label}
       accessibilityState={{ disabled: Boolean(disabled || loading), busy: Boolean(loading) }}
       disabled={disabled || loading}
       onPress={onPress}

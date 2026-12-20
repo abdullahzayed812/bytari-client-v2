@@ -288,6 +288,7 @@ export default function ClinicPostsManageScreen() {
         orgId={orgId}
         postId={commentsFor}
         scope="manage"
+        clinicName={org.data?.name}
         onClose={() => setCommentsFor(null)}
       />
       <PostEditorSheet

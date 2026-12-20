@@ -21,15 +21,14 @@ export function useMarkNotificationRead(): UseMutationResult<AppNotification, un
   });
 }
 
-export function useMarkAllNotificationsRead(): UseMutationResult<
-  { updated: number },
-  unknown,
-  void
-> {
+/** "تحديد الكل كمقروء" — all, or (`relationId`) one clinic / office relationship's alerts. */
+export function useMarkAllNotificationsRead(
+  relationId?: string,
+): UseMutationResult<{ updated: number }, unknown, void> {
   const qc = useQueryClient();
   return useMutation({
-    mutationKey: ['notifications', 'mark-all-read'],
-    mutationFn: () => notificationsApi.markAllRead(),
+    mutationKey: ['notifications', 'mark-all-read', relationId ?? 'all'],
+    mutationFn: () => notificationsApi.markAllRead(relationId),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: notificationKeys.lists() });
       void qc.invalidateQueries({ queryKey: notificationKeys.unreadCount() });

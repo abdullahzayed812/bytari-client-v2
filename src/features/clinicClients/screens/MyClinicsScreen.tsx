@@ -1,13 +1,16 @@
-import { useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RefreshControl, ScrollView, View } from 'react-native';
 
 import { Avatar, Badge, Chip, Icon } from '@/components/content';
+import { LinkRow } from '@/components/designKit';
 import { EmptyState, ErrorState, Loading } from '@/components/feedback';
+import { SearchInput } from '@/components/forms';
 import { Row, SafeAreaScreen } from '@/components/layout';
 import { AppHeader } from '@/components/navigation';
 import { Caption, Text } from '@/components/typography';
+import { Routes } from '@/constants/routes';
 import { useTheme } from '@/theme';
 
 import { OrgRelationCard } from '../components/OrgRelationCard';
@@ -26,7 +29,10 @@ import type { ClientRelation, ClinicClientKind } from '../types';
 export default function MyClinicsScreen() {
   const theme = useTheme();
   const { t } = useTranslation('clinicClients');
-  const params = useLocalSearchParams<{ kind?: string; farmId?: string }>();
+  const params = useLocalSearchParams<{ kind?: string; farmId?: string; previous?: string }>();
+  // V17 / V18: previous clinics / offices live on their own page, reached
+  // from a "السابقة" row with their count.
+  const previousPage = params.previous === '1';
   const kind: ClinicClientKind =
     params.kind === 'FIELD' ? 'FIELD' : params.kind === 'CUSTOMER' ? 'CUSTOMER' : 'BREEDER';
   const { t: ta } = useTranslation('clientAccounts');
@@ -44,12 +50,23 @@ export default function MyClinicsScreen() {
   // An archived link is `previous` (listed below), never also a current one.
   const linked = all.filter((r) => r.linkStatus === 'LINKED' && !r.previous);
   const previous = all.filter((r) => r.previous || r.linkStatus === 'LEFT');
+  // V17 header search (offices): name or address, current offices only.
+  const [query, setQuery] = useState('');
+  const shown = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return linked;
+    return linked.filter((r) =>
+      [r.clinic.name, r.clinic.address ?? ''].join(' ').toLowerCase().includes(q),
+    );
+  }, [linked, query]);
+  const previousTitle = isOffice ? ta('offices.previous') : t('viewer.previous');
 
-  const title = isOffice
+  const baseTitle = isOffice
     ? ta('offices.title')
     : kind === 'FIELD'
       ? t('viewer.fieldTitle')
       : t('viewer.breederTitle');
+  const title = previousPage ? previousTitle : baseTitle;
   const noFarms = kind === 'FIELD' && farms.data && farms.data.length === 0;
 
   return (
@@ -72,7 +89,7 @@ export default function MyClinicsScreen() {
       >
         {noFarms ? <EmptyState icon="leaf-outline" title={t('viewer.noFarms')} /> : null}
 
-        {kind === 'FIELD' && farms.data && farms.data.length > 1 ? (
+        {!previousPage && kind === 'FIELD' && farms.data && farms.data.length > 1 ? (
           <View style={{ rowGap: theme.spacing.xs }}>
             <Caption>{t('viewer.farmPicker')}</Caption>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.xs }}>
@@ -88,7 +105,7 @@ export default function MyClinicsScreen() {
           </View>
         ) : null}
 
-        {farm ? (
+        {farm && !previousPage ? (
           <View style={{ rowGap: theme.spacing.xs }}>
             <Text variant="bodyStrong">{farm.name}</Text>
             <PublicIdQr
@@ -112,7 +129,30 @@ export default function MyClinicsScreen() {
           <ErrorState error={relations.error} onRetry={() => void relations.refetch()} />
         ) : null}
 
-        {relations.data && !noFarms ? (
+        {isOffice && !previousPage && linked.length > 0 ? (
+          <SearchInput
+            value={query}
+            onChangeText={setQuery}
+            onClear={() => setQuery('')}
+            placeholder={t('viewer.searchPh')}
+            testID="my-orgs-search"
+          />
+        ) : null}
+
+        {relations.data && !noFarms && previousPage ? (
+          previous.length === 0 ? (
+            <EmptyState icon="folder-open-outline" title={t('viewer.previousEmpty')} />
+          ) : (
+            <View style={{ rowGap: theme.spacing.sm }}>
+              <Caption>{t('viewer.previousHint')}</Caption>
+              {previous.map((r) => (
+                <OrgRelationCard key={r.relationId} relation={r} previous />
+              ))}
+            </View>
+          )
+        ) : null}
+
+        {relations.data && !noFarms && !previousPage ? (
           linked.length === 0 ? (
             <EmptyState
               icon={isOffice ? 'storefront-outline' : 'medkit-outline'}
@@ -127,23 +167,24 @@ export default function MyClinicsScreen() {
             />
           ) : (
             <View style={{ rowGap: theme.spacing.sm }}>
-              {linked.map((r) => (
-                <OrgRelationCard key={r.relationId} relation={r} />
-              ))}
+              {shown.length === 0 ? (
+                <EmptyState icon="search-outline" title={t('viewer.searchEmpty')} />
+              ) : (
+                shown.map((r) => <OrgRelationCard key={r.relationId} relation={r} />)
+              )}
             </View>
           )
         ) : null}
 
-        {previous.length > 0 ? (
-          <View style={{ rowGap: theme.spacing.sm }}>
-            <Text variant="bodyStrong">
-              {isOffice ? ta('offices.previous') : t('viewer.previous')}
-            </Text>
-            <Caption>{t('viewer.previousHint')}</Caption>
-            {previous.map((r) => (
-              <OrgRelationCard key={r.relationId} relation={r} previous />
-            ))}
-          </View>
+        {!previousPage && relations.data && !noFarms ? (
+          <LinkRow
+            tone="gray"
+            icon="folder-outline"
+            title={`${previousTitle} (${previous.length})`}
+            subtitle={t('viewer.previousRow')}
+            onPress={() => router.push(Routes.myPreviousOrgs(kind, farmId) as never)}
+            testID="my-orgs-previous"
+          />
         ) : null}
       </ScrollView>
     </SafeAreaScreen>

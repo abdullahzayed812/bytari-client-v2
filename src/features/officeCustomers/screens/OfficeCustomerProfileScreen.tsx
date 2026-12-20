@@ -27,6 +27,8 @@ import {
 import { clinicClientErrorMessage } from '@/features/clinicClients/errors';
 import type { ClinicClientSectionKey } from '@/features/clinicClients/types';
 import { orgCapabilities } from '@/features/organizations';
+import { isOpenForSale } from '@/features/sales/clientSale';
+import { SellButton } from '@/features/sales/components/SellButton';
 import { useCapabilities } from '@/hooks';
 import { ApiError } from '@/services/api';
 import { useTheme } from '@/theme';
@@ -142,6 +144,17 @@ export default function OfficeCustomerProfileScreen() {
             ) : null}
           </View>
         </Card>
+
+        {/* "بيع" — straight to a new receipt for this customer. */}
+        {caps.canCreateSale && isOpenForSale(c) ? (
+          <SellButton
+            organizationId={orgId}
+            clientId={c.id}
+            clientName={c.displayName}
+            testID="profile-sell"
+            style={{ alignSelf: 'stretch' }}
+          />
+        ) : null}
 
         {c.linkStatus === 'PENDING' ? (
           <Alert tone="info" message={t('customers.profile.pending')} />

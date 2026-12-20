@@ -197,6 +197,75 @@ describe('InventoryListScreen', () => {
   });
 });
 
+/** One page of the paged sellable-items response. */
+const pageOf = (items: SellableItem[], page = 1, totalPages = 1) => ({
+  items,
+  meta: { page, pageSize: 30, total: items.length * totalPages, totalPages },
+});
+const many = (n: number, from = 1): SellableItem[] =>
+  Array.from({ length: n }, (_, k) => ({
+    ...sellable,
+    id: `m${from + k}`,
+    name: `Material ${from + k}`,
+  }));
+
+describe('NewSaleScreen — materials selector (two visible rows, scroll for the rest)', () => {
+  const get = jest.spyOn(organizationsApi, 'get');
+  const sell = jest.spyOn(salesApi, 'sellable');
+  beforeEach(() => {
+    resetRouterMock();
+    setSearchParams({ organizationId: 'o1' });
+    get.mockReset().mockResolvedValue(org('STAFF'));
+    sell.mockReset();
+  });
+
+  const box = () => screen.getByTestId('sale-pick-list');
+  const scroller = () => screen.getByTestId('sale-pick-scroll');
+
+  it('zero materials: the empty line, nothing scrolls', async () => {
+    sell.mockResolvedValue(pageOf([]));
+    renderWithProviders(<NewSaleScreen />);
+    await waitFor(() => expect(screen.getByText(/لا توجد مواد/)).toBeOnTheScreen());
+    expect(scroller().props.scrollEnabled).toBe(false);
+  });
+
+  it.each([1, 2])('%i material(s): all shown, the box does not scroll', async (n) => {
+    sell.mockResolvedValue(pageOf(many(n)));
+    renderWithProviders(<NewSaleScreen />);
+    await waitFor(() => expect(screen.getByTestId(`sale-pick-m${n}`)).toBeOnTheScreen());
+    expect(scroller().props.scrollEnabled).toBe(false);
+  });
+
+  it.each(['CLINIC', 'VETERINARY_OFFICE'])(
+    '%s: more than two → a two-row box that scrolls, and the next page loads at the end',
+    async (type) => {
+      get.mockResolvedValue(org('STAFF', undefined, type));
+      sell.mockImplementation(async (_org, p) =>
+        p.page === 1 ? pageOf(many(30), 1, 2) : pageOf(many(5, 31), 2, 2),
+      );
+      renderWithProviders(<NewSaleScreen />);
+      await waitFor(() => expect(screen.getByTestId('sale-pick-m30')).toBeOnTheScreen());
+      // Exactly two fixed-height rows fit: 2 × 64 + 3 × 6 gap + 2 border.
+      expect(box().props.style).toEqual(expect.objectContaining({ maxHeight: 148 }));
+      expect(scroller().props.scrollEnabled).toBe(true);
+      expect(sell).toHaveBeenCalledTimes(1);
+      // Scrolling to the end of the box loads the rest — no 20-item cap.
+      fireEvent.scroll(scroller(), {
+        nativeEvent: {
+          contentOffset: { y: 2000 },
+          contentSize: { height: 2100, width: 300 },
+          layoutMeasurement: { height: 148, width: 300 },
+        },
+      });
+      await waitFor(() => expect(screen.getByTestId('sale-pick-m35')).toBeOnTheScreen());
+      expect(sell).toHaveBeenLastCalledWith('o1', expect.objectContaining({ page: 2 }));
+      // A material from the second page is selectable like any other.
+      fireEvent.press(screen.getByTestId('sale-pick-m35'));
+      await waitFor(() => expect(screen.getByTestId('sale-total')).toHaveTextContent('12,500'));
+    },
+  );
+});
+
 describe('NewSaleScreen — the paper receipt', () => {
   const get = jest.spyOn(organizationsApi, 'get');
   const sell = jest.spyOn(salesApi, 'sellable');
@@ -205,7 +274,7 @@ describe('NewSaleScreen — the paper receipt', () => {
     resetRouterMock();
     setSearchParams({ organizationId: 'o1' });
     get.mockReset().mockResolvedValue(org('STAFF'));
-    sell.mockReset().mockResolvedValue([sellable]);
+    sell.mockReset().mockResolvedValue(pageOf([sellable]));
     create.mockReset().mockResolvedValue({ id: 'r1', receiptNo: 12 } as never);
   });
 
@@ -230,10 +299,12 @@ describe('NewSaleScreen — the paper receipt', () => {
   });
 
   it('the picker shows each material image + purchase price in a bounded, scrollable box', async () => {
-    sell.mockResolvedValue([
-      { ...sellable, imageUrl: 'https://cdn.example/i1.jpg', purchasePrice: '9000' },
-      { ...sellable, id: 'i2', name: 'Other', imageUrl: null, purchasePrice: null },
-    ]);
+    sell.mockResolvedValue(
+      pageOf([
+        { ...sellable, imageUrl: 'https://cdn.example/i1.jpg', purchasePrice: '9000' },
+        { ...sellable, id: 'i2', name: 'Other', imageUrl: null, purchasePrice: null },
+      ]),
+    );
     renderWithProviders(<NewSaleScreen />);
     await waitFor(() => expect(screen.getByTestId('sale-pick-i1')).toBeOnTheScreen());
     // Purchase price only when the server sent it (inventory.cost.read).

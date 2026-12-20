@@ -3,7 +3,15 @@ import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, ScrollView, TextInput, View } from 'react-native';
+import {
+  ActivityIndicator,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+  Pressable,
+  ScrollView,
+  TextInput,
+  View,
+} from 'react-native';
 
 import { IconButton } from '@/components/actions';
 import { DesignButton, INK, Notice, useTone } from '@/components/designKit';
@@ -22,6 +30,7 @@ import { useTheme } from '@/theme';
 import { formatDate } from '@/utils/format';
 import { newRequestId } from '@/utils/requestId';
 
+import { isOpenForSale } from '../clientSale';
 import { BarcodeScannerModal } from '../components/BarcodeScannerModal';
 import { ClientPicker, type PickedClient } from '../components/ClientPicker';
 import {
@@ -155,12 +164,19 @@ function SaleForm({
   const [note, setNote] = useState('');
   const [submitted, setSubmitted] = useState(false);
 
-  // A client page's "بيع جديد" opens with that client chosen.
+  // A client's "بيع" (card / profile) or "وصل جديد" (their receipts) opens with
+  // that client chosen — looked up inside THIS organization, so an unrelated id
+  // finds nothing. A closed relationship (archived / left) is not preselected:
+  // the server would refuse the receipt anyway (CLIENT_ACCOUNT_CLOSED).
   const presetClinic = useClinicClient(orgId, isClinic ? presetClientId : undefined);
   const presetOffice = useOfficeCustomer(orgId, isClinic ? undefined : presetClientId);
   const preset = presetClinic.data ?? presetOffice.data;
+  const presetError = presetClientId ? (presetClinic.error ?? presetOffice.error) : null;
+  const presetClosed = Boolean(preset && !isOpenForSale(preset));
   useEffect(() => {
-    if (preset && !client) setClient({ id: preset.id, name: preset.displayName });
+    if (preset && !client && isOpenForSale(preset)) {
+      setClient({ id: preset.id, name: preset.displayName });
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [preset]);
 
@@ -213,7 +229,7 @@ function SaleForm({
   };
   // Enter on an exact barcode adds that item straight away (the design's `barcodeAdd`).
   const onSubmitSearch = () => {
-    const exact = sellable.data?.find((i) => i.barcode && i.barcode === query.trim());
+    const exact = sellable.items.find((i) => i.barcode && i.barcode === query.trim());
     if (exact) {
       addItem(exact);
       setQuery('');
@@ -306,11 +322,23 @@ function SaleForm({
 
   // The picker shows exactly two rows in a fixed-height box that scrolls on its
   // own (clinic and office alike), so the receipt and its actions stay in reach
-  // however many items match. Rows have a fixed height so two always fit.
-  const results = (sellable.data ?? []).slice(0, query.trim() ? 40 : 20);
+  // however many items match. Rows have a fixed height so two always fit. The
+  // list is not capped: the next page loads as the box nears its end, so every
+  // sellable material can be reached by scrolling.
+  const results = sellable.items;
   const PICK_ROW = 64;
   const PICK_GAP = 6;
   const pickScrolls = results.length > 2;
+  const loadMore = () => {
+    if (sellable.hasNextPage && !sellable.isFetchingNextPage) void sellable.fetchNextPage();
+  };
+  const onPickScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const { contentOffset, contentSize, layoutMeasurement } = e.nativeEvent;
+    // Within about two rows of the end.
+    if (contentOffset.y + layoutMeasurement.height >= contentSize.height - PICK_ROW * 2) {
+      loadMore();
+    }
+  };
   const methodBtn = (m: PaymentMethod, label: string) => (
     <Pressable
       key={m}
@@ -349,6 +377,8 @@ function SaleForm({
           paddingBottom: theme.spacing.huge,
         }}
       >
+        {presetClosed ? <Notice text={t('sell.closed')} /> : null}
+        {presetError ? <Notice text={t('sell.notFound')} /> : null}
         <ScanSearch
           value={query}
           onChangeText={setQuery}
@@ -389,6 +419,9 @@ function SaleForm({
             keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator
             scrollEnabled={pickScrolls}
+            onScroll={onPickScroll}
+            scrollEventThrottle={64}
+            testID="sale-pick-scroll"
             contentContainerStyle={{ rowGap: PICK_GAP, padding: pickScrolls ? PICK_GAP : 0 }}
           >
             {results.map((i) => {
@@ -460,6 +493,11 @@ function SaleForm({
                 </Pressable>
               );
             })}
+            {sellable.isFetchingNextPage ? (
+              <View style={{ height: PICK_ROW / 2, justifyContent: 'center' }}>
+                <ActivityIndicator size="small" color={teal.b} testID="sale-pick-more" />
+              </View>
+            ) : null}
             {!sellable.isLoading && results.length === 0 ? (
               <Text style={{ color: INK.muted, fontSize: 12 }}>{t('sale.noItems')}</Text>
             ) : null}

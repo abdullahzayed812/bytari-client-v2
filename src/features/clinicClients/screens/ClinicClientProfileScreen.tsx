@@ -19,6 +19,8 @@ import { AppHeader } from '@/components/navigation';
 import { Caption, Heading, Text } from '@/components/typography';
 import { Routes } from '@/constants/routes';
 import { useClinicDashboard } from '@/features/clinicDashboard/hooks';
+import { isOpenForSale } from '@/features/sales/clientSale';
+import { SellButton } from '@/features/sales/components/SellButton';
 import { useSalesCaps } from '@/features/sales/useSalesCaps';
 import { ApiError } from '@/services/api';
 import { useTheme } from '@/theme';
@@ -159,6 +161,17 @@ export default function ClinicClientProfileScreen() {
         }
       >
         <ProfileHeader client={c} />
+
+        {/* "بيع" — straight to a new receipt for this breeder / field. */}
+        {sales.canSell && isOpenForSale(c) ? (
+          <SellButton
+            organizationId={orgId}
+            clientId={c.id}
+            clientName={c.displayName}
+            testID="profile-sell"
+            style={{ alignSelf: 'stretch' }}
+          />
+        ) : null}
 
         {c.linkStatus === 'PENDING' ? (
           <Alert tone="info" message={t('profile.pendingNotice')} />

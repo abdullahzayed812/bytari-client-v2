@@ -242,6 +242,9 @@ export interface ClientItem {
   unitCost: string | null;
 }
 
+/** `GET /me/client-sales/:relationId/items` — one material line the client bought (no cost). */
+export type ViewerItem = Omit<ClientItem, 'unitCost'>;
+
 export interface ViewerReceipt {
   id: string;
   receiptNo: number;

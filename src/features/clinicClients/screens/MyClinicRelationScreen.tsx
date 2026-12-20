@@ -1,34 +1,26 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { RefreshControl, ScrollView, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, View } from 'react-native';
 
-import { Button } from '@/components/actions';
-import { Card } from '@/components/content';
-import { DashGrid } from '@/components/designKit';
-import {
-  Alert,
-  ConfirmationDialog,
-  EmptyState,
-  ErrorState,
-  Loading,
-  useToast,
-} from '@/components/feedback';
+import { Card, Icon } from '@/components/content';
+import { DashGrid, LinkRow } from '@/components/designKit';
+import { Alert, EmptyState, ErrorState, Loading, useToast } from '@/components/feedback';
 import { Switch } from '@/components/forms';
-import { SafeAreaScreen } from '@/components/layout';
+import { Row, SafeAreaScreen } from '@/components/layout';
 import { AppHeader } from '@/components/navigation';
 import { Caption, Text } from '@/components/typography';
 import { Routes } from '@/constants/routes';
 import { useMyAccount } from '@/features/clientAccounts/hooks';
-import { isRTL } from '@/lib/rtl';
+import { physicalRow } from '@/lib/rtl';
 import { ApiError } from '@/services/api';
 import { useTheme } from '@/theme';
 
-import { ContactSheet, SectionTile } from '../components';
-import { viewerTiles } from '../constants';
+import { ContactSheet, LeaveRelationDialog, SectionTile } from '../components';
+import { openViewerSection } from '../components/OrgRelationCard';
+import { sectionLabelKey, viewerTiles } from '../constants';
 import { clinicClientErrorMessage } from '../errors';
 import { useMyClinicRelation, useMyClinicRelationMutations, useViewerCounters } from '../hooks';
-import { isRecordSection } from '../recordAccess';
 import type { ClinicClientSectionKey } from '../types';
 
 import { ClinicRow } from './MyClinicsScreen';
@@ -41,11 +33,10 @@ import { ClinicRow } from './MyClinicsScreen';
 export default function MyClinicRelationScreen() {
   const theme = useTheme();
   const { t } = useTranslation('clinicClients');
-  const { t: tc } = useTranslation('common');
   const toast = useToast();
   const { relationId } = useLocalSearchParams<{ relationId: string }>();
   const query = useMyClinicRelation(relationId);
-  const { leave, setFieldManage } = useMyClinicRelationMutations();
+  const { setFieldManage } = useMyClinicRelationMutations();
   const [contact, setContact] = useState(false);
   const [confirmLeave, setConfirmLeave] = useState(false);
   const current = query.data?.linkStatus === 'LINKED' && !query.data.previous;
@@ -86,37 +77,9 @@ export default function MyClinicRelationScreen() {
   }
 
   const isLinked = r.linkStatus === 'LINKED';
+  const isOfficeSeller = r.kind === 'CUSTOMER' || r.clinic.type === 'VETERINARY_OFFICE';
   const tiles = isLinked ? viewerTiles(r.sections) : [];
-  const open = (key: ClinicClientSectionKey) => {
-    switch (key) {
-      case 'contact':
-        setContact(true);
-        return;
-      case 'owner_info':
-        router.push(Routes.organizationDiscoverDetail(r.clinic.id));
-        return;
-      case 'owner_catalog':
-        router.push(Routes.veterinaryOfficeProducts(r.clinic.id) as never);
-        return;
-      case 'owner_orders':
-        router.push(Routes.orgStoreOrders);
-        return;
-      case 'debt':
-        router.push(Routes.myAccount(r.relationId) as never);
-        return;
-      case 'owner_payments':
-        router.push(Routes.myAccountPayments(r.relationId) as never);
-        return;
-      case 'finstatement':
-        router.push(Routes.myAccountStatement(r.relationId) as never);
-        return;
-      case 'finreceipts':
-        router.push(Routes.myReceipts(r.relationId) as never);
-        return;
-      default:
-        if (isRecordSection(key)) router.push(Routes.myClinicRecords(r.relationId, key) as never);
-    }
-  };
+  const open = (key: ClinicClientSectionKey) => openViewerSection(r, key, () => setContact(true));
 
   return (
     <SafeAreaScreen>
@@ -136,21 +99,32 @@ export default function MyClinicRelationScreen() {
           />
         }
       >
-        {isLinked ? (
-          // Design: the red leave button sits on the PHYSICAL top-left.
-          <View style={{ alignSelf: isRTL() ? 'flex-end' : 'flex-start' }}>
-            <Button
-              size="sm"
-              variant="danger"
-              leftIcon="exit-outline"
-              label={isOffice ? ta('offices.leave') : t('viewer.leave')}
-              onPress={() => setConfirmLeave(true)}
-            />
-          </View>
-        ) : null}
-
+        {/* V17 / V18 hero: the leave icon sits on the PHYSICAL top-left corner. */}
         <Card variant="outlined" padding="md">
-          <ClinicRow relation={r} previous={!isLinked} />
+          <View style={{ flexDirection: physicalRow(), alignItems: 'flex-start', columnGap: 8 }}>
+            {isLinked ? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={isOffice ? ta('offices.leave') : t('viewer.leave')}
+                onPress={() => setConfirmLeave(true)}
+                testID="relation-leave"
+                hitSlop={8}
+                style={{
+                  width: 36,
+                  height: 36,
+                  borderRadius: 18,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  backgroundColor: theme.colors.dangerSoft,
+                }}
+              >
+                <Icon name="exit-outline" size="iconSm" color="danger" />
+              </Pressable>
+            ) : null}
+            <View style={{ flex: 1 }}>
+              <ClinicRow relation={r} previous={!isLinked} />
+            </View>
+          </View>
           {r.farm ? <Caption style={{ marginTop: theme.spacing.sm }}>{r.farm.name}</Caption> : null}
         </Card>
 
@@ -189,25 +163,46 @@ export default function MyClinicRelationScreen() {
             <Caption>{t('viewer.noSections')}</Caption>
           ) : (
             <View style={{ rowGap: theme.spacing.sm }}>
-              <Text variant="bodyStrong">{t('profile.allSections')}</Text>
+              <Row justify="space-between">
+                <Text variant="bodyStrong">{t('profile.allSections')}</Text>
+                <Caption testID="relation-sections-count">
+                  {t('viewer.sectionsCount', { count: tiles.length })}
+                </Caption>
+              </Row>
               <DashGrid
                 minColumns={4}
                 maxColumns={8}
                 minCell={120}
                 gap={theme.spacing.sm}
-                fitLabels={{ labels: tiles.map((s) => t(`sections.${s.key}`)), compact: true }}
+                fitLabels={{
+                  labels: tiles.map((s) => t(sectionLabelKey(s.key, isOfficeSeller))),
+                  compact: true,
+                }}
               >
                 {tiles.map((s) => (
                   <SectionTile
                     key={s.key}
                     sectionKey={s.key}
                     badge={badgeFor(s.key)}
+                    office={isOfficeSeller}
                     onPress={() => open(s.key)}
                   />
                 ))}
               </DashGrid>
             </View>
           )
+        ) : null}
+
+        {/* V18: a current breeder is offered the farm modules ("إدارة الحقول"). */}
+        {isLinked && r.kind === 'BREEDER' ? (
+          <LinkRow
+            tone="green"
+            icon="leaf-outline"
+            title={t('viewer.herdTitle')}
+            subtitle={t('viewer.herdBody')}
+            onPress={() => router.push(Routes.myHerd as never)}
+            testID="relation-herd"
+          />
         ) : null}
       </ScrollView>
 
@@ -218,27 +213,10 @@ export default function MyClinicRelationScreen() {
         phone={r.clinic.phone}
         chatAvailable={isLinked}
       />
-      <ConfirmationDialog
+      <LeaveRelationDialog
+        relation={r}
         visible={confirmLeave}
-        title={isOffice ? ta('offices.leaveTitle') : t('viewer.leaveTitle')}
-        message={isOffice ? ta('offices.leaveBody') : t('viewer.leaveBody')}
-        confirmLabel={isOffice ? ta('offices.leave') : t('viewer.leave')}
-        cancelLabel={tc('actions.cancel')}
-        destructive
-        loading={leave.isPending}
-        onCancel={() => setConfirmLeave(false)}
-        onConfirm={() =>
-          leave.mutate(r.relationId, {
-            onSuccess: () => {
-              setConfirmLeave(false);
-              toast.show({ tone: 'success', message: t('viewer.left') });
-            },
-            onError: (e) => {
-              setConfirmLeave(false);
-              toast.show({ tone: 'danger', message: clinicClientErrorMessage(e) });
-            },
-          })
-        }
+        onClose={() => setConfirmLeave(false)}
       />
     </SafeAreaScreen>
   );

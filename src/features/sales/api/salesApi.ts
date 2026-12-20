@@ -17,6 +17,7 @@ import type {
   SaleReturn,
   SellableItem,
   UpdateItemInput,
+  ViewerItem,
   ViewerReceipt,
 } from '../types';
 
@@ -92,9 +93,11 @@ export const salesApi = {
     input: { filename: string; mimeType: string; size: number },
   ) => apiClient.post<PresignedUpload>(`${inv(organizationId)}/image-upload`, input),
 
-  sellable: (organizationId: string, search?: string) =>
-    apiClient.get<SellableItem[]>(`${sales(organizationId)}/sellable-items`, {
-      search: search || undefined,
+  sellable: (organizationId: string, p: { search?: string; page: number; pageSize: number }) =>
+    page<SellableItem>(`${sales(organizationId)}/sellable-items`, {
+      search: p.search || undefined,
+      page: p.page,
+      pageSize: p.pageSize,
     }),
   receipts: (
     organizationId: string,
@@ -125,6 +128,14 @@ export const salesApi = {
 
 /** The client's own receipts in one relationship ("الوصولات"). */
 export const mySalesApi = {
+  /** "المواد" — the client's material lines in this relationship, newest first. */
+  items: (relationId: string, p: { page: number; pageSize: number; from?: string; to?: string }) =>
+    page<ViewerItem>(`/me/client-sales/${relationId}/items`, {
+      page: p.page,
+      pageSize: p.pageSize,
+      from: p.from || undefined,
+      to: p.to || undefined,
+    }),
   /** `paper` = the seller's receipt template (slice C), sent with every page. */
   receipts: async (
     relationId: string,

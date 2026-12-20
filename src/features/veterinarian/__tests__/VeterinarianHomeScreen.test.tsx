@@ -7,6 +7,9 @@ import type { Paginated, Thread } from '@/features/support';
 import { renderWithProviders, screen, waitFor } from '@/test-utils/render';
 import { resetRouterMock } from '@/test-utils/routerMock';
 
+import { homeSectionsApi } from '@/features/homeSections/api';
+import { syndicatesApi } from '@/features/syndicates/api';
+
 import { veterinarianApi } from '../api';
 import VeterinarianHomeScreen from '../screens/VeterinarianHomeScreen';
 
@@ -157,4 +160,20 @@ describe('VeterinarianHomeScreen — capability-aware, backend authoritative', (
     renderWithProviders(<VeterinarianHomeScreen />);
     await waitFor(() => expect(screen.getByText('تقديم طلب الاعتماد')).toBeOnTheScreen());
   });
+
+  it.each([true, false])(
+    'the Sections-page syndicate switch (%s) never hides the pinned syndicates on the doctors’ home',
+    async (enabled) => {
+      seed('APPROVED');
+      jest
+        .spyOn(homeSectionsApi, 'visibility')
+        .mockResolvedValue({ veterinarySyndicateSectionEnabled: enabled });
+      jest
+        .spyOn(syndicatesApi, 'listPinned')
+        .mockResolvedValue([{ id: 's1', name: 'نقابة نينوى', logoUrl: null } as never]);
+      renderWithProviders(<VeterinarianHomeScreen />);
+      await waitFor(() => expect(screen.getByText('نقابة نينوى')).toBeOnTheScreen());
+      expect(screen.getByText('النقابات')).toBeOnTheScreen();
+    },
+  );
 });

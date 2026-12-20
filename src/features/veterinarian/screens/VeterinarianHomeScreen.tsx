@@ -14,11 +14,7 @@ import { Routes } from '@/constants/routes';
 import { Advertisement } from '@/features/ads';
 import { VeterinarianStatusBadge, useVeterinarianStatus } from '@/features/auth';
 import { HomeSectionHeader, OrganizationsCarousel } from '@/features/home/components';
-import {
-  useFeaturedOrganizations,
-  useHomeSectionImages,
-  useIsSectionHidden,
-} from '@/features/homeSections/hooks';
+import { useFeaturedOrganizations, useHomeSectionImages } from '@/features/homeSections/hooks';
 import { useDiscoverOrganizations } from '@/features/organizations';
 import type { PublicOrganization } from '@/features/organizations/types';
 import {
@@ -170,7 +166,6 @@ export default function VeterinarianHomeScreen() {
   // Hidden with the admin's syndicate-section switch (the server also returns
   // an empty list then; this hides a cached list at once).
   const pinnedSyndicates = usePinnedSyndicates();
-  const syndicateHidden = useIsSectionHidden('veterinarySyndicateSectionEnabled');
   const sectionImages = useHomeSectionImages();
 
   const queryClient = useQueryClient();
@@ -423,7 +418,7 @@ export default function VeterinarianHomeScreen() {
         </Row>
       </Section>
 
-      {!syndicateHidden && (pinnedSyndicates.data ?? []).length > 0 ? (
+      {(pinnedSyndicates.data ?? []).length > 0 ? (
         <Section spacing="giant">
           <HomeSectionHeader
             title={t('home.syndicates.title')}

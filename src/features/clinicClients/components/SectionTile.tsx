@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 
 import { DashTile, type Tone } from '@/components/designKit';
 
-import { SECTION_META } from '../constants';
+import { SECTION_META, sectionLabelKey } from '../constants';
 import type { ClinicClientSectionKey } from '../types';
 
 /** The section catalogue's theme tones → the V36 tile palette. */
@@ -22,10 +22,13 @@ export function SectionTile({
   sectionKey,
   onPress,
   badge,
+  office,
 }: {
   sectionKey: ClinicClientSectionKey;
   onPress: () => void;
   badge?: number;
+  /** The seller is a veterinary office (V17 wording for its own sections). */
+  office?: boolean;
 }) {
   const { t } = useTranslation('clinicClients');
   const meta = SECTION_META[sectionKey];
@@ -34,7 +37,7 @@ export function SectionTile({
       testID={`section-${sectionKey}`}
       icon={meta.icon}
       tone={DESIGN_TONE[meta.tone.surface] ?? 'green'}
-      label={t(`sections.${sectionKey}`)}
+      label={t(sectionLabelKey(sectionKey, office))}
       badge={badge}
       compact
       onPress={onPress}

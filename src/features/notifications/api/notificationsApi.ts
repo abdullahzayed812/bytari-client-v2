@@ -90,6 +90,7 @@ export const notificationsApi = {
         pageSize: filter.pageSize,
         read: filter.read === undefined ? undefined : String(filter.read),
         type: filter.type,
+        relationId: filter.relationId,
       },
     });
     const items = (envelope.data ?? []).map(toNotification);
@@ -111,8 +112,12 @@ export const notificationsApi = {
     );
   },
 
-  async markAllRead(): Promise<{ updated: number }> {
-    const res = await apiClient.post<{ updated: number }>('/notifications/read-all', {});
+  /** Everything — or, with `relationId`, only that clinic / office relationship's alerts. */
+  async markAllRead(relationId?: string): Promise<{ updated: number }> {
+    const res = await apiClient.post<{ updated: number }>(
+      '/notifications/read-all',
+      relationId ? { relationId } : {},
+    );
     return { updated: Number(res?.updated ?? 0) };
   },
 

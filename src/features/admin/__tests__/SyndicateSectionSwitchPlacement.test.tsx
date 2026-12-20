@@ -46,12 +46,14 @@ describe('Syndicate management — "إظهار قسم نقابة الأطباء 
     setSearchParams({ type: 'SYNDICATE' });
     renderWithProviders(<AdminOrganizationsScreen />);
 
-    expect(await screen.findByText('إظهار قسم نقابة الأطباء البيطريين')).toBeTruthy();
+    expect(await screen.findByText('إظهار نقابة الأطباء البيطريين في صفحة الأقسام')).toBeTruthy();
     fireEvent(screen.getByTestId('toggle-syndicate-section'), 'valueChange', false);
     await waitFor(() =>
       expect(update).toHaveBeenCalledWith({ veterinarySyndicateSectionEnabled: false }),
     );
-    expect(await screen.findByText('معطّل — القسم مخفي من صفحة الأقسام.')).toBeTruthy();
+    expect(
+      await screen.findByText('معطّل — نقابة الأطباء البيطريين مخفية من صفحة الأقسام.'),
+    ).toBeTruthy();
   });
 
   it('a syndicate supervisor without home_section.manage does not see it', async () => {

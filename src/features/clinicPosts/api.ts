@@ -93,6 +93,11 @@ export const clinicPostsApi = {
   },
   addComment: (orgId: string, postId: string, body: string) =>
     apiClient.post<PostComment>(`${pub(orgId)}/${postId}/comments`, { body }),
+  /** "رد" — the clinic answers a comment under its own name (`organization.post.manage`). */
+  replyAsClinic: (orgId: string, postId: string, commentId: string, body: string) =>
+    apiClient.post<PostComment>(`${manage(orgId)}/${postId}/comments/${commentId}/replies`, {
+      body,
+    }),
   /** `public` = the caller's own comment; `manage` = any comment (clinic moderation). */
   deleteComment: (orgId: string, postId: string, commentId: string, scope: CommentScope) =>
     apiClient.delete<{ id: string; deleted: boolean }>(

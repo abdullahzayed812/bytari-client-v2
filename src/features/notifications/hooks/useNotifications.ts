@@ -12,6 +12,8 @@ export interface UseNotificationsParams {
   /** `true` = read only, `false` = unread only, omitted = all. */
   read?: boolean;
   type?: NotificationType;
+  /** One client relationship's alerts only (the viewer's per-clinic "الإشعارات"). */
+  relationId?: string;
   pageSize?: number;
   enabled?: boolean;
 }
@@ -23,7 +25,7 @@ export interface UseNotificationsParams {
  */
 export function useNotifications(params: UseNotificationsParams = {}) {
   const pageSize = params.pageSize ?? AppConfig.defaultPageSize;
-  const filter = { read: params.read, type: params.type, pageSize };
+  const filter = { read: params.read, type: params.type, relationId: params.relationId, pageSize };
 
   const query = useInfiniteQuery<
     Paginated<AppNotification>,
@@ -35,7 +37,13 @@ export function useNotifications(params: UseNotificationsParams = {}) {
     queryKey: notificationKeys.list(filter),
     initialPageParam: 1,
     queryFn: ({ pageParam }) =>
-      notificationsApi.list({ page: pageParam, pageSize, read: params.read, type: params.type }),
+      notificationsApi.list({
+        page: pageParam,
+        pageSize,
+        read: params.read,
+        type: params.type,
+        relationId: params.relationId,
+      }),
     getNextPageParam: (last) =>
       last.meta.page < last.meta.totalPages ? last.meta.page + 1 : undefined,
     enabled: params.enabled ?? true,

@@ -4,6 +4,14 @@ import type { KuNamespace } from './types';
 const sales: KuNamespace<'sales'> = {
   money: '{{amount}} د.ع',
   noAccess: 'مۆڵەتی ئەم بەشەت نییە.',
+  /** "بيع" on a breeder / field / customer card — the new receipt with that client chosen. */
+  sell: {
+    button: 'فرۆشتن',
+    a11y: 'فرۆشتن بە {{name}}',
+    closed:
+      'ناتوانرێت پسوولە بۆ ئەم کڕیارە دەربکرێت: فایلەکەی ئەرشیف کراوە یان جێی هێشتووە. سەرەتا بیگەڕێنەرەوە.',
+    notFound: 'ئەم کڕیارە لەم دامەزراوەیەدا نەدۆزرایەوە.',
+  },
   tiles: {
     financeGroup: 'بەڕێوەبردنی دارایی و کۆگا',
     newSale: 'فرۆشتنی نوێ',

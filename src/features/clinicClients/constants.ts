@@ -36,6 +36,19 @@ export const SECTION_META: Record<ClinicClientSectionKey, { icon: IconName; tone
   owner_orders: { icon: 'clipboard-outline', tone: amber },
 };
 
+/** Viewer sections an office customer sees under the office's name (V17). */
+type OfficeWorded = 'owner_info' | 'owner_catalog';
+const isOfficeWorded = (key: ClinicClientSectionKey): key is OfficeWorded =>
+  key === 'owner_info' || key === 'owner_catalog';
+
+/** The `clinicClients` i18n key of a section's label; `office` = the seller is an office. */
+export function sectionLabelKey(
+  key: ClinicClientSectionKey,
+  office = false,
+): `sections.${ClinicClientSectionKey}` | `sectionsOffice.${OfficeWorded}` {
+  return office && isOfficeWorded(key) ? `sectionsOffice.${key}` : `sections.${key}`;
+}
+
 /** Viewer-only sections — never a clinic tile or shortcut. */
 export const OWNER_ONLY_SECTIONS: ReadonlySet<ClinicClientSectionKey> = new Set([
   'owner_payments',
@@ -123,8 +136,11 @@ export const VIEWER_IMPLEMENTED_SECTIONS: ReadonlySet<ClinicClientSectionKey> = 
   'debt',
   'owner_payments',
   'finstatement',
-  // Sales — the client's receipts.
+  // Sales — the client's receipts and the materials on them ("المواد").
   'finreceipts',
+  'finitems',
+  // "الإشعارات" — this clinic's / office's alerts to the client.
+  'owner_alerts',
 ]);
 
 /** Sales sections: opened by the sales screens (and gated by `sale.read`). */

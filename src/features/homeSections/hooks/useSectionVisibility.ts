@@ -16,8 +16,9 @@ export function useSectionVisibility() {
 /**
  * `true` only once the server has CONFIRMED the section is switched off.
  * While loading, or when the read failed, the section stays visible — a
- * failed request is not a "disabled" answer, and the backend still refuses
- * the section's actions itself when it really is off.
+ * failed request is not a "disabled" answer. The switch is Sections-page
+ * presentation only — never use it to hide the syndicate anywhere else (the
+ * doctors' home page and every syndicate workflow ignore it).
  */
 export function useIsSectionHidden(field: keyof SectionVisibility): boolean {
   const q = useSectionVisibility();
@@ -32,7 +33,7 @@ export function useAdminSectionVisibility() {
   });
 }
 
-/** Save a switch; refreshes both reads and the syndicate lists it gates. */
+/** Save a switch; refreshes both reads. */
 export function useUpdateSectionVisibility() {
   const qc = useQueryClient();
   return useMutation<SectionVisibility, ApiError, Partial<SectionVisibility>>({
@@ -41,7 +42,6 @@ export function useUpdateSectionVisibility() {
     onSuccess: (data) => {
       qc.setQueryData(homeSectionKeys.adminVisibility(), data);
       qc.setQueryData(homeSectionKeys.visibility(), data);
-      void qc.invalidateQueries({ queryKey: ['syndicates'] });
     },
   });
 }

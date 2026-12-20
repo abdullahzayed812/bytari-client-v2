@@ -132,6 +132,7 @@ export const NOTIFICATION_TYPE_META: Record<NotificationType, { icon: IconName; 
   CLINIC_RECORD_SHARED: { icon: 'document-text-outline', tone: 'info' },
   CLINIC_FIELD_MANAGE_CHANGED: { icon: 'key-outline', tone: 'info' },
   ORGANIZATION_POST_COMMENTED: { icon: 'chatbubble-ellipses-outline', tone: 'primary' },
+  ORGANIZATION_POST_COMMENT_REPLIED: { icon: 'arrow-undo-outline', tone: 'primary' },
   VACCINATION_ADDED: { icon: 'shield-checkmark-outline', tone: 'success' },
   VACCINATION_DUE: { icon: 'shield-checkmark-outline', tone: 'warning' },
   REMINDER_ADDED: { icon: 'notifications-outline', tone: 'primary' },
@@ -571,6 +572,15 @@ function hrefByType(
     // A comment on a clinic post → "إدارة المنشورات" (re-authorized there).
     case 'ORGANIZATION_POST_COMMENTED':
       return orgId ? (Routes.clinicDashboardPosts(orgId) as never) : Routes.organizations;
+    // The clinic replied to the user's comment → that post on the clinic profile.
+    case 'ORGANIZATION_POST_COMMENT_REPLIED': {
+      const pid = id('postId');
+      return orgId && pid
+        ? (Routes.clinicPost(orgId, pid) as never)
+        : orgId
+          ? (Routes.clinicPosts(orgId) as never)
+          : Routes.organizations;
+    }
 
     // Client accounts — offices (V47 / V17) and the client's debt section.
     case 'OFFICE_LINK_REQUESTED': {
