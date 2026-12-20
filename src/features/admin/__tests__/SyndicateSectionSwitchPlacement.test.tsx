@@ -37,18 +37,14 @@ afterEach(() => jest.restoreAllMocks());
 describe('Syndicate management — "إظهار قسم نقابة الأطباء البيطريين" switch', () => {
   it('the admin sees and uses the switch on the syndicate list', async () => {
     mockPerms = new Set(['home_section.manage', 'syndicate.admin.create']);
-    jest
-      .spyOn(homeSectionsApi, 'adminVisibility')
-      .mockResolvedValue({
-        veterinarySyndicateSectionEnabled: true,
-        veterinarySyndicateHomeEnabled: true,
-      });
-    const update = jest
-      .spyOn(homeSectionsApi, 'updateVisibility')
-      .mockResolvedValue({
-        veterinarySyndicateSectionEnabled: false,
-        veterinarySyndicateHomeEnabled: true,
-      });
+    jest.spyOn(homeSectionsApi, 'adminVisibility').mockResolvedValue({
+      veterinarySyndicateSectionEnabled: true,
+      veterinarySyndicateHomeEnabled: true,
+    });
+    const update = jest.spyOn(homeSectionsApi, 'updateVisibility').mockResolvedValue({
+      veterinarySyndicateSectionEnabled: false,
+      veterinarySyndicateHomeEnabled: true,
+    });
     setSearchParams({ type: 'SYNDICATE' });
     renderWithProviders(<AdminOrganizationsScreen />);
 

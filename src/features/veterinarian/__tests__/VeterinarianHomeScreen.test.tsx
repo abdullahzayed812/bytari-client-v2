@@ -165,12 +165,10 @@ describe('VeterinarianHomeScreen — capability-aware, backend authoritative', (
     'the Sections-page syndicate switch (%s) never hides the pinned syndicates on the doctors’ home',
     async (enabled) => {
       seed('APPROVED');
-      jest
-        .spyOn(homeSectionsApi, 'visibility')
-        .mockResolvedValue({
-          veterinarySyndicateSectionEnabled: enabled,
-          veterinarySyndicateHomeEnabled: true,
-        });
+      jest.spyOn(homeSectionsApi, 'visibility').mockResolvedValue({
+        veterinarySyndicateSectionEnabled: enabled,
+        veterinarySyndicateHomeEnabled: true,
+      });
       jest
         .spyOn(syndicatesApi, 'listPinned')
         .mockResolvedValue([{ id: 's1', name: 'نقابة نينوى', logoUrl: null } as never]);

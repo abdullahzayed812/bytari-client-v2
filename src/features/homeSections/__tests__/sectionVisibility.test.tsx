@@ -76,12 +76,10 @@ describe('Admin — "إظهار قسم نقابة الأطباء البيطري�
   afterEach(() => jest.restoreAllMocks());
 
   it('shows the saved status and disables the section (saving state, then confirmation)', async () => {
-    jest
-      .spyOn(homeSectionsApi, 'adminVisibility')
-      .mockResolvedValue({
-        veterinarySyndicateSectionEnabled: true,
-        veterinarySyndicateHomeEnabled: true,
-      });
+    jest.spyOn(homeSectionsApi, 'adminVisibility').mockResolvedValue({
+      veterinarySyndicateSectionEnabled: true,
+      veterinarySyndicateHomeEnabled: true,
+    });
     let resolve!: (v: SectionVisibility) => void;
     const update = jest
       .spyOn(homeSectionsApi, 'updateVisibility')
@@ -107,18 +105,14 @@ describe('Admin — "إظهار قسم نقابة الأطباء البيطري�
   });
 
   it('re-enables a disabled section', async () => {
-    jest
-      .spyOn(homeSectionsApi, 'adminVisibility')
-      .mockResolvedValue({
-        veterinarySyndicateSectionEnabled: false,
-        veterinarySyndicateHomeEnabled: true,
-      });
-    const update = jest
-      .spyOn(homeSectionsApi, 'updateVisibility')
-      .mockResolvedValue({
-        veterinarySyndicateSectionEnabled: true,
-        veterinarySyndicateHomeEnabled: true,
-      });
+    jest.spyOn(homeSectionsApi, 'adminVisibility').mockResolvedValue({
+      veterinarySyndicateSectionEnabled: false,
+      veterinarySyndicateHomeEnabled: true,
+    });
+    const update = jest.spyOn(homeSectionsApi, 'updateVisibility').mockResolvedValue({
+      veterinarySyndicateSectionEnabled: true,
+      veterinarySyndicateHomeEnabled: true,
+    });
     renderWithProviders(<SyndicateSectionSwitch />);
     expect(
       await screen.findByText('معطّل — نقابة الأطباء البيطريين مخفية من صفحة الأقسام.'),
@@ -133,12 +127,10 @@ describe('Admin — "إظهار قسم نقابة الأطباء البيطري�
   });
 
   it('a failed save shows an error and keeps the saved status', async () => {
-    jest
-      .spyOn(homeSectionsApi, 'adminVisibility')
-      .mockResolvedValue({
-        veterinarySyndicateSectionEnabled: true,
-        veterinarySyndicateHomeEnabled: true,
-      });
+    jest.spyOn(homeSectionsApi, 'adminVisibility').mockResolvedValue({
+      veterinarySyndicateSectionEnabled: true,
+      veterinarySyndicateHomeEnabled: true,
+    });
     const update = jest.spyOn(homeSectionsApi, 'updateVisibility').mockRejectedValue(serverError());
     renderWithProviders(<SyndicateSectionSwitch />);
     await screen.findByText('إظهار نقابة الأطباء البيطريين في صفحة الأقسام');
