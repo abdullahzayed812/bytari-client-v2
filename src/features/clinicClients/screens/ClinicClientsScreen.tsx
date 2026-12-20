@@ -161,7 +161,6 @@ export default function ClinicClientsScreen() {
                     organizationId={orgId}
                     clientId={item.id}
                     clientName={item.displayName}
-                    style={{ alignSelf: 'stretch' }}
                   />
                 ) : null
               }

@@ -110,6 +110,7 @@ export default function OfficeCustomerProfileScreen() {
     else setContact(true);
   };
 
+  const canSell = caps.canCreateSale && isOpenForSale(c);
   return (
     <SafeAreaScreen>
       <AppHeader title={t('customers.profile.title')} showBack />
@@ -145,17 +146,6 @@ export default function OfficeCustomerProfileScreen() {
           </View>
         </Card>
 
-        {/* "بيع" — straight to a new receipt for this customer. */}
-        {caps.canCreateSale && isOpenForSale(c) ? (
-          <SellButton
-            organizationId={orgId}
-            clientId={c.id}
-            clientName={c.displayName}
-            testID="profile-sell"
-            style={{ alignSelf: 'stretch' }}
-          />
-        ) : null}
-
         {c.linkStatus === 'PENDING' ? (
           <Alert tone="info" message={t('customers.profile.pending')} />
         ) : null}
@@ -164,10 +154,19 @@ export default function OfficeCustomerProfileScreen() {
 
         <View style={{ rowGap: theme.spacing.sm }}>
           <Text variant="bodyStrong">{t('customers.profile.sections')}</Text>
-          {tiles.length === 0 ? (
+          {tiles.length === 0 && !canSell ? (
             <Caption>{t('customers.profile.noSections')}</Caption>
           ) : (
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.sm }}>
+              {/* "بيع" — straight to a new receipt for this customer. */}
+              {canSell ? (
+                <SellButton
+                  organizationId={orgId}
+                  clientId={c.id}
+                  clientName={c.displayName}
+                  testID="profile-sell"
+                />
+              ) : null}
               {tiles.map((s) => (
                 <SectionTile key={s.key} sectionKey={s.key} onPress={() => open(s.key)} />
               ))}

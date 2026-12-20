@@ -34,13 +34,14 @@ export function ClientCard({
   onSection: (key: ClinicClientSectionKey) => void;
   /** Hide tiles the caller may not open (Part 2 record permissions). */
   canOpen?: (key: ClinicClientSectionKey) => boolean;
-  /** An action shown when the card is expanded, above "إظهار المزيد" (e.g. "بيع"). */
+  /** A leading tile in the expanded card's shortcuts grid (e.g. "بيع"). */
   action?: ReactNode;
 }) {
   const theme = useTheme();
   const { t } = useTranslation('clinicClients');
   const [expanded, setExpanded] = useState(false);
-  const tiles = quickTiles(clinicTiles(client.sections, canOpen));
+  // "بيع" takes one of the row's four slots, so the shortcuts stay one row.
+  const tiles = quickTiles(clinicTiles(client.sections, canOpen)).slice(0, action ? 3 : 4);
   const archived = Boolean(client.archivedAt);
 
   return (
@@ -97,7 +98,7 @@ export function ClientCard({
 
       {expanded ? (
         <View style={{ marginTop: theme.spacing.md, rowGap: theme.spacing.md }}>
-          {tiles.length > 0 ? (
+          {tiles.length > 0 || action ? (
             // ≤4 shortcut slots in one row; fewer per row only when a label's
             // longest word would otherwise break mid-word (narrow phones).
             <DashGrid
@@ -107,12 +108,12 @@ export function ClientCard({
               gap={theme.spacing.sm}
               fitLabels={{ labels: tiles.map((s) => t(`sections.${s.key}`)), compact: true }}
             >
+              {action}
               {tiles.map((s) => (
                 <SectionTile key={s.key} sectionKey={s.key} onPress={() => onSection(s.key)} />
               ))}
             </DashGrid>
           ) : null}
-          {action}
           <Pressable
             accessibilityRole="button"
             onPress={onOpen}

@@ -234,10 +234,13 @@ export function DashTile({
   width,
   compact,
   testID,
+  accessibilityLabel,
 }: {
   tone: Tone;
   icon: IoniconName;
   label: string;
+  /** Spoken label when it should say more than the visible one. */
+  accessibilityLabel?: string;
   /** Neutral total under the label. */
   count?: number;
   badge?: number;
@@ -255,7 +258,11 @@ export function DashTile({
     <Pressable
       testID={testID}
       accessibilityRole="button"
-      accessibilityLabel={n > 0 && badgeLabel ? `${label}، ${badgeLabel}` : label}
+      accessibilityLabel={
+        n > 0 && badgeLabel
+          ? `${accessibilityLabel ?? label}، ${badgeLabel}`
+          : (accessibilityLabel ?? label)
+      }
       onPress={onPress}
       style={({ pressed }) => ({
         width: width ?? cell,

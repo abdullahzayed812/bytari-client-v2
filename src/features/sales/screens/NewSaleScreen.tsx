@@ -320,15 +320,16 @@ function SaleForm({
     );
   };
 
-  // The picker shows exactly two rows in a fixed-height box that scrolls on its
-  // own (clinic and office alike), so the receipt and its actions stay in reach
-  // however many items match. Rows have a fixed height so two always fit. The
+  // The picker shows at most three rows in a fixed-height box that scrolls on
+  // its own (clinic and office alike), so the receipt and its actions stay in
+  // reach however many items match. Rows have a fixed height so three always fit. The
   // list is not capped: the next page loads as the box nears its end, so every
   // sellable material can be reached by scrolling.
   const results = sellable.items;
   const PICK_ROW = 64;
   const PICK_GAP = 6;
-  const pickScrolls = results.length > 2;
+  const PICK_VISIBLE = 3;
+  const pickScrolls = results.length > PICK_VISIBLE;
   const loadMore = () => {
     if (sellable.hasNextPage && !sellable.isFetchingNextPage) void sellable.fetchNextPage();
   };
@@ -406,8 +407,8 @@ function SaleForm({
         <View
           testID="sale-pick-list"
           style={{
-            // two rows + the gap between them + top/bottom padding + border
-            maxHeight: PICK_ROW * 2 + PICK_GAP * 3 + 2,
+            // three rows + the gaps between them + top/bottom padding + border
+            maxHeight: PICK_ROW * PICK_VISIBLE + PICK_GAP * (PICK_VISIBLE + 1) + 2,
             borderRadius: 14,
             borderWidth: pickScrolls ? 1 : 0,
             borderColor: theme.colors.border,

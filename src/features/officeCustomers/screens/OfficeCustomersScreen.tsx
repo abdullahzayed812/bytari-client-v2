@@ -156,7 +156,6 @@ export default function OfficeCustomersScreen() {
                   organizationId={orgId}
                   clientId={item.id}
                   clientName={item.displayName}
-                  style={{ alignSelf: 'stretch' }}
                 />
               ) : null
             }

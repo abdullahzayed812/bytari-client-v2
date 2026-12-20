@@ -229,7 +229,7 @@ describe('NewSaleScreen — materials selector (two visible rows, scroll for the
     expect(scroller().props.scrollEnabled).toBe(false);
   });
 
-  it.each([1, 2])('%i material(s): all shown, the box does not scroll', async (n) => {
+  it.each([1, 2, 3])('%i material(s): all shown, the box does not scroll', async (n) => {
     sell.mockResolvedValue(pageOf(many(n)));
     renderWithProviders(<NewSaleScreen />);
     await waitFor(() => expect(screen.getByTestId(`sale-pick-m${n}`)).toBeOnTheScreen());
@@ -237,7 +237,7 @@ describe('NewSaleScreen — materials selector (two visible rows, scroll for the
   });
 
   it.each(['CLINIC', 'VETERINARY_OFFICE'])(
-    '%s: more than two → a two-row box that scrolls, and the next page loads at the end',
+    '%s: more than three → a three-row box that scrolls, and the next page loads at the end',
     async (type) => {
       get.mockResolvedValue(org('STAFF', undefined, type));
       sell.mockImplementation(async (_org, p) =>
@@ -245,8 +245,8 @@ describe('NewSaleScreen — materials selector (two visible rows, scroll for the
       );
       renderWithProviders(<NewSaleScreen />);
       await waitFor(() => expect(screen.getByTestId('sale-pick-m30')).toBeOnTheScreen());
-      // Exactly two fixed-height rows fit: 2 × 64 + 3 × 6 gap + 2 border.
-      expect(box().props.style).toEqual(expect.objectContaining({ maxHeight: 148 }));
+      // Exactly three fixed-height rows fit: 3 × 64 + 4 × 6 gap + 2 border.
+      expect(box().props.style).toEqual(expect.objectContaining({ maxHeight: 218 }));
       expect(scroller().props.scrollEnabled).toBe(true);
       expect(sell).toHaveBeenCalledTimes(1);
       // Scrolling to the end of the box loads the rest — no 20-item cap.
@@ -254,7 +254,7 @@ describe('NewSaleScreen — materials selector (two visible rows, scroll for the
         nativeEvent: {
           contentOffset: { y: 2000 },
           contentSize: { height: 2100, width: 300 },
-          layoutMeasurement: { height: 148, width: 300 },
+          layoutMeasurement: { height: 218, width: 300 },
         },
       });
       await waitFor(() => expect(screen.getByTestId('sale-pick-m35')).toBeOnTheScreen());

@@ -162,17 +162,6 @@ export default function ClinicClientProfileScreen() {
       >
         <ProfileHeader client={c} />
 
-        {/* "بيع" — straight to a new receipt for this breeder / field. */}
-        {sales.canSell && isOpenForSale(c) ? (
-          <SellButton
-            organizationId={orgId}
-            clientId={c.id}
-            clientName={c.displayName}
-            testID="profile-sell"
-            style={{ alignSelf: 'stretch' }}
-          />
-        ) : null}
-
         {c.linkStatus === 'PENDING' ? (
           <Alert tone="info" message={t('profile.pendingNotice')} />
         ) : null}
@@ -192,6 +181,15 @@ export default function ClinicClientProfileScreen() {
             gap={theme.spacing.sm}
             fitLabels={{ labels: tiles.map((s) => t(`sections.${s.key}`)), compact: true }}
           >
+            {/* "بيع" — straight to a new receipt for this breeder / field. */}
+            {sales.canSell && isOpenForSale(c) ? (
+              <SellButton
+                organizationId={orgId}
+                clientId={c.id}
+                clientName={c.displayName}
+                testID="profile-sell"
+              />
+            ) : null}
             {tiles.map((s) => (
               <SectionTile key={s.key} sectionKey={s.key} onPress={() => openTile(s.key)} />
             ))}
