@@ -11,13 +11,36 @@ import { useTheme } from '@/theme';
 import { useAdminSectionVisibility, useUpdateSectionVisibility } from '../hooks';
 
 /**
- * "إظهار قسم نقابة الأطباء البيطريين" — shows / hides the syndicate card on
- * the Sections page (`PATCH /admin/home-sections/visibility`, ADMIN only via
- * `home_section.manage`). Lives on the admin syndicate management list.
+ * Admin syndicate visibility switch (`PATCH /admin/home-sections/visibility`,
+ * ADMIN only via `home_section.manage`). Two independent placements:
+ *  - `sections` (default): the syndicate card on the Sections page — on the
+ *    admin syndicate management list.
+ *  - `home`: the pinned-syndicates block on the veterinarian Home screen — on
+ *    "صور أقسام الصفحة الرئيسية".
  * The switch shows the SAVED value only: it moves after the server confirms,
  * and a failed save leaves it where it was with an error toast.
  */
-export function SyndicateSectionSwitch() {
+const VARIANTS = {
+  sections: {
+    field: 'veterinarySyndicateSectionEnabled',
+    i18n: 'visibility',
+    testID: 'syndicate-section-switch',
+    toggle: 'toggle-syndicate-section',
+  },
+  home: {
+    field: 'veterinarySyndicateHomeEnabled',
+    i18n: 'homeVisibility',
+    testID: 'syndicate-home-switch',
+    toggle: 'toggle-syndicate-home',
+  },
+} as const;
+
+export function SyndicateSectionSwitch({
+  placement = 'sections',
+}: {
+  placement?: keyof typeof VARIANTS;
+}) {
+  const v = VARIANTS[placement];
   const theme = useTheme();
   const { t } = useTranslation('admin');
   const toast = useToast();
@@ -35,26 +58,26 @@ export function SyndicateSectionSwitch() {
     return <ErrorState error={q.error} onRetry={() => void q.refetch()} />;
   }
 
-  const enabled = q.data.veterinarySyndicateSectionEnabled;
+  const enabled = q.data[v.field];
   return (
     <Card variant="outlined" padding="md">
-      <View testID="syndicate-section-switch" style={{ rowGap: theme.spacing.sm }}>
-        <Label>{t('homeSections.visibility.title')}</Label>
+      <View testID={v.testID} style={{ rowGap: theme.spacing.sm }}>
+        <Label>{t(`homeSections.${v.i18n}.title`)}</Label>
         <Switch
-          testID="toggle-syndicate-section"
-          label={t('homeSections.visibility.syndicate')}
+          testID={v.toggle}
+          label={t(`homeSections.${v.i18n}.syndicate`)}
           value={enabled}
           disabled={update.isPending}
           onValueChange={(next) =>
             update.mutate(
-              { veterinarySyndicateSectionEnabled: next },
+              { [v.field]: next },
               {
                 onSuccess: (saved) =>
                   toast.show({
                     tone: 'success',
-                    message: saved.veterinarySyndicateSectionEnabled
-                      ? t('homeSections.visibility.savedOn')
-                      : t('homeSections.visibility.savedOff'),
+                    message: saved[v.field]
+                      ? t(`homeSections.${v.i18n}.savedOn`)
+                      : t(`homeSections.${v.i18n}.savedOff`),
                   }),
                 onError: (e) => toast.show({ tone: 'danger', message: apiErrorMessage(e) }),
               },
@@ -63,12 +86,12 @@ export function SyndicateSectionSwitch() {
         />
         <Caption color={update.isPending ? 'textMuted' : enabled ? 'success' : 'textMuted'}>
           {update.isPending
-            ? t('homeSections.visibility.saving')
+            ? t(`homeSections.${v.i18n}.saving`)
             : enabled
-              ? t('homeSections.visibility.stateOn')
-              : t('homeSections.visibility.stateOff')}
+              ? t(`homeSections.${v.i18n}.stateOn`)
+              : t(`homeSections.${v.i18n}.stateOff`)}
         </Caption>
-        <Caption>{t('homeSections.visibility.hint')}</Caption>
+        <Caption>{t(`homeSections.${v.i18n}.hint`)}</Caption>
       </View>
     </Card>
   );

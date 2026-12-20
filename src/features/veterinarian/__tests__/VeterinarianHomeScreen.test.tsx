@@ -167,7 +167,10 @@ describe('VeterinarianHomeScreen — capability-aware, backend authoritative', (
       seed('APPROVED');
       jest
         .spyOn(homeSectionsApi, 'visibility')
-        .mockResolvedValue({ veterinarySyndicateSectionEnabled: enabled });
+        .mockResolvedValue({
+          veterinarySyndicateSectionEnabled: enabled,
+          veterinarySyndicateHomeEnabled: true,
+        });
       jest
         .spyOn(syndicatesApi, 'listPinned')
         .mockResolvedValue([{ id: 's1', name: 'نقابة نينوى', logoUrl: null } as never]);
@@ -176,4 +179,21 @@ describe('VeterinarianHomeScreen — capability-aware, backend authoritative', (
       expect(screen.getByText('النقابات')).toBeOnTheScreen();
     },
   );
+
+  it('the home switch ("صور أقسام الصفحة الرئيسية") off hides the pinned syndicates block', async () => {
+    seed('APPROVED');
+    jest.spyOn(homeSectionsApi, 'visibility').mockResolvedValue({
+      veterinarySyndicateSectionEnabled: true,
+      veterinarySyndicateHomeEnabled: false,
+    });
+    const pinned = jest
+      .spyOn(syndicatesApi, 'listPinned')
+      .mockResolvedValue([{ id: 's1', name: 'نقابة نينوى', logoUrl: null } as never]);
+    renderWithProviders(<VeterinarianHomeScreen />);
+    await waitFor(() => expect(pinned).toHaveBeenCalled());
+    // Give the visibility read time to land, then the block must be absent.
+    await new Promise((r) => setTimeout(r, 50));
+    await waitFor(() => expect(screen.queryByText('نقابة نينوى')).toBeNull());
+    expect(screen.queryByText('النقابات')).toBeNull();
+  });
 });

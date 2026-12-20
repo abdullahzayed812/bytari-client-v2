@@ -6,7 +6,7 @@ import { resetRouterMock, routerMock } from '@/test-utils/routerMock';
 import { homeSectionsApi } from '../api';
 import { SyndicateSectionSwitch } from '../components';
 import AdminHomeSectionsScreen from '../screens/AdminHomeSectionsScreen';
-import { HOME_SECTION_KEYS, type HomeSectionImage } from '../types';
+import { HOME_SECTION_KEYS, type HomeSectionImage, type SectionVisibility } from '../types';
 
 jest.mock('expo-router', () => require('@/test-utils/routerMock').expoRouter);
 jest.mock('expo-image', () => ({ Image: require('react-native').Image }));
@@ -33,7 +33,10 @@ describe('Sections page — Veterinary Syndicate visibility', () => {
   afterAll(() => jest.restoreAllMocks());
 
   it('enabled → the syndicate card is shown and opens the syndicates', async () => {
-    visibility.mockResolvedValue({ veterinarySyndicateSectionEnabled: true });
+    visibility.mockResolvedValue({
+      veterinarySyndicateSectionEnabled: true,
+      veterinarySyndicateHomeEnabled: true,
+    });
     renderWithProviders(<VeterinarianCategoriesScreen />);
     await waitFor(() => expect(visibility).toHaveBeenCalled());
     fireEvent.press(await screen.findByText(SYNDICATE));
@@ -41,7 +44,10 @@ describe('Sections page — Veterinary Syndicate visibility', () => {
   });
 
   it('disabled → the card is hidden; every other section keeps its place', async () => {
-    visibility.mockResolvedValue({ veterinarySyndicateSectionEnabled: false });
+    visibility.mockResolvedValue({
+      veterinarySyndicateSectionEnabled: false,
+      veterinarySyndicateHomeEnabled: true,
+    });
     renderWithProviders(<VeterinarianCategoriesScreen />);
     await waitFor(() => expect(screen.queryByText(SYNDICATE)).toBeNull());
     for (const label of ['استفسارات', 'المجلة البيطرية', 'المتجر', 'الإعدادات']) {
@@ -72,8 +78,11 @@ describe('Admin — "إظهار قسم نقابة الأطباء البيطري�
   it('shows the saved status and disables the section (saving state, then confirmation)', async () => {
     jest
       .spyOn(homeSectionsApi, 'adminVisibility')
-      .mockResolvedValue({ veterinarySyndicateSectionEnabled: true });
-    let resolve!: (v: { veterinarySyndicateSectionEnabled: boolean }) => void;
+      .mockResolvedValue({
+        veterinarySyndicateSectionEnabled: true,
+        veterinarySyndicateHomeEnabled: true,
+      });
+    let resolve!: (v: SectionVisibility) => void;
     const update = jest
       .spyOn(homeSectionsApi, 'updateVisibility')
       .mockReturnValue(new Promise((r) => (resolve = r)));
@@ -88,7 +97,7 @@ describe('Admin — "إظهار قسم نقابة الأطباء البيطري�
     );
     expect(await screen.findByText('جارٍ الحفظ…')).toBeTruthy();
 
-    resolve({ veterinarySyndicateSectionEnabled: false });
+    resolve({ veterinarySyndicateSectionEnabled: false, veterinarySyndicateHomeEnabled: true });
     expect(
       await screen.findByText('معطّل — نقابة الأطباء البيطريين مخفية من صفحة الأقسام.'),
     ).toBeTruthy();
@@ -100,10 +109,16 @@ describe('Admin — "إظهار قسم نقابة الأطباء البيطري�
   it('re-enables a disabled section', async () => {
     jest
       .spyOn(homeSectionsApi, 'adminVisibility')
-      .mockResolvedValue({ veterinarySyndicateSectionEnabled: false });
+      .mockResolvedValue({
+        veterinarySyndicateSectionEnabled: false,
+        veterinarySyndicateHomeEnabled: true,
+      });
     const update = jest
       .spyOn(homeSectionsApi, 'updateVisibility')
-      .mockResolvedValue({ veterinarySyndicateSectionEnabled: true });
+      .mockResolvedValue({
+        veterinarySyndicateSectionEnabled: true,
+        veterinarySyndicateHomeEnabled: true,
+      });
     renderWithProviders(<SyndicateSectionSwitch />);
     expect(
       await screen.findByText('معطّل — نقابة الأطباء البيطريين مخفية من صفحة الأقسام.'),
@@ -120,7 +135,10 @@ describe('Admin — "إظهار قسم نقابة الأطباء البيطري�
   it('a failed save shows an error and keeps the saved status', async () => {
     jest
       .spyOn(homeSectionsApi, 'adminVisibility')
-      .mockResolvedValue({ veterinarySyndicateSectionEnabled: true });
+      .mockResolvedValue({
+        veterinarySyndicateSectionEnabled: true,
+        veterinarySyndicateHomeEnabled: true,
+      });
     const update = jest.spyOn(homeSectionsApi, 'updateVisibility').mockRejectedValue(serverError());
     renderWithProviders(<SyndicateSectionSwitch />);
     await screen.findByText('إظهار نقابة الأطباء البيطريين في صفحة الأقسام');
@@ -135,12 +153,31 @@ describe('Admin — "إظهار قسم نقابة الأطباء البيطري�
     expect(screen.queryByText('تم إخفاء نقابة الأطباء البيطريين من صفحة الأقسام.')).toBeNull();
   });
 
-  it('is no longer on the home-section images screen (it moved to syndicate management)', async () => {
-    const read = jest.spyOn(homeSectionsApi, 'adminVisibility');
+  it('the images screen carries the vet-home switch only, saving its own key', async () => {
+    jest.spyOn(homeSectionsApi, 'adminVisibility').mockResolvedValue({
+      veterinarySyndicateSectionEnabled: true,
+      veterinarySyndicateHomeEnabled: true,
+    });
+    const update = jest.spyOn(homeSectionsApi, 'updateVisibility').mockResolvedValue({
+      veterinarySyndicateSectionEnabled: true,
+      veterinarySyndicateHomeEnabled: false,
+    });
     renderWithProviders(<AdminHomeSectionsScreen />);
-    expect(await screen.findByText('صور أقسام الصفحة الرئيسية')).toBeTruthy();
+    await waitFor(() => expect(screen.getByTestId('toggle-syndicate-home')).toBeOnTheScreen());
+    expect(
+      screen.getByText('إظهار نقابة الأطباء البيطريين في الصفحة الرئيسية للأطباء'),
+    ).toBeOnTheScreen();
+    // The Sections-page switch stays on the syndicate list.
     expect(screen.queryByTestId('toggle-syndicate-section')).toBeNull();
-    expect(read).not.toHaveBeenCalled();
+    fireEvent(screen.getByTestId('toggle-syndicate-home'), 'valueChange', false);
+    await waitFor(() =>
+      expect(update).toHaveBeenCalledWith({ veterinarySyndicateHomeEnabled: false }),
+    );
+    await waitFor(() =>
+      expect(
+        screen.getByText('معطّل — النقابات مخفية من الصفحة الرئيسية للأطباء.'),
+      ).toBeOnTheScreen(),
+    );
   });
 
   it('a failed read shows the error state with retry, not a fake "off"', async () => {

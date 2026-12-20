@@ -14,7 +14,11 @@ import { Routes } from '@/constants/routes';
 import { Advertisement } from '@/features/ads';
 import { VeterinarianStatusBadge, useVeterinarianStatus } from '@/features/auth';
 import { HomeSectionHeader, OrganizationsCarousel } from '@/features/home/components';
-import { useFeaturedOrganizations, useHomeSectionImages } from '@/features/homeSections/hooks';
+import {
+  useFeaturedOrganizations,
+  useHomeSectionImages,
+  useIsSectionHidden,
+} from '@/features/homeSections/hooks';
 import { useDiscoverOrganizations } from '@/features/organizations';
 import type { PublicOrganization } from '@/features/organizations/types';
 import {
@@ -163,9 +167,11 @@ export default function VeterinarianHomeScreen() {
   const productCardWidth =
     productsWidth > 0 ? Math.min(240, Math.floor((productsWidth - 2 * 8) / 3)) : 0;
   // Syndicates the administration pinned to Home — bottom, below Books & Magazines.
-  // Hidden with the admin's syndicate-section switch (the server also returns
-  // an empty list then; this hides a cached list at once).
+  // The doctor's own pinned syndicates ("نقابتي").
   const pinnedSyndicates = usePinnedSyndicates();
+  // Admin switch on "صور أقسام الصفحة الرئيسية" (its own key — the Sections-page
+  // switch never affects this screen). Hidden only once the server confirms "off".
+  const syndicateHomeHidden = useIsSectionHidden('veterinarySyndicateHomeEnabled');
   const sectionImages = useHomeSectionImages();
 
   const queryClient = useQueryClient();
@@ -418,7 +424,7 @@ export default function VeterinarianHomeScreen() {
         </Row>
       </Section>
 
-      {(pinnedSyndicates.data ?? []).length > 0 ? (
+      {!syndicateHomeHidden && (pinnedSyndicates.data ?? []).length > 0 ? (
         <Section spacing="giant">
           <HomeSectionHeader
             title={t('home.syndicates.title')}

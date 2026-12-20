@@ -8536,6 +8536,16 @@ export const en: TranslationResources = {
         savedOff: 'The Veterinary Syndicate is now hidden from the Sections page.',
         hint: "This affects the Sections page only. It does not change the syndicate on the doctors' home page, does not stop syndicate registration, requests or any other service, and deletes no data.",
       },
+      homeVisibility: {
+        title: "Doctors' home page",
+        syndicate: "Show the Veterinary Syndicate on the doctors' home page",
+        stateOn: "On — pinned syndicates appear on the doctors' home page.",
+        stateOff: "Off — syndicates are hidden from the doctors' home page.",
+        saving: 'Saving…',
+        savedOn: "The syndicate is shown on the doctors' home page.",
+        savedOff: "The syndicate is hidden from the doctors' home page.",
+        hint: "Affects the doctors' home page only, independent of the Sections-page switch. It does not stop syndicate registration or requests and deletes no data.",
+      },
     },
     notificationVideos: {
       intro:

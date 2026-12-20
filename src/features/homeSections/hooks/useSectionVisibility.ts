@@ -16,9 +16,10 @@ export function useSectionVisibility() {
 /**
  * `true` only once the server has CONFIRMED the section is switched off.
  * While loading, or when the read failed, the section stays visible — a
- * failed request is not a "disabled" answer. The switch is Sections-page
- * presentation only — never use it to hide the syndicate anywhere else (the
- * doctors' home page and every syndicate workflow ignore it).
+ * failed request is not a "disabled" answer. Each field is its own placement:
+ * `veterinarySyndicateSectionEnabled` = Sections page only;
+ * `veterinarySyndicateHomeEnabled` = the vet Home pinned block only. Both are
+ * presentation only — syndicate workflows ignore them.
  */
 export function useIsSectionHidden(field: keyof SectionVisibility): boolean {
   const q = useSectionVisibility();

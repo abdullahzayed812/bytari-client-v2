@@ -96,5 +96,8 @@ export const HOME_SECTION_IMAGE_SIZE = { width: 512, height: 512 } as const;
  * sections (effective values: an unsaved switch is its default, `true`).
  */
 export interface SectionVisibility {
+  /** Syndicate card on the Sections page. */
   veterinarySyndicateSectionEnabled: boolean;
+  /** Pinned-syndicates block on the veterinarian Home screen (independent). */
+  veterinarySyndicateHomeEnabled: boolean;
 }

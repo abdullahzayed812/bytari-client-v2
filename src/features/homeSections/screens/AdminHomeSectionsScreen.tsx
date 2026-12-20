@@ -10,6 +10,7 @@ import { Caption, Label, Text } from '@/components/typography';
 import { apiErrorMessage } from '@/lib/apiError';
 import { useTheme } from '@/theme';
 
+import { SyndicateSectionSwitch } from '../components';
 import {
   useAdminHomeSections,
   useHomeSectionImagePresignProvider,
@@ -40,33 +41,37 @@ export default function AdminHomeSectionsScreen() {
   return (
     <SafeAreaScreen>
       <AppHeader title={t('homeSections.title')} showBack />
-      {sections.isLoading ? (
-        <Loading fill />
-      ) : sections.isError ? (
-        <ErrorState error={sections.error} onRetry={() => void sections.refetch()} />
-      ) : (sections.data ?? []).length === 0 ? (
-        <EmptyState icon="images-outline" title={t('homeSections.title')} />
-      ) : (
-        <ScrollView
-          contentContainerStyle={{
-            padding: theme.screenPadding,
-            paddingBottom: theme.spacing.huge,
-            rowGap: theme.spacing.lg,
-          }}
-        >
-          <Caption>{t('homeSections.hint')}</Caption>
-          {PAGES.map((page) => (
-            <View key={page} style={{ rowGap: theme.spacing.sm }}>
-              <Label>{t(`homeSections.pages.${page}`)}</Label>
-              {(sections.data ?? [])
-                .filter((s) => s.page === page)
-                .map((s) => (
-                  <HomeSectionRow key={s.key} section={s} />
-                ))}
-            </View>
-          ))}
-        </ScrollView>
-      )}
+      <ScrollView
+        contentContainerStyle={{
+          padding: theme.screenPadding,
+          paddingBottom: theme.spacing.huge,
+          rowGap: theme.spacing.lg,
+        }}
+      >
+        {/* Syndicate on the veterinarian Home screen (independent of the Sections page). */}
+        <SyndicateSectionSwitch placement="home" />
+        {sections.isLoading ? (
+          <Loading />
+        ) : sections.isError ? (
+          <ErrorState error={sections.error} onRetry={() => void sections.refetch()} />
+        ) : (sections.data ?? []).length === 0 ? (
+          <EmptyState icon="images-outline" title={t('homeSections.title')} />
+        ) : (
+          <>
+            <Caption>{t('homeSections.hint')}</Caption>
+            {PAGES.map((page) => (
+              <View key={page} style={{ rowGap: theme.spacing.sm }}>
+                <Label>{t(`homeSections.pages.${page}`)}</Label>
+                {(sections.data ?? [])
+                  .filter((s) => s.page === page)
+                  .map((s) => (
+                    <HomeSectionRow key={s.key} section={s} />
+                  ))}
+              </View>
+            ))}
+          </>
+        )}
+      </ScrollView>
     </SafeAreaScreen>
   );
 }
