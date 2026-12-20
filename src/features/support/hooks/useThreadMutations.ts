@@ -67,6 +67,39 @@ export function useCloseThread(
   });
 }
 
+/** Admin: reopen a closed AI thread so the conversation (and the AI) can continue. */
+export function useReopenThread(
+  kind: ThreadKind,
+  threadId: string,
+): UseMutationResult<Thread, unknown, void> {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationKey: ['support', kind, 'reopen', threadId],
+    mutationFn: () => threadApi(kind).reopen(threadId),
+    onSuccess: (data) => {
+      qc.setQueryData(supportKeys.detail(kind, threadId), data);
+      void qc.invalidateQueries({ queryKey: supportKeys.detail(kind, threadId) });
+      void qc.invalidateQueries({ queryKey: supportKeys.myLists(kind) });
+      void qc.invalidateQueries({ queryKey: supportKeys.adminLists(kind) });
+    },
+  });
+}
+
+/** Admin: set / clear this conversation's own AI instruction (`null` clears). */
+export function useSetThreadAiInstruction(
+  kind: ThreadKind,
+  threadId: string,
+): UseMutationResult<Thread, unknown, string | null> {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationKey: ['support', kind, 'ai-instruction', threadId],
+    mutationFn: (aiInstruction) => threadApi(kind).setAiInstruction(threadId, aiInstruction),
+    onSuccess: (data) => {
+      qc.setQueryData(supportKeys.detail(kind, threadId), data);
+    },
+  });
+}
+
 export function useSetSenderBlocked(
   kind: ThreadKind,
   threadId: string,

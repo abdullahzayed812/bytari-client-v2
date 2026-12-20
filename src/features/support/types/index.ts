@@ -85,6 +85,16 @@ export interface Thread {
   /** A responder has muted the creator (the thread stays OPEN). */
   senderBlocked: boolean;
   aiResponded: boolean;
+  /**
+   * An Admin reopened the thread: while OPEN the AI keeps answering the
+   * creator's messages without auto-closing, until it is closed again.
+   */
+  aiContinued?: boolean;
+  /**
+   * This conversation's own AI instruction — present only for an AI manager
+   * (`ai.settings.manage`); never sent to the creator or a supervisor.
+   */
+  aiInstruction?: string | null;
   /** ISO datetime or `null`. */
   lastMessageAt: string | null;
   closedAt: string | null;

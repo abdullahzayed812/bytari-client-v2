@@ -9,7 +9,9 @@ export {
   useCreateThread,
   useSendMessage,
   useCloseThread,
+  useReopenThread,
   useSetSenderBlocked,
+  useSetThreadAiInstruction,
 } from './useThreadMutations';
 export { useThreadAttachmentProvider } from './useThreadAttachmentProvider';
 export { useThreadRealtime } from './useThreadRealtime';

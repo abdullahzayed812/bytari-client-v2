@@ -7256,6 +7256,19 @@ export const en: TranslationResources = {
       closeConfirmTitle: 'Close thread',
       closeConfirmBody: 'Once closed, no one can post new messages. Continue?',
       closed: 'Thread closed.',
+      reopenCta: 'Reopen thread',
+      reopenConfirmTitle: 'Reopen thread',
+      reopenConfirmBody:
+        'The same thread reopens with its full history; the AI keeps answering the sender without closing automatically until you close it again.',
+      reopened: 'Thread reopened.',
+      aiContinued: 'Open to continue with the AI',
+      threadInstructionLabel: 'Extra instruction for this conversation only',
+      threadInstructionPlaceholder:
+        'Optional — added to the fixed instruction for replies in this conversation…',
+      threadInstructionHint:
+        'Saved for this conversation only; it does not change the fixed instruction and is never shown to the user.',
+      threadInstructionSave: 'Save conversation instruction',
+      threadInstructionSaved: 'Conversation instruction saved',
       blockCta: 'Mute sender',
       unblockCta: 'Unmute sender',
       closedNotice: 'This thread is closed; no new messages can be sent.',
@@ -7302,10 +7315,11 @@ export const en: TranslationResources = {
       stateOn: 'Auto-reply is currently ON',
       stateOff: 'Auto-reply is currently OFF',
       singleResponse:
-        'The AI answers only once; the consultation/inquiry is then closed automatically.',
+        'The AI answers once, then the consultation/inquiry closes automatically. Admins can reopen it from the thread page to continue.',
       instructionLabel: 'Fixed AI instruction',
       instructionPlaceholder: 'Write the instruction the AI must follow when replying…',
-      instructionHint: 'Sent to the AI with every message; never shown to users.',
+      instructionHint:
+        'Saved once and applied automatically to every AI reply — no need to re-enter it. Never shown to users.',
       instructionSave: 'Save instruction',
       instructionSaved: 'Instruction saved',
     },

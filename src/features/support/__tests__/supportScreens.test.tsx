@@ -209,6 +209,59 @@ describe('ThreadDetailScreen', () => {
     expect(await screen.findByText('إيقاف المُرسِل')).toBeOnTheScreen();
     expect(screen.getByLabelText('اكتب رسالة…')).toBeOnTheScreen();
   });
+
+  it('an admin reopens an AI-closed thread (same id) after confirming', async () => {
+    seed({ id: OTHER, isAdmin: true });
+    setSearchParams({ kind: 'consultations', threadId: 'c1' });
+    jest
+      .spyOn(consultationApi, 'get')
+      .mockResolvedValue(thread({ status: 'CLOSED', aiResponded: true, createdByUserId: ME }));
+    jest.spyOn(consultationApi, 'listMessages').mockResolvedValue(msgPage([]));
+    const reopen = jest
+      .spyOn(consultationApi, 'reopen')
+      .mockResolvedValue(thread({ status: 'OPEN', aiResponded: true, aiContinued: true }));
+
+    renderWithProviders(<ThreadDetailScreen />);
+    fireEvent.press(await screen.findByText('إعادة فتح المحادثة'));
+    const buttons = await screen.findAllByText('إعادة فتح المحادثة');
+    fireEvent.press(buttons[buttons.length - 1]!);
+    await waitFor(() => expect(reopen).toHaveBeenCalledWith('c1'));
+  });
+
+  it('a supervisor with close permission cannot reopen (admin-only action)', async () => {
+    seed({ id: OTHER, permissions: ['consultation.respond', 'consultation.close'] });
+    setSearchParams({ kind: 'consultations', threadId: 'c1' });
+    jest
+      .spyOn(consultationApi, 'get')
+      .mockResolvedValue(thread({ status: 'CLOSED', aiResponded: true, createdByUserId: ME }));
+    jest.spyOn(consultationApi, 'listMessages').mockResolvedValue(msgPage([]));
+
+    renderWithProviders(<ThreadDetailScreen />);
+    await screen.findByText('إيقاف المُرسِل');
+    expect(screen.queryByText('إعادة فتح المحادثة')).toBeNull();
+    expect(screen.queryByText('تعليمات إضافية لهذه المحادثة فقط')).toBeNull();
+  });
+
+  it('an admin saves an instruction for this conversation only', async () => {
+    seed({ id: OTHER, isAdmin: true });
+    setSearchParams({ kind: 'consultations', threadId: 'c1' });
+    jest
+      .spyOn(consultationApi, 'get')
+      .mockResolvedValue(thread({ createdByUserId: ME, aiInstruction: null }));
+    jest.spyOn(consultationApi, 'listMessages').mockResolvedValue(msgPage([]));
+    const save = jest
+      .spyOn(consultationApi, 'setAiInstruction')
+      .mockResolvedValue(thread({ createdByUserId: ME, aiInstruction: 'ركّز على القطط' }));
+
+    renderWithProviders(<ThreadDetailScreen />);
+    fireEvent.press(await screen.findByText('تعليمات إضافية لهذه المحادثة فقط'));
+    const input = await screen.findByPlaceholderText(
+      'اختياري — تُضاف إلى التعليمات الثابتة عند الرد في هذه المحادثة…',
+    );
+    fireEvent.changeText(input, '  ركّز على القطط ');
+    fireEvent.press(screen.getByText('حفظ تعليمات المحادثة'));
+    await waitFor(() => expect(save).toHaveBeenCalledWith('c1', 'ركّز على القطط'));
+  });
 });
 
 describe('CreateThreadScreen', () => {

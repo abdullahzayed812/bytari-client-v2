@@ -17,6 +17,8 @@ export interface ThreadKindMeta {
   adminReadPerm: string;
   respondPerm: string;
   closePerm: string;
+  /** Reopen a closed AI thread (ADMIN by default); `null` = the kind cannot be reopened. */
+  reopenPerm: string | null;
   supervisorDomain: Extract<SupervisorDomain, 'CONSULTATION' | 'INQUIRY' | 'SUPPORT'>;
 }
 
@@ -29,6 +31,7 @@ export const SUPPORT_KIND_META: Record<ThreadKind, ThreadKindMeta> = {
     adminReadPerm: 'consultation.admin.read',
     respondPerm: 'consultation.respond',
     closePerm: 'consultation.close',
+    reopenPerm: 'consultation.reopen',
     supervisorDomain: 'CONSULTATION',
   },
   INQUIRY: {
@@ -39,6 +42,7 @@ export const SUPPORT_KIND_META: Record<ThreadKind, ThreadKindMeta> = {
     adminReadPerm: 'inquiry.admin.read',
     respondPerm: 'inquiry.respond',
     closePerm: 'inquiry.close',
+    reopenPerm: 'inquiry.reopen',
     supervisorDomain: 'INQUIRY',
   },
   SUPPORT: {
@@ -49,6 +53,7 @@ export const SUPPORT_KIND_META: Record<ThreadKind, ThreadKindMeta> = {
     adminReadPerm: 'support.admin.read',
     respondPerm: 'support.respond',
     closePerm: 'support.close',
+    reopenPerm: null,
     supervisorDomain: 'SUPPORT',
   },
 };

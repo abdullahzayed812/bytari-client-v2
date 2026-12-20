@@ -126,6 +126,16 @@ export function makeThreadApi(kind: ThreadKind) {
       return apiClient.post<Thread>(`/${slug}/${threadId}/close`, {});
     },
 
+    /** `POST /admin/<slug>/:id/reopen` — Admin reopens a closed AI thread (same id + history). */
+    reopen(threadId: string): Promise<Thread> {
+      return apiClient.post<Thread>(`/admin/${slug}/${threadId}/reopen`, {});
+    },
+
+    /** `PUT /admin/<slug>/:id/ai-instruction` — this conversation's own AI instruction. */
+    setAiInstruction(threadId: string, aiInstruction: string | null): Promise<Thread> {
+      return apiClient.put<Thread>(`/admin/${slug}/${threadId}/ai-instruction`, { aiInstruction });
+    },
+
     setSenderBlocked(threadId: string, blocked: boolean): Promise<Thread> {
       return apiClient.post<Thread>(`/${slug}/${threadId}/${blocked ? 'block' : 'unblock'}`, {});
     },

@@ -40,6 +40,7 @@ export function useThreadRealtime(
     const subs = [
       `${singular}.message.created`,
       `${singular}.closed`,
+      `${singular}.reopened`,
       `${singular}.sender_blocked`,
       `${singular}.sender_unblocked`,
     ].map((type, i) => realtimeClient.on(type, refetch, i === 0 ? room : undefined));
