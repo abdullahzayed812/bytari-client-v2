@@ -7525,6 +7525,10 @@ export const en: TranslationResources = {
         title: 'Consultation closed',
         body: 'Your consultation has been closed.',
       },
+      CONSULTATION_REOPENED: {
+        title: 'Your consultation was reopened',
+        body: 'The administration reopened your consultation — you can continue the conversation now.',
+      },
       INQUIRY_CREATED: {
         title: 'New inquiry',
         body: 'A new inquiry was submitted.',
@@ -7536,6 +7540,10 @@ export const en: TranslationResources = {
       INQUIRY_CLOSED: {
         title: 'Inquiry closed',
         body: 'Your inquiry has been closed.',
+      },
+      INQUIRY_REOPENED: {
+        title: 'Your inquiry was reopened',
+        body: 'The administration reopened your inquiry — you can continue the conversation now.',
       },
       SUPPORT_CREATED: {
         title: 'New support message',
@@ -8269,10 +8277,14 @@ export const en: TranslationResources = {
       MESSAGE_DELETED: 'A message was deleted',
       CONSULTATION_CREATED: 'New consultation',
       CONSULTATION_CLOSED: 'A consultation was closed',
+      CONSULTATION_REOPENED: 'A consultation was reopened',
+      CONSULTATION_AI_INSTRUCTION_UPDATED: "A consultation's AI instruction was updated",
       CONSULTATION_SENDER_BLOCKED: "A consultation sender's was blocked",
       CONSULTATION_SENDER_UNBLOCKED: 'A consultation sender was unblocked',
       INQUIRY_CREATED: 'New inquiry',
       INQUIRY_CLOSED: 'An inquiry was closed',
+      INQUIRY_REOPENED: 'An inquiry was reopened',
+      INQUIRY_AI_INSTRUCTION_UPDATED: "An inquiry's AI instruction was updated",
       INQUIRY_SENDER_BLOCKED: 'An inquiry sender was blocked',
       INQUIRY_SENDER_UNBLOCKED: 'An inquiry sender was unblocked',
       SUPPORT_MESSAGE_CREATED: 'New contact-us message',

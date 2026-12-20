@@ -55,9 +55,11 @@ export const NOTIFICATION_TYPE_META: Record<NotificationType, { icon: IconName; 
   CONSULTATION_CREATED: { icon: 'chatbubbles-outline', tone: 'info' },
   CONSULTATION_MESSAGE_RECEIVED: { icon: 'chatbubbles-outline', tone: 'primary' },
   CONSULTATION_CLOSED: { icon: 'chatbubbles-outline', tone: 'neutral' },
+  CONSULTATION_REOPENED: { icon: 'lock-open-outline', tone: 'success' },
   INQUIRY_CREATED: { icon: 'help-buoy-outline', tone: 'info' },
   INQUIRY_MESSAGE_RECEIVED: { icon: 'help-buoy-outline', tone: 'primary' },
   INQUIRY_CLOSED: { icon: 'help-buoy-outline', tone: 'neutral' },
+  INQUIRY_REOPENED: { icon: 'lock-open-outline', tone: 'success' },
   SUPPORT_CREATED: { icon: 'mail-outline', tone: 'info' },
   SUPPORT_MESSAGE_RECEIVED: { icon: 'mail-outline', tone: 'primary' },
   SUPPORT_CLOSED: { icon: 'mail-outline', tone: 'neutral' },
@@ -367,13 +369,15 @@ function hrefByType(
     }
     case 'CONSULTATION_CREATED':
     case 'CONSULTATION_MESSAGE_RECEIVED':
-    case 'CONSULTATION_CLOSED': {
+    case 'CONSULTATION_CLOSED':
+    case 'CONSULTATION_REOPENED': {
       const tid = id('consultationId');
       return tid ? Routes.supportThread('consultations', tid) : Routes.support('consultations');
     }
     case 'INQUIRY_CREATED':
     case 'INQUIRY_MESSAGE_RECEIVED':
-    case 'INQUIRY_CLOSED': {
+    case 'INQUIRY_CLOSED':
+    case 'INQUIRY_REOPENED': {
       const tid = id('inquiryId');
       return tid ? Routes.supportThread('inquiries', tid) : Routes.support('inquiries');
     }

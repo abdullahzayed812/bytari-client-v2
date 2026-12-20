@@ -193,6 +193,10 @@ const notifications: KuNamespace<'notifications'> = {
       title: 'ڕاوێژەکە داخرا',
       body: 'ڕاوێژەکەت داخرا.',
     },
+    CONSULTATION_REOPENED: {
+      title: 'ڕاوێژەکەت دووبارە کرایەوە',
+      body: 'بەڕێوەبەرایەتی ڕاوێژەکەتی دووبارە کردەوە؛ ئێستا دەتوانیت نامەی نوێ بنێریت.',
+    },
     INQUIRY_CREATED: {
       title: 'پرسیاری نوێ',
       body: 'پرسیارێکی نوێ پێشکەش کرا.',
@@ -204,6 +208,10 @@ const notifications: KuNamespace<'notifications'> = {
     INQUIRY_CLOSED: {
       title: 'پرسیارەکە داخرا',
       body: 'پرسیارەکەت داخرا.',
+    },
+    INQUIRY_REOPENED: {
+      title: 'پرسیارەکەت دووبارە کرایەوە',
+      body: 'بەڕێوەبەرایەتی پرسیارەکەتی دووبارە کردەوە؛ ئێستا دەتوانیت نامەی نوێ بنێریت.',
     },
     SUPPORT_CREATED: {
       title: 'نامەی پشتگیریی نوێ',

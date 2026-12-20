@@ -182,6 +182,29 @@ describe('notificationDestination — one rule for inbox taps and push taps', ()
     ).toBe('/(app)/support/consultations/c1');
   });
 
+  it('a reopened consultation / inquiry deep-links to the same thread', () => {
+    expect(
+      notificationDestination(
+        n({
+          type: 'CONSULTATION_REOPENED',
+          entityType: 'CONSULTATION',
+          entityId: 'c1',
+          data: { consultationId: 'c1' },
+        }),
+      ),
+    ).toBe('/(app)/support/consultations/c1');
+    expect(
+      notificationDestination(
+        n({
+          type: 'INQUIRY_REOPENED',
+          entityType: 'INQUIRY',
+          entityId: 'q1',
+          data: { inquiryId: 'q1' },
+        }),
+      ),
+    ).toBe('/(app)/support/inquiries/q1');
+  });
+
   it('without a row id and without a destination (old push) → the inbox', () => {
     expect(notificationDestination(n({ id: null }))).toBe('/(app)/notifications');
   });
