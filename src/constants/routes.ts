@@ -581,10 +581,15 @@ export const Routes = {
     `/(app)/org-sales/${organizationId}/items/${itemId}` as const,
   orgItemEdit: (organizationId: string, itemId: string) =>
     `/(app)/org-sales/${organizationId}/items/edit?itemId=${itemId}` as const,
-  orgNewSale: (organizationId: string, opts: { clientId?: string; itemId?: string } = {}) => {
+  /** `editReceiptId` = "تعديل الوصل": the form opens prefilled and saves a corrected receipt. */
+  orgNewSale: (
+    organizationId: string,
+    opts: { clientId?: string; itemId?: string; editReceiptId?: string } = {},
+  ) => {
     const q = [
       opts.clientId ? `clientId=${opts.clientId}` : '',
       opts.itemId ? `itemId=${opts.itemId}` : '',
+      opts.editReceiptId ? `editReceiptId=${opts.editReceiptId}` : '',
     ]
       .filter(Boolean)
       .join('&');

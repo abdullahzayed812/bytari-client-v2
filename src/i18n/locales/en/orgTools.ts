@@ -248,6 +248,8 @@ const orgTools: TranslationResources['orgTools'] = {
       INVENTORY_STOCK_CORRECTED: 'Quantity corrected',
       SALES_RECEIPT_CREATED: 'Sale receipt',
       SALES_RETURN_CREATED: 'Sale return',
+      SALES_RECEIPT_VOIDED: 'Receipt deleted',
+      SALES_RECEIPT_REISSUED: 'Receipt edited',
       CLIENT_ACCOUNT_CHARGE_RECORDED: 'Debt recorded',
       CLIENT_ACCOUNT_PAYMENT_RECORDED: 'Payment recorded',
       CLIENT_ACCOUNT_ENTRY_REVERSED: 'Entry reversed',
@@ -312,6 +314,10 @@ const orgTools: TranslationResources['orgTools'] = {
     saved: 'Receipt settings saved',
     note: 'A new template never changes past receipts’ amounts or data — only how they look.',
     readOnly: 'Only the owner, or whoever they grant it to, can change these settings.',
+    currency: 'Receipt currency',
+    currencies: { IQD: 'Iraqi dinar (IQD)', USD: 'US dollar ($)', NONE: 'No symbol' },
+    currencyNote:
+      'The currency applies to new receipts only; every earlier receipt keeps its own. Amounts are whole numbers.',
   },
   journal: {
     title: 'Records',

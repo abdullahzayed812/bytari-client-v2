@@ -1,12 +1,12 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FlatList, Pressable, ScrollView, View } from 'react-native';
+import { FlatList, Pressable, View } from 'react-native';
 
 import { DesignButton, FilterChip, useFieldStyle } from '@/components/designKit';
 import { EmptyState, ErrorState, Loading, useToast } from '@/components/feedback';
 import { Input, Select } from '@/components/forms';
-import { Row, SafeAreaScreen } from '@/components/layout';
+import { FormScrollView, Row, SafeAreaScreen } from '@/components/layout';
 import { AppHeader } from '@/components/navigation';
 import { Text } from '@/components/typography';
 import { Routes } from '@/constants/routes';
@@ -121,7 +121,7 @@ export default function DoseCalculatorScreen() {
       ) : tab === 'HISTORY' ? (
         <HistoryTab orgId={orgId} header={top} />
       ) : (
-        <ScrollView
+        <FormScrollView
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={{
             padding: theme.screenPadding,
@@ -136,7 +136,7 @@ export default function DoseCalculatorScreen() {
             <CalculatorTab key={tab} orgId={orgId} mode={tab} canAddItem={caps.canEditDoses} />
           )}
           <DoseFoot text={t('dose.foot')} />
-        </ScrollView>
+        </FormScrollView>
       )}
     </SafeAreaScreen>
   );

@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Button } from '@/components/actions';
 import { Chip } from '@/components/content';
 import { Alert, useToast } from '@/components/feedback';
 import { Input } from '@/components/forms';
+import { FormScrollView } from '@/components/layout';
 import { LocalImageUploader } from '@/components/media';
 import { BottomSheet } from '@/components/overlays';
 import { Caption } from '@/components/typography';
@@ -124,7 +125,8 @@ export function BreederFormSheet({
 
   return (
     <BottomSheet visible={visible} onClose={onClose} title={title}>
-      <ScrollView
+      <FormScrollView
+        avoidKeyboard={false}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ rowGap: theme.spacing.md }}
       >
@@ -211,7 +213,7 @@ export function BreederFormSheet({
           <Caption color="danger">{Object.values(serverErrors)[0]}</Caption>
         ) : null}
         <Button label={t('form.save')} loading={busy} onPress={submit} />
-      </ScrollView>
+      </FormScrollView>
     </BottomSheet>
   );
 }

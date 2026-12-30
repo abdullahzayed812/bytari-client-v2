@@ -2,13 +2,13 @@ import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
+import { ActivityIndicator, Pressable, View } from 'react-native';
 
 import { Avatar } from '@/components/content';
 import { DesignButton } from '@/components/designKit';
 import { Alert, useToast } from '@/components/feedback';
 import { Input } from '@/components/forms';
-import { Row } from '@/components/layout';
+import { FormScrollView, Row } from '@/components/layout';
 import { BottomSheet } from '@/components/overlays';
 import { Caption, Text } from '@/components/typography';
 import { withFileSize } from '@/features/chat/hooks/useChatAttachment';
@@ -251,7 +251,11 @@ export function PostEditorSheet({
       title={post ? t('posts.editor.editTitle') : t('posts.editor.createTitle')}
       titleColor="#087b58"
     >
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ rowGap: 12 }}>
+      <FormScrollView
+        avoidKeyboard={false}
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={{ rowGap: 12 }}
+      >
         <Row gap="sm" style={{ backgroundColor: '#edf6f0', padding: 10, borderRadius: 12 }}>
           <Avatar uri={clinicLogoUrl ?? null} name={clinicName} size={40} />
           <View style={{ flex: 1 }}>
@@ -385,7 +389,7 @@ export function PostEditorSheet({
             testID="post-publish"
           />
         </Row>
-      </ScrollView>
+      </FormScrollView>
     </BottomSheet>
   );
 }

@@ -22,6 +22,9 @@ export function useSalesCaps(organizationId: string) {
     canViewSales: ready && caps.canViewSales,
     canSell: ready && caps.canCreateSale,
     canReturn: ready && caps.canReturnSale,
+    canEditSale: ready && caps.canEditSale,
+    canDeleteSale: ready && caps.canDeleteSale,
+    canManageReceiptSettings: ready && caps.canManageReceiptSettings,
     canViewAccounts: ready && caps.canViewClientAccounts,
   };
 }

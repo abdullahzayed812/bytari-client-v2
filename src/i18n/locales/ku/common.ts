@@ -10,6 +10,10 @@ const common: KuNamespace<'common'> = {
   pagination: {
     loadMoreFailed: 'نەتوانرا زیاتر باربکرێت.',
   },
+  scanner: {
+    retry: 'دووبارە هەوڵبدەوە',
+    openSettings: 'کردنەوەی ڕێکخستنەکان',
+  },
   animalSections: {
     PETS: 'ئاژەڵە ماڵییەکان',
     SHEEP: 'مەڕ',

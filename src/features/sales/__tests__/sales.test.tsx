@@ -245,8 +245,8 @@ describe('NewSaleScreen — materials selector (two visible rows, scroll for the
       );
       renderWithProviders(<NewSaleScreen />);
       await waitFor(() => expect(screen.getByTestId('sale-pick-m30')).toBeOnTheScreen());
-      // Exactly three fixed-height rows fit: 3 × 64 + 4 × 6 gap + 2 border.
-      expect(box().props.style).toEqual(expect.objectContaining({ maxHeight: 218 }));
+      // Exactly three fixed-height rows fit: 3 × 84 + 4 × 6 gap + 2 border.
+      expect(box().props.style).toEqual(expect.objectContaining({ maxHeight: 278 }));
       expect(scroller().props.scrollEnabled).toBe(true);
       expect(sell).toHaveBeenCalledTimes(1);
       // Scrolling to the end of the box loads the rest — no 20-item cap.
@@ -254,14 +254,14 @@ describe('NewSaleScreen — materials selector (two visible rows, scroll for the
         nativeEvent: {
           contentOffset: { y: 2000 },
           contentSize: { height: 2100, width: 300 },
-          layoutMeasurement: { height: 218, width: 300 },
+          layoutMeasurement: { height: 278, width: 300 },
         },
       });
       await waitFor(() => expect(screen.getByTestId('sale-pick-m35')).toBeOnTheScreen());
       expect(sell).toHaveBeenLastCalledWith('o1', expect.objectContaining({ page: 2 }));
       // A material from the second page is selectable like any other.
       fireEvent.press(screen.getByTestId('sale-pick-m35'));
-      await waitFor(() => expect(screen.getByTestId('sale-total')).toHaveTextContent('12,500'));
+      await waitFor(() => expect(screen.getByTestId('sale-total')).toHaveTextContent('12,500 د.ع'));
     },
   );
 });
@@ -283,7 +283,7 @@ describe('NewSaleScreen — the paper receipt', () => {
     await waitFor(() => expect(screen.getByTestId('sale-pick-i1')).toBeOnTheScreen());
     fireEvent.press(screen.getByTestId('sale-pick-i1'));
     fireEvent.press(screen.getByTestId('sale-pick-i1'));
-    await waitFor(() => expect(screen.getByTestId('sale-total')).toHaveTextContent('25,000'));
+    await waitFor(() => expect(screen.getByTestId('sale-total')).toHaveTextContent('25,000 د.ع'));
     fireEvent.press(screen.getByTestId('sale-save'));
     await waitFor(() => expect(create).toHaveBeenCalled());
     const [, input] = create.mock.calls[0]!;
@@ -314,7 +314,7 @@ describe('NewSaleScreen — the paper receipt', () => {
     expect(box.props.style).toEqual(expect.objectContaining({ maxHeight: expect.any(Number) }));
     // Picking still totals by the sale price, not the cost.
     fireEvent.press(screen.getByTestId('sale-pick-i1'));
-    await waitFor(() => expect(screen.getByTestId('sale-total')).toHaveTextContent('12,500'));
+    await waitFor(() => expect(screen.getByTestId('sale-total')).toHaveTextContent('12,500 د.ع'));
   });
 
   it('a credit sale without a client is refused client-side', async () => {
@@ -343,10 +343,10 @@ describe('NewSaleScreen — the paper receipt', () => {
   it('a manual line posts as manual with its own price', async () => {
     renderWithProviders(<NewSaleScreen />);
     await waitFor(() => expect(screen.getByTestId('sale-manual')).toBeOnTheScreen());
+    // "إدخال يدوي" adds a row to the paper table, edited in place.
     fireEvent.press(screen.getByTestId('sale-manual'));
-    fireEvent.changeText(screen.getByTestId('manual-name'), 'كشف ميداني');
-    fireEvent.changeText(screen.getByTestId('manual-price'), '15000');
-    fireEvent.press(screen.getByTestId('manual-add'));
+    fireEvent.changeText(await screen.findByTestId(/^sale-name-/), 'كشف ميداني');
+    fireEvent.changeText(screen.getByTestId(/^sale-price-/), '15000');
     fireEvent.press(screen.getByTestId('sale-save'));
     await waitFor(() => expect(create).toHaveBeenCalled());
     expect(create.mock.calls[0]![1].lines).toEqual([
@@ -407,7 +407,9 @@ describe('ReceiptScreen', () => {
   it('shows the paper and records a restocked return within the returnable quantity', async () => {
     get.mockReset().mockResolvedValue(org('STAFF'));
     renderWithProviders(<ReceiptScreen />);
-    await waitFor(() => expect(screen.getByTestId('receipt-total')).toHaveTextContent('25,000'));
+    await waitFor(() =>
+      expect(screen.getByTestId('receipt-total')).toHaveTextContent('25,000 د.ع'),
+    );
     fireEvent.press(screen.getByTestId('receipt-return'));
     fireEvent.changeText(screen.getByTestId('return-qty-l1'), '3');
     fireEvent.changeText(screen.getByTestId('return-reason'), 'تالف');
@@ -427,5 +429,157 @@ describe('ReceiptScreen', () => {
     renderWithProviders(<ReceiptScreen />);
     await waitFor(() => expect(screen.getByTestId('receipt-total')).toBeOnTheScreen());
     expect(screen.queryByTestId('receipt-return')).toBeNull();
+    expect(screen.queryByTestId('receipt-edit')).toBeNull();
+    expect(screen.queryByTestId('receipt-delete')).toBeNull();
+  });
+
+  it('"حذف الوصل": staff do not see it; the owner voids with a reason', async () => {
+    const voidCall = jest.spyOn(salesApi, 'voidReceipt');
+    voidCall.mockReset().mockResolvedValue({ ...receipt } as never);
+    get.mockReset().mockResolvedValue(org('STAFF'));
+    const view = renderWithProviders(<ReceiptScreen />);
+    await waitFor(() => expect(screen.getByTestId('receipt-total')).toBeOnTheScreen());
+    expect(screen.queryByTestId('receipt-delete')).toBeNull();
+    expect(screen.queryByTestId('receipt-edit')).toBeNull();
+    view.unmount();
+
+    get.mockReset().mockResolvedValue(org('OWNER'));
+    renderWithProviders(<ReceiptScreen />);
+    fireEvent.press(await screen.findByTestId('receipt-delete'));
+    fireEvent.press(screen.getByTestId('receipt-void-confirm'));
+    expect(voidCall).not.toHaveBeenCalled();
+    fireEvent.changeText(screen.getByTestId('receipt-void-reason'), 'وصل مكرر');
+    fireEvent.press(screen.getByTestId('receipt-void-confirm'));
+    await waitFor(() => expect(voidCall).toHaveBeenCalledWith('o1', 'r1', { reason: 'وصل مكرر' }));
+  });
+
+  it('a voided receipt shows the banner and its replacement, and offers no actions', async () => {
+    get.mockReset().mockResolvedValue(org('OWNER'));
+    getReceipt.mockReset().mockResolvedValue({
+      ...receipt,
+      currency: 'USD',
+      voided: {
+        at: '2026-12-20T10:00:00.000Z',
+        byName: 'د. علي',
+        reason: 'خطأ في الكمية',
+        debtCredit: '20000',
+        refund: '5000',
+      },
+      replacedBy: { id: 'r2', receiptNo: 13 },
+    } as never);
+    renderWithProviders(<ReceiptScreen />);
+    await waitFor(() => expect(screen.getByTestId('receipt-voided')).toBeOnTheScreen());
+    expect(screen.getByText(/خطأ في الكمية/)).toBeOnTheScreen();
+    expect(screen.getByText('المجموع فقط ($)')).toBeOnTheScreen();
+    expect(screen.queryByTestId('receipt-delete')).toBeNull();
+    expect(screen.queryByTestId('receipt-edit')).toBeNull();
+    expect(screen.queryByTestId('receipt-return')).toBeNull();
+    fireEvent.press(screen.getByTestId('receipt-replaced-by'));
+    expect(routerMock.push).toHaveBeenCalledWith(expect.stringContaining('receiptId=r2'));
+  });
+});
+
+describe('NewSaleScreen — "بدون اسم" with a typed name, and "تعديل الوصل"', () => {
+  const get = jest.spyOn(organizationsApi, 'get');
+  const sell = jest.spyOn(salesApi, 'sellable');
+  const create = jest.spyOn(salesApi, 'createReceipt');
+  const getReceipt = jest.spyOn(salesApi, 'receipt');
+  const reissue = jest.spyOn(salesApi, 'reissueReceipt');
+  beforeEach(() => {
+    resetRouterMock();
+    get.mockReset().mockResolvedValue(org('OWNER'));
+    sell.mockReset().mockResolvedValue(pageOf([sellable]));
+    create.mockReset().mockResolvedValue({ id: 'r1', receiptNo: 12 } as never);
+    reissue.mockReset().mockResolvedValue({ id: 'r9', receiptNo: 14 } as never);
+  });
+
+  it('a cash sale to an unregistered customer carries the typed name', async () => {
+    setSearchParams({ organizationId: 'o1' });
+    renderWithProviders(<NewSaleScreen />);
+    fireEvent.press(await screen.findByTestId('sale-pick-i1'));
+    fireEvent.press(screen.getByTestId('sale-no-name'));
+    fireEvent.changeText(screen.getByTestId('sale-customer-free-name'), '  حجي محمود ');
+    expect(screen.getByTestId('sale-customer-name')).toHaveTextContent('حجي محمود');
+    fireEvent.press(screen.getByTestId('sale-save'));
+    await waitFor(() => expect(create).toHaveBeenCalled());
+    expect(create.mock.calls[0]![1]).toMatchObject({ clientId: null, customerName: 'حجي محمود' });
+  });
+
+  it('a half-typed customer search blocks saving until a result or "بدون اسم" is chosen', async () => {
+    setSearchParams({ organizationId: 'o1' });
+    renderWithProviders(<NewSaleScreen />);
+    fireEvent.press(await screen.findByTestId('sale-pick-i1'));
+    fireEvent.changeText(screen.getByTestId('sale-customer-search'), 'أبو');
+    fireEvent.press(screen.getByTestId('sale-save'));
+    expect(
+      await screen.findByText('اختر الاسم من نتائج البحث أو اضغط «بدون اسم»'),
+    ).toBeOnTheScreen();
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  it('edit mode opens with the receipt and saves a correction with a reason', async () => {
+    setSearchParams({ organizationId: 'o1', editReceiptId: 'r1' });
+    getReceipt.mockReset().mockResolvedValue({
+      id: 'r1',
+      receiptNo: 12,
+      clientId: null,
+      customerName: 'زبون',
+      saleDate: '2026-12-13',
+      total: '25000',
+      paidAmount: '25000',
+      debtAmount: '0',
+      remaining: '0',
+      returnedTotal: '0',
+      paymentMethod: 'CASH',
+      dueDate: null,
+      createdByName: 'x',
+      createdAt: '2026-12-13T10:00:00.000Z',
+      currency: 'IQD',
+      voided: null,
+      note: null,
+      returns: [],
+      lines: [
+        {
+          id: 'l1',
+          lineNo: 1,
+          manual: false,
+          itemId: 'i1',
+          batchId: 'b1',
+          name: 'أوكسي',
+          unit: 'علبة',
+          itemType: 'VET_DRUG',
+          batchNo: 'A1',
+          expiryDate: null,
+          quantity: 2,
+          unitPrice: '12500',
+          unitCost: null,
+          lineTotal: '25000',
+          returnedQuantity: 0,
+          returnableQuantity: 2,
+        },
+      ],
+    } as never);
+    renderWithProviders(<NewSaleScreen />);
+    await waitFor(() => expect(screen.getByTestId('sale-total')).toHaveTextContent('25,000 د.ع'));
+    expect(screen.getByTestId('sale-customer-name')).toHaveTextContent('زبون');
+    fireEvent.changeText(screen.getByTestId(/^sale-qty-/), '1');
+    fireEvent.press(screen.getByTestId('sale-save'));
+    expect(await screen.findByText('اكتب سبب التعديل')).toBeOnTheScreen();
+    fireEvent.changeText(screen.getByTestId('sale-edit-reason'), 'الكمية 1');
+    fireEvent.press(screen.getByTestId('sale-save'));
+    await waitFor(() => expect(reissue).toHaveBeenCalled());
+    const [orgId, receiptId, input] = reissue.mock.calls[0]!;
+    expect([orgId, receiptId]).toEqual(['o1', 'r1']);
+    expect(input).toMatchObject({
+      reason: 'الكمية 1',
+      clientId: null,
+      customerName: 'زبون',
+      paidAmount: '12500',
+      lines: [{ itemId: 'i1', batchId: 'b1', quantity: 1, unitPrice: '12500' }],
+    });
+    expect(create).not.toHaveBeenCalled();
+    await waitFor(() =>
+      expect(routerMock.replace).toHaveBeenCalledWith(expect.stringContaining('receiptId=r9')),
+    );
   });
 });

@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, Switch, TextInput, View } from 'react-native';
+import { Switch, TextInput, View } from 'react-native';
 
 import { DesignButton, INK, Notice, useFieldStyle } from '@/components/designKit';
 import { useToast } from '@/components/feedback';
 import { Input } from '@/components/forms';
-import { Row } from '@/components/layout';
+import { FormScrollView, Row } from '@/components/layout';
 import { BottomSheet } from '@/components/overlays';
 import { Text } from '@/components/typography';
 import { DateFieldInput, isValidIsoDate } from '@/features/farmShared';
@@ -36,7 +36,7 @@ export function ReturnSheet({
 }) {
   const theme = useTheme();
   const { t } = useTranslation('sales');
-  const money = useSalesMoney();
+  const money = useSalesMoney(receipt.currency);
   const toast = useToast();
   const field = useFieldStyle('pink');
   const { createReturn } = useSalesMutations(organizationId);
@@ -106,7 +106,8 @@ export function ReturnSheet({
       title={t('returnForm.title')}
       titleColor={field.titleColor}
     >
-      <ScrollView
+      <FormScrollView
+        avoidKeyboard={false}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ rowGap: theme.spacing.md }}
       >
@@ -198,7 +199,7 @@ export function ReturnSheet({
           testID="return-save"
           style={{ alignSelf: 'stretch' }}
         />
-      </ScrollView>
+      </FormScrollView>
     </BottomSheet>
   );
 }

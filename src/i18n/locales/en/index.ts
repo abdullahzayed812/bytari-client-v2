@@ -22,6 +22,19 @@ export const en: TranslationResources = {
     pagination: {
       loadMoreFailed: 'Could not load more.',
     },
+    scanner: {
+      denied:
+        'The browser is blocking the camera. Allow the camera for this site in the browser settings (the lock icon next to the address), then tap “Try again”.',
+      deniedNative:
+        'Camera permission was denied. Enable the camera for Bytari in the device settings, then try again.',
+      openSettings: 'Open settings',
+      retry: 'Try again',
+      unsupported:
+        'This browser does not offer the camera on this page. Open the site over https in a current browser (Chrome or Safari), or use the app.',
+      cameraError: 'The camera could not start: {{message}}',
+      qrOnlyHint:
+        'This browser reads QR codes only; to scan a barcode use Chrome or the app, or type the number.',
+    },
     animalSections: {
       PETS: 'Pet animals',
       SHEEP: 'Sheep',
@@ -3541,6 +3554,14 @@ export const en: TranslationResources = {
       'sale.return': {
         label: 'Record a return',
         hint: 'Record a return against a receipt.',
+      },
+      'sale.edit': {
+        label: 'Edit receipts',
+        hint: 'Correct a receipt: the original is voided and a corrected one is issued; history is kept.',
+      },
+      'sale.delete': {
+        label: 'Delete receipts',
+        hint: 'Void a receipt: its stock comes back and its debt is credited; it stays in the history.',
       },
       'supplier.read': {
         label: 'View suppliers',

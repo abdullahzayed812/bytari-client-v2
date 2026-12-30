@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Button } from '@/components/actions';
 import { Chip, Icon } from '@/components/content';
 import { Alert, useToast } from '@/components/feedback';
 import { Checkbox, Input } from '@/components/forms';
-import { Row } from '@/components/layout';
+import { FormScrollView, Row } from '@/components/layout';
 import { BottomSheet } from '@/components/overlays';
 import { Caption, Label } from '@/components/typography';
 import { DateFieldInput, isValidIsoDate } from '@/features/farmShared';
@@ -291,7 +291,8 @@ export function RecordFormSheet({
 
   return (
     <BottomSheet visible={visible} onClose={onClose} title={title}>
-      <ScrollView
+      <FormScrollView
+        avoidKeyboard={false}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ rowGap: theme.spacing.md, paddingBottom: theme.spacing.xl }}
       >
@@ -457,7 +458,7 @@ export function RecordFormSheet({
           onPress={submit}
           testID="record-save"
         />
-      </ScrollView>
+      </FormScrollView>
     </BottomSheet>
   );
 }

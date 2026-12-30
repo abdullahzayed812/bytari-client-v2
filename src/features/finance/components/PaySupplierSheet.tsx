@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ScrollView } from 'react-native';
 
 import { DesignButton, Notice, useFieldStyle } from '@/components/designKit';
 import { useToast } from '@/components/feedback';
 import { Input } from '@/components/forms';
+import { FormScrollView } from '@/components/layout';
 import { BottomSheet } from '@/components/overlays';
 import { DateFieldInput } from '@/features/farmShared';
 import { compareAmounts, normalizeAmount } from '@/features/sales/money';
@@ -84,7 +84,8 @@ export function PaySupplierSheet({
       title={t('payForm.title')}
       titleColor={field.titleColor}
     >
-      <ScrollView
+      <FormScrollView
+        avoidKeyboard={false}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ rowGap: theme.spacing.md }}
       >
@@ -124,7 +125,7 @@ export function PaySupplierSheet({
           testID="pay-save"
           style={{ alignSelf: 'stretch' }}
         />
-      </ScrollView>
+      </FormScrollView>
     </BottomSheet>
   );
 }

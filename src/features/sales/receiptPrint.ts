@@ -3,7 +3,7 @@ import { formatDate } from '@/utils/format';
 
 import { paperColors, type PaperOrg } from './components/Paper';
 import { groupDigits } from './money';
-import type { ReceiptTheme } from './types';
+import type { ReceiptCurrency, ReceiptTheme } from './types';
 
 /**
  * "طباعة / حفظ PDF" for one receipt — the design's A5 paper receipt
@@ -27,6 +27,10 @@ export interface ReceiptPrintData {
   note: string | null;
   /** The org's "إعدادات الوصل" — colours + optional receipt logo. */
   theme?: ReceiptTheme | null;
+  /** The receipt's own currency (snapshotted when issued); IQD when absent. */
+  currency?: ReceiptCurrency;
+  /** A voided receipt prints with a "ملغى" stamp line. */
+  voidedLabel?: string | null;
 }
 
 export interface ReceiptPrintLabels {
@@ -83,7 +87,7 @@ export function receiptHtml(r: ReceiptPrintData, l: ReceiptPrintLabels): string 
   @page { size: A5; margin: 8mm; }
   body { font-family: 'Noto Sans Arabic','Segoe UI',Tahoma,Arial,sans-serif; color: ${c.ink}; margin: 0; font-size: 12px; }
   .paper { border: 1px solid ${c.border}; border-radius: 12px; padding: 12px; background: ${c.bg}; }
-  .head { display: flex; gap: 10px; align-items: center; border-bottom: 2px solid ${c.accent}; padding-bottom: 8px; background: ${c.soft === '#e1f6f7' && !r.theme ? 'transparent' : c.soft}; border-radius: 8px; padding: 6px; }
+  .head { display: flex; gap: 10px; align-items: center; border: 1px solid ${c.accent}; border-bottom-width: 2px; background: ${c.soft}; border-radius: 10px; padding: 8px 6px; }
   .logo { width: 52px; height: 52px; border: 1px solid ${c.rule}; border-radius: 12px; display: flex; align-items: center; justify-content: center; overflow: hidden; color: ${c.accent}; font-size: 22px; font-weight: 700; background: #fff; }
   .logo img { width: 100%; height: 100%; object-fit: cover; }
   h2 { color: ${c.accent}; font-size: 16px; margin: 0; }
@@ -96,13 +100,16 @@ export function receiptHtml(r: ReceiptPrintData, l: ReceiptPrintLabels): string 
   th, td { border: 1px solid ${c.rule}; padding: 6px 4px; text-align: ${align}; overflow-wrap: anywhere; }
   th { background: ${c.soft}; color: ${c.accent}; border-color: ${c.border}; }
   tr.b td { height: 18px; }
-  .total { display: flex; justify-content: space-between; background: ${c.accent}; color: #fff; border-radius: 8px; padding: 8px 10px; margin: 10px 0; font-size: 13px; }
-  .total b { font-size: 15px; }
+  .total { display: grid; grid-template-columns: 1fr 35%; border: 1px solid ${c.accent}; border-radius: 4px; overflow: hidden; margin: 10px 0; }
+  .total span { background: ${c.soft}; color: ${c.accent}; font-weight: 700; padding: 8px 10px; border-inline-end: 1px solid ${c.accent}; }
+  .total b { background: #fff; text-align: center; padding: 8px 4px; font-size: 14px; font-weight: 900; }
   .bal { display: flex; flex-wrap: wrap; gap: 8px; }
   .bal div { flex: 1; min-width: 40%; border: 1px solid ${c.rule}; border-radius: 8px; padding: 6px; background: #fff; }
   .note { margin: 8px 0 0; }
+  .void { border: 2px solid #b54b55; color: #b54b55; border-radius: 8px; padding: 6px 10px; margin: 0 0 8px; font-weight: 700; text-align: center; }
   .sign { display: flex; justify-content: space-between; border-top: 1px dashed ${c.rule}; margin-top: 12px; padding-top: 8px; color: ${c.muted}; font-size: 10px; }
 </style></head><body><div class="paper">
+${r.voidedLabel ? `<div class="void">${esc(r.voidedLabel)}</div>` : ''}
 <div class="head"><div class="logo">${logo ? `<img src="${esc(logo)}" alt="">` : esc(r.org.name.trim().charAt(0))}</div>
 <div><h2>${esc(r.org.name)}</h2><p class="sub">${esc(l.services)}</p>${sub.length ? `<p class="sub">${sub.join(' · ')}</p>` : ''}</div></div>
 <div class="meta"><div><label>${esc(l.receiptNo)}</label><b>${r.receiptNo}</b></div><div><label>${esc(l.date)}</label><b>${esc(formatDate(r.saleDate))}</b></div><div class="wide"><label>${esc(l.customer)}</label><b>${esc(r.customer)}</b></div></div>

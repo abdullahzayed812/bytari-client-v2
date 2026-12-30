@@ -1,16 +1,25 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { RefreshControl, ScrollView } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, View } from 'react-native';
 
-import { EmptyBox, Notice, RecordCard, SectionHero, SectionTitle } from '@/components/designKit';
-import { EmptyState, ErrorState, Loading } from '@/components/feedback';
-import { SafeAreaScreen } from '@/components/layout';
+import {
+  DesignButton,
+  EmptyBox,
+  INK,
+  Notice,
+  RecordCard,
+  SectionHero,
+  SectionTitle,
+} from '@/components/designKit';
+import { EmptyState, ErrorState, Loading, useToast } from '@/components/feedback';
+import { Row, SafeAreaScreen } from '@/components/layout';
 import { AppHeader } from '@/components/navigation';
+import { Text } from '@/components/typography';
 import { Routes } from '@/constants/routes';
 import { useTheme } from '@/theme';
 import { formatDate } from '@/utils/format';
 
-import { useFinanceAlerts } from '../hooks';
+import { useFinanceAlerts, useMarkAlertsRead } from '../hooks';
 import { useFinanceMoney } from '../money';
 import type { FinanceAlert } from '../types';
 import { useFinanceCaps } from '../useFinanceCaps';
@@ -20,6 +29,9 @@ import { useFinanceCaps } from '../useFinanceCaps';
  * (`notificationsPage28`): stock and expiry, client payment dates (due within
  * 7 days or overdue) and what is due to suppliers — each group only when the
  * caller holds its permission. Computed on opening; not scheduled pushes.
+ * Each member marks alerts read ("تحديد كمقروء" / "تحديد الكل كمقروء", or by
+ * opening one); the dashboard badge counts the unread ones. An alert whose
+ * condition changes (low → out, a new due date) is unread again.
  */
 export default function AlertsScreen() {
   const theme = useTheme();
@@ -29,6 +41,40 @@ export default function AlertsScreen() {
   const orgId = organizationId ?? '';
   const caps = useFinanceCaps(orgId);
   const q = useFinanceAlerts(orgId, caps.canViewAlerts);
+  const mark = useMarkAlertsRead(orgId);
+  const toast = useToast();
+  const markRead = (keys?: string[]) =>
+    mark.mutate(keys, {
+      onError: () => toast.show({ tone: 'danger', message: t('alertsCenter.markFailed') }),
+    });
+  /** Opening an alert marks it read, then goes to it. */
+  const open = (a: FinanceAlert, go: () => void) => {
+    if (a.key && a.read === false) markRead([a.key]);
+    go();
+  };
+  /** The unread chip + "تحديد كمقروء" under an unread alert. */
+  const readFooter = (a: FinanceAlert) =>
+    a.key && a.read === false ? (
+      <Row gap="sm" style={{ alignItems: 'center', justifyContent: 'space-between', marginTop: 8 }}>
+        <Row gap="xs" style={{ alignItems: 'center' }}>
+          <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: '#d9822b' }} />
+          <Text weight="bold" style={{ color: '#b0661d', fontSize: 11 }}>
+            {t('alertsCenter.unread')}
+          </Text>
+        </Row>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`${t('alertsCenter.markRead')} — ${a.title}`}
+          onPress={() => markRead([a.key as string])}
+          hitSlop={8}
+          testID={`alert-read-${a.key}`}
+        >
+          <Text weight="bold" style={{ color: '#087861', fontSize: 12 }}>
+            {t('alertsCenter.markRead')}
+          </Text>
+        </Pressable>
+      </Row>
+    ) : null;
 
   if (caps.ready && !caps.canViewAlerts) {
     return (
@@ -88,6 +134,28 @@ export default function AlertsScreen() {
         ) : (
           <>
             <SectionTitle>{t('alertsCenter.all', { count: data.total })}</SectionTitle>
+            {data.total > 0 && data.unread != null ? (
+              <Row gap="sm" style={{ alignItems: 'center', justifyContent: 'space-between' }}>
+                <Text
+                  testID="alerts-unread"
+                  weight="bold"
+                  style={{ color: data.unread > 0 ? '#b0661d' : INK.muted, fontSize: 12, flex: 1 }}
+                >
+                  {data.unread > 0
+                    ? t('alertsCenter.unreadCount', { count: data.unread })
+                    : t('alertsCenter.allRead')}
+                </Text>
+                <DesignButton
+                  tone="teal"
+                  variant="soft"
+                  icon="checkmark-done-outline"
+                  label={t('alertsCenter.markAllRead')}
+                  onPress={() => markRead(undefined)}
+                  disabled={data.unread === 0 || mark.isPending}
+                  testID="alerts-read-all"
+                />
+              </Row>
+            ) : null}
             {data.total === 0 ? (
               <EmptyBox icon="checkmark-circle-outline" text={t('alertsCenter.empty')} />
             ) : null}
@@ -107,7 +175,8 @@ export default function AlertsScreen() {
                       : t('alertsCenter.watch'),
                   tone: a.flags.includes('OUT') || a.flags.includes('EXPIRED') ? 'red' : 'orange',
                 }}
-                onPress={() => router.push(Routes.orgItem(orgId, a.id) as never)}
+                onPress={() => open(a, () => router.push(Routes.orgItem(orgId, a.id) as never))}
+                footer={readFooter(a)}
               />
             ))}
             {data.clientDues.length > 0 ? (
@@ -125,12 +194,15 @@ export default function AlertsScreen() {
                 amountColor="danger"
                 tag={a.overdue ? { label: t('alertsCenter.late'), tone: 'red' } : null}
                 onPress={() =>
-                  router.push(
-                    (a.receiptNo != null && caps.canViewSales
-                      ? Routes.orgReceipt(orgId, a.id)
-                      : Routes.orgClientLedger(orgId, a.clientId ?? '')) as never,
+                  open(a, () =>
+                    router.push(
+                      (a.receiptNo != null && caps.canViewSales
+                        ? Routes.orgReceipt(orgId, a.id)
+                        : Routes.orgClientLedger(orgId, a.clientId ?? '')) as never,
+                    ),
                   )
                 }
+                footer={readFooter(a)}
               />
             ))}
             {data.supplierDues.length > 0 ? (
@@ -147,7 +219,8 @@ export default function AlertsScreen() {
                 amount={money(a.amount)}
                 amountColor="danger"
                 tag={a.overdue ? { label: t('alertsCenter.late'), tone: 'red' } : null}
-                onPress={() => router.push(Routes.orgSupplier(orgId, a.id) as never)}
+                onPress={() => open(a, () => router.push(Routes.orgSupplier(orgId, a.id) as never))}
+                footer={readFooter(a)}
               />
             ))}
             {(data.dates ?? []).length > 0 ? (
@@ -176,10 +249,12 @@ export default function AlertsScreen() {
                       : 'blue',
                 }}
                 onPress={() =>
-                  a.clientId
-                    ? router.push(Routes.orgCustomerEntries(orgId, a.clientId, 'DATE') as never)
-                    : undefined
+                  open(a, () => {
+                    if (a.clientId)
+                      router.push(Routes.orgCustomerEntries(orgId, a.clientId, 'DATE') as never);
+                  })
                 }
+                footer={readFooter(a)}
               />
             ))}
             <Notice icon="information-circle-outline" text={t('alertsCenter.footer')} />

@@ -227,6 +227,19 @@ export function useSalesMutations(organizationId: string) {
     mutationFn: (input) => salesApi.createReceipt(organizationId, input),
     onSuccess: done,
   });
+  const reissueReceipt = useMutation<
+    Receipt,
+    ApiError,
+    { receiptId: string; input: CreateReceiptInput & { reason: string } }
+  >({
+    mutationFn: ({ receiptId, input }) => salesApi.reissueReceipt(organizationId, receiptId, input),
+    onSuccess: done,
+  });
+  const voidReceipt = useMutation<Receipt, ApiError, { receiptId: string; reason: string }>({
+    mutationFn: ({ receiptId, reason }) =>
+      salesApi.voidReceipt(organizationId, receiptId, { reason }),
+    onSuccess: done,
+  });
   const createReturn = useMutation<
     Receipt,
     ApiError,
@@ -244,6 +257,8 @@ export function useSalesMutations(organizationId: string) {
     restore,
     remove,
     createReceipt,
+    reissueReceipt,
+    voidReceipt,
     createReturn,
   };
 }

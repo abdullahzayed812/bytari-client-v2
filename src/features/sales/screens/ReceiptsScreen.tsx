@@ -21,7 +21,7 @@ import { useTheme } from '@/theme';
 import { formatDate } from '@/utils/format';
 
 import { useReceipts } from '../hooks';
-import { isZero, useSalesMoney } from '../money';
+import { isZero, useSalesMoneyIn } from '../money';
 import { useSalesCaps } from '../useSalesCaps';
 
 /**
@@ -32,7 +32,7 @@ import { useSalesCaps } from '../useSalesCaps';
 export default function ReceiptsScreen() {
   const theme = useTheme();
   const { t } = useTranslation('sales');
-  const money = useSalesMoney();
+  const money = useSalesMoneyIn();
   const tone = useTone('purple');
   const params = useLocalSearchParams<{ organizationId: string; clientId?: string }>();
   const orgId = params.organizationId ?? '';
@@ -116,6 +116,8 @@ export default function ReceiptsScreen() {
         }
         renderItem={({ item }) => {
           const owes = !isZero(item.remaining);
+          const voided = Boolean(item.voided);
+          const cur = item.currency;
           return (
             <RecordCard
               testID={`receipt-${item.receiptNo}`}
@@ -124,19 +126,22 @@ export default function ReceiptsScreen() {
               title={`${t('receipts.receiptNo', { no: item.receiptNo })} · ${item.customerName ?? t('receipts.cashSale')}`}
               caption={[
                 formatDate(item.saleDate),
-                owes ? t('receipts.remaining', { amount: money(item.remaining) }) : null,
+                owes ? t('receipts.remaining', { amount: money(item.remaining, cur) }) : null,
                 !isZero(item.returnedTotal)
-                  ? t('receipts.returned', { amount: money(item.returnedTotal) })
+                  ? t('receipts.returned', { amount: money(item.returnedTotal, cur) })
                   : null,
               ]
                 .filter(Boolean)
                 .join(' · ')}
-              amount={money(item.total)}
+              amount={money(item.total, cur)}
               amountColor="ink"
+              struck={voided}
               tag={
-                owes
-                  ? { label: t('sale.credit'), tone: 'red' }
-                  : { label: t('receipts.paidFull'), tone: 'green' }
+                voided
+                  ? { label: t('receipts.voided'), tone: 'red' }
+                  : owes
+                    ? { label: t('sale.credit'), tone: 'red' }
+                    : { label: t('receipts.paidFull'), tone: 'green' }
               }
               onPress={() => router.push(Routes.orgReceipt(orgId, item.id) as never)}
             />

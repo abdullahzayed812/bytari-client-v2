@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, View } from 'react-native';
+import { View } from 'react-native';
 
 import { DesignButton, FilterChip, Notice, useFieldStyle } from '@/components/designKit';
 import { useToast } from '@/components/feedback';
 import { Input } from '@/components/forms';
+import { FormScrollView } from '@/components/layout';
 import { BottomSheet } from '@/components/overlays';
 import { Text } from '@/components/typography';
 import { DateFieldInput } from '@/features/farmShared';
@@ -89,7 +90,8 @@ export function ExpenseFormSheet({
       title={t('expenseForm.title')}
       titleColor={field.titleColor}
     >
-      <ScrollView
+      <FormScrollView
+        avoidKeyboard={false}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ rowGap: theme.spacing.md }}
       >
@@ -155,7 +157,7 @@ export function ExpenseFormSheet({
           testID="expense-save"
           style={{ alignSelf: 'stretch' }}
         />
-      </ScrollView>
+      </FormScrollView>
     </BottomSheet>
   );
 }

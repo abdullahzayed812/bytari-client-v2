@@ -136,4 +136,10 @@ export const financeApi = {
     apiClient.get<FinanceReport>(`${org(organizationId)}/finance/reports`, clean(period)),
   alerts: (organizationId: string) =>
     apiClient.get<FinanceAlerts>(`${org(organizationId)}/finance/alerts`),
+  /** "تحديد كمقروء" (`keys`) / "تحديد الكل كمقروء" (none) — returns the refreshed centre. */
+  markAlertsRead: (organizationId: string, keys?: string[]) =>
+    apiClient.post<FinanceAlerts>(
+      `${org(organizationId)}/finance/alerts/read`,
+      keys ? { keys } : {},
+    ),
 };

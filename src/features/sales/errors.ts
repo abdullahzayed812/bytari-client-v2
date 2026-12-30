@@ -16,6 +16,8 @@ const CODES = new Set([
   'SALE_REQUEST_REUSED',
   'SALE_RETURN_EXCEEDS',
   'CLIENT_ACCOUNT_ENTRY_SOURCED',
+  'SALE_RECEIPT_VOIDED',
+  'SALE_RECEIPT_HAS_RETURNS',
 ]);
 
 /** Inventory / sales error codes in the user's language; the rest via the ledger / shared mappers. */

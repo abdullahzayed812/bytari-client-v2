@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, ScrollView, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { useToast } from '@/components/feedback';
 import { Input, SearchInput } from '@/components/forms';
-import { Row } from '@/components/layout';
+import { FormScrollView, Row } from '@/components/layout';
 import { BottomSheet } from '@/components/overlays';
 import { Text } from '@/components/typography';
 import { DateFieldInput, isValidIsoDate } from '@/features/farmShared';
@@ -161,7 +161,8 @@ export function PaymentSheet({
       title={t('payment.title')}
       titleColor={field.titleColor}
     >
-      <ScrollView
+      <FormScrollView
+        avoidKeyboard={false}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ rowGap: theme.spacing.md }}
       >
@@ -278,7 +279,7 @@ export function PaymentSheet({
             testID="payment-save"
           />
         </Row>
-      </ScrollView>
+      </FormScrollView>
     </BottomSheet>
   );
 }
@@ -372,7 +373,8 @@ export function ChargeSheet({
       title={t('charge.title')}
       titleColor={field.titleColor}
     >
-      <ScrollView
+      <FormScrollView
+        avoidKeyboard={false}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ rowGap: theme.spacing.md }}
       >
@@ -444,7 +446,7 @@ export function ChargeSheet({
             testID="charge-save"
           />
         </Row>
-      </ScrollView>
+      </FormScrollView>
     </BottomSheet>
   );
 }
@@ -527,7 +529,8 @@ export function AdjustmentSheet({
       title={t('adjust.title')}
       titleColor={field.titleColor}
     >
-      <ScrollView
+      <FormScrollView
+        avoidKeyboard={false}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ rowGap: theme.spacing.md }}
       >
@@ -590,7 +593,7 @@ export function AdjustmentSheet({
             testID="adjust-save"
           />
         </Row>
-      </ScrollView>
+      </FormScrollView>
     </BottomSheet>
   );
 }
@@ -649,7 +652,8 @@ export function ReverseSheet({
       title={t('reverse.title')}
       titleColor={field.titleColor}
     >
-      <ScrollView
+      <FormScrollView
+        avoidKeyboard={false}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ rowGap: theme.spacing.md }}
       >
@@ -677,7 +681,7 @@ export function ReverseSheet({
             testID="reverse-confirm"
           />
         </Row>
-      </ScrollView>
+      </FormScrollView>
     </BottomSheet>
   );
 }

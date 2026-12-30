@@ -175,7 +175,7 @@ export const OFFICE_PERMISSION_GROUPS = [
   },
   {
     key: 'sales',
-    permissions: ['sale.read', 'sale.create', 'sale.return'],
+    permissions: ['sale.read', 'sale.create', 'sale.return', 'sale.edit', 'sale.delete'],
   },
   {
     key: 'purchases',
@@ -278,7 +278,7 @@ export const CLINIC_PERMISSION_GROUPS = [
   },
   {
     key: 'sales',
-    permissions: ['sale.read', 'sale.create', 'sale.return'],
+    permissions: ['sale.read', 'sale.create', 'sale.return', 'sale.edit', 'sale.delete'],
   },
   {
     key: 'purchases',
@@ -570,6 +570,9 @@ export interface OrgCapabilities {
   canViewSales: boolean;
   canCreateSale: boolean;
   canReturnSale: boolean;
+  /** "تعديل الوصل" / "حذف الوصل" (void) — no role by default (owner / explicit grant). */
+  canEditSale: boolean;
+  canDeleteSale: boolean;
   /**
    * Finance slice B — suppliers, purchases, expenses, the profit report. They
    * carry cost / profit, so no role has them by default (owner / explicit grant).
@@ -674,6 +677,8 @@ export function orgCapabilities(
     canViewSales: privileged || isVet || isStaff,
     canCreateSale: privileged || isVet || isStaff,
     canReturnSale: privileged || isVet || isStaff,
+    canEditSale: privileged,
+    canDeleteSale: privileged,
     canViewSuppliers: privileged,
     canManageSuppliers: privileged,
     canPaySuppliers: privileged,
@@ -765,6 +770,8 @@ function capabilitiesFromPermissions(
     canViewSales: has('sale.read'),
     canCreateSale: has('sale.create'),
     canReturnSale: has('sale.return'),
+    canEditSale: has('sale.edit'),
+    canDeleteSale: has('sale.delete'),
     canViewSuppliers: has('supplier.read'),
     canManageSuppliers: has('supplier.manage'),
     canPaySuppliers: has('supplier.payment'),

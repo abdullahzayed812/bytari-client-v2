@@ -5,7 +5,7 @@ import { FlatList, RefreshControl, View } from 'react-native';
 
 import { DesignButton, EmptyBox, RecordCard } from '@/components/designKit';
 import { ErrorState, Loading } from '@/components/feedback';
-import { Row, SafeAreaScreen } from '@/components/layout';
+import { SafeAreaScreen } from '@/components/layout';
 import { AppHeader } from '@/components/navigation';
 import { useAuth } from '@/features/auth';
 import { useMyClinicRelation } from '@/features/clinicClients/hooks';
@@ -14,15 +14,17 @@ import { formatDate } from '@/utils/format';
 
 import {
   PaperBalance,
+  PaperBalances,
   PaperFrame,
   PaperHeader,
   PaperMeta,
+  PaperMetaBox,
   PaperSign,
   PaperTable,
   PaperTotal,
 } from '../components/Paper';
 import { useMyReceipts } from '../hooks';
-import { groupDigits, isZero, useSalesMoney } from '../money';
+import { groupDigits, isZero, useSalesMoneyIn } from '../money';
 import type { ViewerReceipt } from '../types';
 import { useReceiptPrint } from '../useReceiptPrint';
 
@@ -34,7 +36,7 @@ import { useReceiptPrint } from '../useReceiptPrint';
 export default function MyReceiptsScreen() {
   const theme = useTheme();
   const { t } = useTranslation('sales');
-  const money = useSalesMoney();
+  const money = useSalesMoneyIn();
   const { relationId } = useLocalSearchParams<{ relationId: string }>();
   const rel = useMyClinicRelation(relationId);
   const list = useMyReceipts(relationId ?? '');
@@ -55,10 +57,10 @@ export default function MyReceiptsScreen() {
     <View style={{ rowGap: 10 }}>
       <PaperFrame theme={list.paper}>
         <PaperHeader org={org} />
-        <Row gap="sm" style={{ flexWrap: 'wrap' }}>
+        <PaperMetaBox>
           <PaperMeta label={t('sale.receiptNo')}>{String(r.receiptNo)}</PaperMeta>
           <PaperMeta label={t('sale.date')}>{formatDate(r.saleDate)}</PaperMeta>
-        </Row>
+        </PaperMetaBox>
         <PaperTable
           lines={r.lines.map((l, i) => ({
             key: `${r.id}-${i}`,
@@ -73,16 +75,14 @@ export default function MyReceiptsScreen() {
           }))}
           minRows={3}
         />
-        <PaperTotal amount={r.total} />
-        <Row gap="sm" style={{ flexWrap: 'wrap' }}>
+        <PaperTotal amount={r.total} currency={r.currency} />
+        <PaperBalances>
           <PaperBalance label={t('receipt.paidAtSale')} value={groupDigits(r.paidAmount)} />
           <PaperBalance label={t('receipt.remainingAtSale')} value={groupDigits(r.debtAmount)} />
           {r.dueDate ? (
-            <View style={{ flexBasis: '100%' }}>
-              <PaperBalance label={t('sale.dueDate')} value={formatDate(r.dueDate)} />
-            </View>
+            <PaperBalance label={t('sale.dueDate')} value={formatDate(r.dueDate)} wide />
           ) : null}
-        </Row>
+        </PaperBalances>
         <PaperSign />
       </PaperFrame>
       <DesignButton
@@ -102,6 +102,8 @@ export default function MyReceiptsScreen() {
             debtAmount: r.debtAmount,
             dueDate: r.dueDate,
             note: null,
+            currency: r.currency,
+            voidedLabel: r.voidedAt ? t('receipts.voided') : null,
           })
         }
         style={{ alignSelf: 'stretch' }}
@@ -125,6 +127,7 @@ export default function MyReceiptsScreen() {
         }
         renderItem={({ item }) => {
           const owes = !isZero(item.remaining);
+          const voided = Boolean(item.voidedAt);
           return (
             <View style={{ rowGap: 8 }}>
               <RecordCard
@@ -134,16 +137,21 @@ export default function MyReceiptsScreen() {
                 title={t('receipts.receiptNo', { no: item.receiptNo })}
                 caption={[
                   formatDate(item.saleDate),
-                  owes ? t('receipts.remaining', { amount: money(item.remaining) }) : null,
+                  owes
+                    ? t('receipts.remaining', { amount: money(item.remaining, item.currency) })
+                    : null,
                 ]
                   .filter(Boolean)
                   .join(' · ')}
-                amount={money(item.total)}
+                amount={money(item.total, item.currency)}
                 amountColor="ink"
+                struck={voided}
                 tag={
-                  owes
-                    ? { label: t('sale.credit'), tone: 'red' }
-                    : { label: t('receipts.paidFull'), tone: 'green' }
+                  voided
+                    ? { label: t('receipts.voided'), tone: 'red' }
+                    : owes
+                      ? { label: t('sale.credit'), tone: 'red' }
+                      : { label: t('receipts.paidFull'), tone: 'green' }
                 }
                 onPress={() => setOpen(open === item.id ? null : item.id)}
               />

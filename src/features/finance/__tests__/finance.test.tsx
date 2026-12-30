@@ -300,4 +300,50 @@ describe('AlertsScreen', () => {
     fireEvent.press(screen.getByTestId('alert-client-r1'));
     expect(routerMock.push).toHaveBeenCalledWith(expect.stringContaining('receiptId=r1'));
   });
+
+  it('"تحديد كمقروء" / "تحديد الكل كمقروء" update the list and count at once and persist', async () => {
+    const base = await alerts.getMockImplementation()!('o1');
+    const withKeys = {
+      ...base,
+      unread: 2,
+      stock: base.stock.map((a) => ({ ...a, key: `STOCK:${a.id}`, read: false })),
+      clientDues: base.clientDues.map((a) => ({ ...a, key: `CLIENT_DUE:${a.id}`, read: false })),
+    };
+    alerts.mockReset().mockResolvedValue(withKeys);
+    let finish: (v: unknown) => void = () => undefined;
+    const mark = jest
+      .spyOn(financeApi, 'markAlertsRead')
+      .mockReset()
+      .mockImplementation(() => new Promise((r) => (finish = r)) as never);
+    renderWithProviders(<AlertsScreen />);
+    await waitFor(() =>
+      expect(screen.getByTestId('alerts-unread')).toHaveTextContent('2 غير مقروء'),
+    );
+
+    fireEvent.press(screen.getByTestId('alert-read-STOCK:i1'));
+    // Optimistic: before the server answers.
+    await waitFor(() =>
+      expect(screen.getByTestId('alerts-unread')).toHaveTextContent('1 غير مقروء'),
+    );
+    expect(screen.queryByTestId('alert-read-STOCK:i1')).toBeNull();
+    expect(mark).toHaveBeenCalledWith('o1', ['STOCK:i1']);
+    finish({
+      ...withKeys,
+      unread: 1,
+      stock: withKeys.stock.map((a) => ({ ...a, read: true })),
+    });
+
+    // "Mark all" waits for the first write to settle (one write at a time).
+    await waitFor(() =>
+      expect(screen.getByTestId('alerts-read-all')).not.toHaveProp('accessibilityState', {
+        disabled: true,
+        busy: false,
+      }),
+    );
+    fireEvent.press(screen.getByTestId('alerts-read-all'));
+    await waitFor(() =>
+      expect(screen.getByTestId('alerts-unread')).toHaveTextContent('كل التنبيهات مقروءة'),
+    );
+    expect(mark).toHaveBeenLastCalledWith('o1', undefined);
+  });
 });

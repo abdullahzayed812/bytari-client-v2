@@ -15,7 +15,18 @@ export const ITEM_TYPES = [
 ] as const;
 export type ItemType = (typeof ITEM_TYPES)[number];
 
-export type MovementKind = 'OPENING' | 'NEW_BATCH' | 'SALE' | 'SALE_RETURN' | 'CORRECTION';
+export type MovementKind =
+  | 'OPENING'
+  | 'NEW_BATCH'
+  | 'SALE'
+  | 'SALE_RETURN'
+  | 'CORRECTION'
+  | 'PURCHASE'
+  | 'PURCHASE_RETURN'
+  | 'SALE_VOID';
+
+/** "عملة الوصل" — snapshotted on every receipt; amounts are whole units. */
+export type ReceiptCurrency = 'IQD' | 'USD' | 'NONE';
 export type PaymentMethod = 'CASH' | 'PARTIAL' | 'CREDIT';
 
 /** One stored regimen + whether the calculator may use it (server `validateDoseRule`). */
@@ -39,6 +50,8 @@ export interface DoseProfileInput {
 /** The seller's receipt template ("إعدادات الوصل"); `logoUrl` null → the org logo. */
 export interface ReceiptTheme {
   template: 'DEFAULT' | 'CLASSIC' | 'MINT' | 'ROSE' | 'GOLD' | 'CUSTOM';
+  /** Absent from servers older than the currency setting (→ IQD). */
+  currency?: ReceiptCurrency;
   lineColor: string;
   secondaryColor: string;
   softColor: string;
@@ -174,6 +187,20 @@ export interface ReceiptSummary {
   dueDate: string | null;
   createdByName: string;
   createdAt: string;
+  /** Absent from older servers (→ IQD). */
+  currency?: ReceiptCurrency;
+  /** "حذف" / "تعديل": the receipt was voided (it stays in the history). */
+  voided?: ReceiptVoid | null;
+  replaces?: { id: string; receiptNo: number } | null;
+  replacedBy?: { id: string; receiptNo: number } | null;
+}
+
+export interface ReceiptVoid {
+  at: string;
+  byName: string;
+  reason: string;
+  debtCredit: string;
+  refund: string;
 }
 
 export interface ReturnLine {
@@ -214,6 +241,8 @@ export type SaleLineInput =
 export interface CreateReceiptInput {
   requestId: string;
   clientId: string | null;
+  /** "بدون اسم" with a typed name (only without `clientId`; cash only). */
+  customerName?: string | null;
   saleDate: string;
   lines: SaleLineInput[];
   paidAmount: string;
@@ -256,6 +285,9 @@ export interface ViewerReceipt {
   returnedTotal: string;
   paymentMethod: PaymentMethod;
   dueDate: string | null;
+  customerName?: string | null;
+  currency?: ReceiptCurrency;
+  voidedAt?: string | null;
   lines: {
     name: string;
     unit: string | null;

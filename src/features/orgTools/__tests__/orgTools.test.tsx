@@ -326,7 +326,19 @@ describe('ReceiptSettingsScreen', () => {
       secondaryColor: '#45576c',
       softColor: '#f8ecef',
       bgColor: '#fffafb',
+      currency: 'IQD',
     });
+  });
+
+  it('"عملة الوصل": the chosen currency is saved and the preview total shows its unit', async () => {
+    renderWithProviders(<ReceiptSettingsScreen />);
+    fireEvent.press(await screen.findByTestId('receipt-currency-USD'));
+    expect(screen.getByText('المجموع فقط ($)')).toBeOnTheScreen();
+    fireEvent.press(screen.getByTestId('receipt-currency-NONE'));
+    expect(screen.getByText('المجموع فقط')).toBeOnTheScreen();
+    fireEvent.press(screen.getByTestId('receipt-save'));
+    await waitFor(() => expect(save).toHaveBeenCalled());
+    expect(save.mock.calls[0]![1]).toMatchObject({ currency: 'NONE' });
   });
 
   it('refuses a colour that is not #RRGGBB', async () => {

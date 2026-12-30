@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, ScrollView, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import {
   DesignButton,
@@ -14,7 +14,7 @@ import {
 } from '@/components/designKit';
 import { EmptyState, Loading, useToast } from '@/components/feedback';
 import { Input } from '@/components/forms';
-import { Row, SafeAreaScreen } from '@/components/layout';
+import { FormScrollView, Row, SafeAreaScreen } from '@/components/layout';
 import { AppHeader } from '@/components/navigation';
 import { Text } from '@/components/typography';
 import { Routes } from '@/constants/routes';
@@ -179,7 +179,7 @@ export default function NewPurchaseScreen() {
   return (
     <SafeAreaScreen>
       <AppHeader title={t('purchaseForm.title')} showBack />
-      <ScrollView
+      <FormScrollView
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{
           padding: theme.screenPadding,
@@ -394,7 +394,7 @@ export default function NewPurchaseScreen() {
           testID="purchase-save"
           style={{ alignSelf: 'stretch' }}
         />
-      </ScrollView>
+      </FormScrollView>
 
       <SupplierPickerSheet
         visible={picker === 'supplier'}

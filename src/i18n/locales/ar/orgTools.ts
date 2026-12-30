@@ -250,6 +250,8 @@ const orgTools = {
       INVENTORY_STOCK_CORRECTED: 'تصحيح كمية',
       SALES_RECEIPT_CREATED: 'وصل بيع',
       SALES_RETURN_CREATED: 'مرتجع بيع',
+      SALES_RECEIPT_VOIDED: 'حذف وصل',
+      SALES_RECEIPT_REISSUED: 'تعديل وصل',
       CLIENT_ACCOUNT_CHARGE_RECORDED: 'تسجيل دين',
       CLIENT_ACCOUNT_PAYMENT_RECORDED: 'تسجيل تسديد',
       CLIENT_ACCOUNT_ENTRY_REVERSED: 'عكس حركة',
@@ -314,6 +316,10 @@ const orgTools = {
     saved: 'تم حفظ إعدادات الوصل',
     note: 'تغيير القالب لا يغيّر المبالغ أو بيانات الوصولات السابقة — يتغير شكلها فقط.',
     readOnly: 'تعديل الإعدادات للمالك أو لمن يمنحه الصلاحية.',
+    currency: 'عملة الوصل',
+    currencies: { IQD: 'دينار عراقي (د.ع)', USD: 'دولار أمريكي ($)', NONE: 'بدون رمز' },
+    currencyNote:
+      'تُطبَّق العملة على الوصولات الجديدة فقط؛ كل وصل سابق يبقى بعملته. المبالغ أرقام صحيحة بلا كسور.',
   },
   journal: {
     title: 'السجلات',

@@ -2,6 +2,8 @@ import { useTranslation } from 'react-i18next';
 
 import { groupDigits, normalizeAmount } from '@/features/clientAccounts/money';
 
+import type { ReceiptCurrency } from './types';
+
 export {
   compareAmounts,
   groupDigits,
@@ -9,11 +11,57 @@ export {
   normalizeAmount,
 } from '@/features/clientAccounts/money';
 
-/** `150,000 د.ع` — whole dinars (decimal strings from the server). */
-export function useSalesMoney() {
+type T = (key: string, opts?: Record<string, unknown>) => string;
+
+function formatIn(
+  t: T,
+  amount: string | number | null | undefined,
+  currency?: ReceiptCurrency | null,
+) {
+  const key = currency === 'USD' ? 'moneyUsd' : currency === 'NONE' ? 'moneyNone' : 'money';
+  return t(key, { amount: groupDigits(amount == null || amount === '' ? '0' : String(amount)) });
+}
+
+function labelsIn(t: T, currency?: ReceiptCurrency | null) {
+  const unit = currency === 'NONE' ? null : t(`currencyUnit.${currency === 'USD' ? 'USD' : 'IQD'}`);
+  const withUnit = (bare: string) => (unit ? `${bare} (${unit})` : bare);
+  return { total: withUnit(t('sale.totalBare')), paid: withUnit(t('sale.paidBare')) };
+}
+
+/**
+ * `150,000 د.ع` / `150,000 $` / `150,000` — whole units (decimal strings from
+ * the server) in a receipt's currency ("عملة الوصل"); IQD when not given
+ * (stock prices, ledgers, and receipts from before the setting).
+ */
+export function useSalesMoney(currency?: ReceiptCurrency | null) {
   const { t } = useTranslation('sales');
-  return (amount: string | number | null | undefined) =>
-    t('money', { amount: groupDigits(amount == null || amount === '' ? '0' : String(amount)) });
+  return (amount: string | number | null | undefined) => formatIn(t as T, amount, currency);
+}
+
+/** For lists that mix currencies: `(amount, currency) => text`. */
+export function useSalesMoneyIn() {
+  const { t } = useTranslation('sales');
+  return (amount: string | number | null | undefined, currency?: ReceiptCurrency | null) =>
+    formatIn(t as T, amount, currency);
+}
+
+/**
+ * The paper's amount labels with the currency: "المجموع فقط (د.ع)",
+ * "المدفوع ($)", or bare ("المجموع فقط") when the receipt has no symbol.
+ */
+export function useAmountLabels(currency?: ReceiptCurrency | null) {
+  const { t } = useTranslation('sales');
+  return labelsIn(t as T, currency);
+}
+
+/** Both, per call — for printing receipts of different currencies from one screen. */
+export function useCurrencyText() {
+  const { t } = useTranslation('sales');
+  return {
+    money: (amount: string | number | null | undefined, currency?: ReceiptCurrency | null) =>
+      formatIn(t as T, amount, currency),
+    labels: (currency?: ReceiptCurrency | null) => labelsIn(t as T, currency),
+  };
 }
 
 /** Whole-dinar product of a price string and an integer quantity (BigInt: no float drift). */

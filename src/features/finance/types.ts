@@ -198,10 +198,16 @@ export interface FinanceAlert {
   /** DATE (office appointment): the customer and the appointment time. */
   clientName?: string | null;
   time?: string | null;
+  /** `KIND:id` — absent from servers without read state. */
+  key?: string;
+  /** The caller marked it read and it has not changed since. */
+  read?: boolean;
 }
 
 export interface FinanceAlerts {
   total: number;
+  /** The caller's unread alerts (the dashboard badge); absent from older servers. */
+  unread?: number;
   stock: FinanceAlert[];
   clientDues: FinanceAlert[];
   supplierDues: FinanceAlert[];

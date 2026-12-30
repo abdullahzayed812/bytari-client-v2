@@ -5,6 +5,9 @@
  */
 const sales = {
   money: '{{amount}} د.ع',
+  moneyUsd: '{{amount}} $',
+  moneyNone: '{{amount}}',
+  currencyUnit: { IQD: 'د.ع', USD: '$' },
   noAccess: 'ليس لديك صلاحية لهذا القسم.',
   /** "بيع" on a breeder / field / customer card — the new receipt with that client chosen. */
   sell: {
@@ -116,6 +119,9 @@ const sales = {
       SALE: 'بيع · وصل #{{no}}',
       SALE_RETURN: 'مرتجع · وصل #{{no}}',
       CORRECTION: 'تصحيح كمية',
+      PURCHASE: 'شراء',
+      PURCHASE_RETURN: 'مرتجع شراء',
+      SALE_VOID: 'إلغاء · وصل #{{no}}',
     },
     balanceAfter: 'الرصيد بعدها {{count}}',
   },
@@ -171,6 +177,24 @@ const sales = {
     paidTooMuch: 'المدفوع أكبر من المجموع',
     removeLine: 'حذف السطر',
     clinicTypes: 'مربٍ أو حقل',
+    totalBare: 'المجموع فقط',
+    paidBare: 'المدفوع',
+    unnamedCash: 'بيع نقدي بدون مربي أو حقل',
+    unnamedName: 'اسم الزبون (اختياري)',
+    unnamedNamePlaceholder: 'اكتب اسماً يظهر على الوصل',
+    unnamedHint: 'الوصل بدون حساب: الدفع نقدي كامل فقط.',
+    pickFromResults: 'اختر الاسم من نتائج البحث أو اضغط «بدون اسم»',
+    editTitle: 'تعديل الوصل #{{no}}',
+    editIntro:
+      'سيُلغى الوصل #{{no}} ويصدر وصل مصحَّح برقم جديد. تعود مواد الأصلي إلى المخزون، وتُحتسب المبالغ المسددة على الوصل الجديد.',
+    editReason: 'سبب التعديل',
+    editSave: 'حفظ التعديل وإصدار الوصل',
+    edited: 'تم تعديل الوصل — صدر الوصل #{{no}}',
+    needReason: 'اكتب سبب التعديل',
+    deleteLine: 'حذف',
+    manualPlaceholder: 'اسم المادة أو الخدمة',
+    cost: 'الشراء: {{amount}}',
+    batchSub: 'تشغيلة: {{batch}} · {{expiry}}',
   },
   receipts: {
     title: 'الوصولات',
@@ -186,6 +210,7 @@ const sales = {
     returned: 'مرتجع {{amount}}',
     withDebt: 'عليها دين',
     all: 'الكل',
+    voided: 'ملغى',
   },
   receipt: {
     title: 'معاينة الوصل',
@@ -198,6 +223,20 @@ const sales = {
     returnsHead: 'مرتجعات هذا الوصل',
     by: 'بواسطة {{name}}',
     services: 'للخدمات البيطرية',
+    edit: 'تعديل الوصل',
+    delete: 'حذف الوصل',
+    deleteTitle: 'حذف الوصل #{{no}}؟',
+    deleteBody:
+      'يُلغى الوصل ويبقى في السجل معلَّماً «ملغى». تعود المواد غير المرتجعة إلى المخزون، ويُخصم الدين المتبقي من حساب العميل، وما دُفع يُسجَّل مبلغاً مُعاداً. لا يمكن التراجع.',
+    deleteReason: 'سبب الحذف',
+    deleteConfirm: 'حذف الوصل',
+    deleted: 'تم حذف الوصل #{{no}}',
+    voidedBanner: 'وصل ملغى — {{date}} بواسطة {{name}}',
+    voidedReason: 'السبب: {{reason}}',
+    voidedAmounts: 'خُصم من الدين {{credit}} · المبلغ المُعاد {{refund}}',
+    replacedBy: 'صدر بدلاً منه الوصل #{{no}}',
+    replaces: 'يصحّح الوصل #{{no}}',
+    editBlockedReturns: 'لا يمكن تعديل وصل عليه مرتجعات؛ احذفه وأصدر وصلاً جديداً.',
   },
   returnForm: {
     title: 'مرتجع بيع',
@@ -271,6 +310,8 @@ const sales = {
     SALE_REQUEST_REUSED: 'أُرسل هذا الطلب مسبقاً بمحتوى مختلف. أعد فتح النموذج.',
     SALE_RETURN_EXCEEDS: 'الكمية المرتجعة أكبر من القابل للإرجاع.',
     CLIENT_ACCOUNT_ENTRY_SOURCED: 'هذا القيد من وصل بيع؛ استخدم المرتجع بدلاً من العكس.',
+    SALE_RECEIPT_VOIDED: 'هذا الوصل ملغى مسبقاً.',
+    SALE_RECEIPT_HAS_RETURNS: 'لا يمكن تعديل وصل عليه مرتجعات؛ احذفه وأصدر وصلاً جديداً.',
   },
 };
 

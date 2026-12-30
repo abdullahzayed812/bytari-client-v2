@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Modal as RNModal, Pressable, View } from 'react-native';
 
 import { IconButton } from '@/components/actions';
+import { ChatKeyboardView } from '@/components/layout/ChatKeyboardView';
 import { Text } from '@/components/typography';
 import { useTheme } from '@/theme';
 
@@ -25,46 +26,49 @@ export function Modal({ visible, onClose, title, children, dismissable = true }:
       onRequestClose={onClose}
       statusBarTranslucent
     >
-      <Pressable
-        accessibilityLabel="Dismiss"
-        onPress={dismissable ? onClose : undefined}
-        style={{
-          flex: 1,
-          backgroundColor: theme.colors.overlay,
-          alignItems: 'center',
-          justifyContent: 'center',
-          padding: theme.spacing.xl,
-        }}
-      >
+      {/* The dialog moves up with the software keyboard (a reason / amount field stays visible). */}
+      <ChatKeyboardView>
         <Pressable
-          onPress={(e) => e.stopPropagation()}
+          accessibilityLabel="Dismiss"
+          onPress={dismissable ? onClose : undefined}
           style={{
-            width: '100%',
-            maxWidth: 420,
-            backgroundColor: theme.colors.surface,
-            borderRadius: theme.radius.xxl,
-            padding: theme.spacing.xxl,
-            rowGap: theme.spacing.lg,
-            ...theme.shadows.overlay,
+            flex: 1,
+            backgroundColor: theme.colors.overlay,
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: theme.spacing.xl,
           }}
         >
-          {title ? (
-            <View
-              style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-              }}
-            >
-              <Text variant="title" weight="bold" style={{ flex: 1 }}>
-                {title}
-              </Text>
-              <IconButton icon="close" accessibilityLabel="Close" size="sm" onPress={onClose} />
-            </View>
-          ) : null}
-          {children}
+          <Pressable
+            onPress={(e) => e.stopPropagation()}
+            style={{
+              width: '100%',
+              maxWidth: 420,
+              backgroundColor: theme.colors.surface,
+              borderRadius: theme.radius.xxl,
+              padding: theme.spacing.xxl,
+              rowGap: theme.spacing.lg,
+              ...theme.shadows.overlay,
+            }}
+          >
+            {title ? (
+              <View
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                }}
+              >
+                <Text variant="title" weight="bold" style={{ flex: 1 }}>
+                  {title}
+                </Text>
+                <IconButton icon="close" accessibilityLabel="Close" size="sm" onPress={onClose} />
+              </View>
+            ) : null}
+            {children}
+          </Pressable>
         </Pressable>
-      </Pressable>
+      </ChatKeyboardView>
     </RNModal>
   );
 }

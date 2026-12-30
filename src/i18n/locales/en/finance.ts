@@ -249,6 +249,12 @@ const finance: TranslationResources['finance'] = {
     TODAY: 'Today',
     REMINDER_DUE: 'Reminder due',
     UPCOMING: 'Upcoming',
+    unread: 'Unread',
+    unreadCount: '{{count}} unread',
+    markRead: 'Mark as read',
+    markAllRead: 'Mark all as read',
+    allRead: 'All alerts are read',
+    markFailed: 'Could not update the read state. Try again.',
   },
   errors: {
     SUPPLIER_ARCHIVED: 'The supplier is archived — restore it first.',

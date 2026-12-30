@@ -252,6 +252,12 @@ const finance = {
     TODAY: 'اليوم',
     REMINDER_DUE: 'تذكير مستحق',
     UPCOMING: 'قادم',
+    unread: 'غير مقروء',
+    unreadCount: '{{count}} غير مقروء',
+    markRead: 'تحديد كمقروء',
+    markAllRead: 'تحديد الكل كمقروء',
+    allRead: 'كل التنبيهات مقروءة',
+    markFailed: 'تعذّر تحديث حالة القراءة. حاول مجدداً.',
   },
   errors: {
     SUPPLIER_ARCHIVED: 'المورد مؤرشف — استعده أولاً.',

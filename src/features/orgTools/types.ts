@@ -5,7 +5,7 @@ import type {
   DoseResult,
   DoseRule,
 } from '@/features/doseCalculator/dose';
-import type { ReceiptTheme } from '@/features/sales/types';
+import type { ReceiptCurrency, ReceiptTheme } from '@/features/sales/types';
 
 export type { ReceiptTheme };
 
@@ -49,6 +49,8 @@ export interface ReceiptSettingsInput {
   secondaryColor: string;
   softColor: string;
   bgColor: string;
+  /** "عملة الوصل" — omitted = keep. */
+  currency?: ReceiptCurrency;
   /** Omitted = keep; null = back to the organization logo. */
   logoKey?: string | null;
 }

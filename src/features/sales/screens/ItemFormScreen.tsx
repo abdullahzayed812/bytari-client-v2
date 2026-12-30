@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Image, Pressable, ScrollView, View } from 'react-native';
+import { ActivityIndicator, Image, Pressable, View } from 'react-native';
 
 import { IconButton } from '@/components/actions';
 import {
@@ -14,7 +14,7 @@ import {
 } from '@/components/designKit';
 import { EmptyState, ErrorState, Loading, useToast } from '@/components/feedback';
 import { Input } from '@/components/forms';
-import { Row, SafeAreaScreen } from '@/components/layout';
+import { FormScrollView, Row, SafeAreaScreen } from '@/components/layout';
 import { AppHeader } from '@/components/navigation';
 import { Text } from '@/components/typography';
 import { Routes } from '@/constants/routes';
@@ -28,7 +28,7 @@ import {
 } from '@/features/orgTools/components/DoseProfileEditor';
 import { fieldErrors } from '@/lib';
 import type { PresignProvider } from '@/services/files/types';
-import { pickImage, useMediaUpload } from '@/services/media';
+import { isPermissionError, pickImage, type PickSource, useMediaUpload } from '@/services/media';
 import { useTheme } from '@/theme';
 import { newRequestId } from '@/utils/requestId';
 
@@ -105,6 +105,7 @@ function ItemForm({
 }) {
   const theme = useTheme();
   const { t } = useTranslation('sales');
+  const { t: tc } = useTranslation('common');
   const toast = useToast();
   const field = useFieldStyle('blue');
   const m = useSalesMutations(orgId);
@@ -181,16 +182,26 @@ function ItemForm({
   const err = (k: keyof typeof errors, server?: string) =>
     (submitted ? errors[k] : undefined) ?? (server ? serverErrors[server] : undefined);
 
-  const pick = async () => {
+  /**
+   * "التقاط صورة" / "اختيار من المعرض": the shared picker, then the shared
+   * editor (crop + preview, confirm or cancel), then the presigned upload. The
+   * previous image stays until the new one is uploaded.
+   */
+  const pick = async (source: PickSource) => {
+    const before = preview;
     try {
-      const file = await pickImage({ edit: { aspects: ['1:1', 'free'] } });
+      const file = await pickImage({ source, edit: { aspects: ['1:1', 'free'] } });
       if (!file) return;
       setPreview(file.uri);
       const res = await upload.upload(file);
       if (res) setImageKey(res.storageKey);
-      else setPreview(item?.imageUrl ?? null);
+      else setPreview(before);
     } catch (e) {
-      toast.show({ tone: 'danger', message: salesErrorMessage(e) });
+      setPreview(before);
+      toast.show({
+        tone: isPermissionError(e) ? 'warning' : 'danger',
+        message: isPermissionError(e) ? tc('media.permissionBody') : salesErrorMessage(e),
+      });
     }
   };
 
@@ -252,7 +263,7 @@ function ItemForm({
 
   return (
     <>
-      <ScrollView
+      <FormScrollView
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{
           padding: theme.screenPadding,
@@ -401,7 +412,9 @@ function ItemForm({
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={t('form.addImage')}
-              onPress={() => void pick()}
+              onPress={() => void pick('library')}
+              disabled={upload.status === 'uploading'}
+              testID="item-image"
               style={{
                 width: 76,
                 height: 76,
@@ -415,26 +428,67 @@ function ItemForm({
               }}
             >
               {preview ? (
-                <Image source={{ uri: preview }} style={{ width: 76, height: 76 }} />
+                <>
+                  <Image source={{ uri: preview }} style={{ width: 76, height: 76 }} />
+                  {upload.status === 'uploading' ? (
+                    <View
+                      style={{
+                        position: 'absolute',
+                        top: 0,
+                        left: 0,
+                        right: 0,
+                        bottom: 0,
+                        backgroundColor: '#00000055',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                      }}
+                    >
+                      <ActivityIndicator color="#fff" />
+                    </View>
+                  ) : null}
+                </>
               ) : (
                 <Text style={{ color: INK.muted, fontSize: 11, textAlign: 'center' }}>
                   {t('form.addImage')}
                 </Text>
               )}
             </Pressable>
-            {preview ? (
-              <DesignButton
-                tone="red"
-                variant="soft"
-                icon="trash-outline"
-                label={t('form.removeImage')}
-                onPress={() => {
-                  upload.reset();
-                  setPreview(null);
-                  setImageKey(null);
-                }}
-              />
-            ) : null}
+            <View style={{ flex: 1, rowGap: 8 }}>
+              <Row gap="sm" style={{ flexWrap: 'wrap', rowGap: 8 }}>
+                <DesignButton
+                  tone="teal"
+                  variant="soft"
+                  icon="camera-outline"
+                  label={tc('media.camera')}
+                  onPress={() => void pick('camera')}
+                  disabled={upload.status === 'uploading'}
+                  testID="item-image-camera"
+                />
+                <DesignButton
+                  tone="teal"
+                  variant="soft"
+                  icon="images-outline"
+                  label={tc('media.library')}
+                  onPress={() => void pick('library')}
+                  disabled={upload.status === 'uploading'}
+                  testID="item-image-library"
+                />
+              </Row>
+              {preview ? (
+                <DesignButton
+                  tone="red"
+                  variant="soft"
+                  icon="trash-outline"
+                  label={t('form.removeImage')}
+                  onPress={() => {
+                    upload.reset();
+                    setPreview(null);
+                    setImageKey(null);
+                  }}
+                  disabled={upload.status === 'uploading'}
+                />
+              ) : null}
+            </View>
           </Row>
         </View>
         <Pressable accessibilityRole="button" onPress={() => setMore((v) => !v)}>
@@ -509,7 +563,7 @@ function ItemForm({
           testID="item-save"
           style={{ alignSelf: 'stretch' }}
         />
-      </ScrollView>
+      </FormScrollView>
       <BarcodeScannerModal
         visible={scanning}
         onClose={() => setScanning(false)}

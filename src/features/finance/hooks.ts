@@ -222,6 +222,49 @@ export function useFinanceMutations(organizationId: string) {
 }
 
 /** The dashboard "التنبيهات" tile badge (same query as the alerts strip). */
+/** The dashboard badge: the caller's UNREAD alerts (all of them on an older server). */
 export function useFinanceAlertsTotal(organizationId: string, enabled: boolean): number {
-  return useFinanceAlerts(organizationId, enabled).data?.total ?? 0;
+  const data = useFinanceAlerts(organizationId, enabled).data;
+  return data?.unread ?? data?.total ?? 0;
+}
+
+const ALERT_GROUPS = ['stock', 'clientDues', 'supplierDues', 'dates'] as const;
+
+/** `data` with these alert keys (all when `keys` is null) shown as read. */
+function withRead(data: FinanceAlerts, keys: Set<string> | null): FinanceAlerts {
+  const next: FinanceAlerts = { ...data };
+  let unread = 0;
+  for (const g of ALERT_GROUPS) {
+    const list = data[g];
+    if (!list) continue;
+    next[g] = list.map((a) =>
+      a.key && (keys === null || keys.has(a.key)) ? { ...a, read: true } : a,
+    );
+    unread += next[g]!.filter((a) => !a.read).length;
+  }
+  next.unread = unread;
+  return next;
+}
+
+/**
+ * "تحديد كمقروء" / "تحديد الكل كمقروء": the list and the dashboard badge
+ * update at once (optimistic), then take the server's answer; a failure
+ * restores the previous state.
+ */
+export function useMarkAlertsRead(organizationId: string) {
+  const qc = useQueryClient();
+  const key = financeKeys.alerts(organizationId);
+  return useMutation<FinanceAlerts, ApiError, string[] | undefined, { prev?: FinanceAlerts }>({
+    mutationFn: (keys) => financeApi.markAlertsRead(organizationId, keys),
+    onMutate: async (keys) => {
+      await qc.cancelQueries({ queryKey: key });
+      const prev = qc.getQueryData<FinanceAlerts>(key);
+      if (prev) qc.setQueryData(key, withRead(prev, keys ? new Set(keys) : null));
+      return { prev };
+    },
+    onError: (_e, _keys, ctx) => {
+      if (ctx?.prev) qc.setQueryData(key, ctx.prev);
+    },
+    onSuccess: (fresh) => qc.setQueryData(key, fresh),
+  });
 }

@@ -1,13 +1,13 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Button } from '@/components/actions';
 import { Chip } from '@/components/content';
 import { Alert, useToast } from '@/components/feedback';
 import { Input, SegmentedControl } from '@/components/forms';
-import { Row } from '@/components/layout';
+import { FormScrollView, Row } from '@/components/layout';
 import { BottomSheet } from '@/components/overlays';
 import { Caption } from '@/components/typography';
 import { Routes } from '@/constants/routes';
@@ -153,7 +153,8 @@ export function CustomerFormSheet({
       onClose={onClose}
       title={customer ? t('customers.form.editTitle') : t('customers.form.createTitle')}
     >
-      <ScrollView
+      <FormScrollView
+        avoidKeyboard={false}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ rowGap: theme.spacing.md }}
       >
@@ -285,7 +286,7 @@ export function CustomerFormSheet({
             />
           </>
         )}
-      </ScrollView>
+      </FormScrollView>
     </BottomSheet>
   );
 }

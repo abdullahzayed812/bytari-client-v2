@@ -114,6 +114,15 @@ export const salesApi = {
     apiClient.get<Receipt>(`${sales(organizationId)}/receipts/${receiptId}`),
   createReceipt: (organizationId: string, input: CreateReceiptInput) =>
     apiClient.post<Receipt>(`${sales(organizationId)}/receipts`, input),
+  /** "تعديل الوصل": void + a corrected receipt (returns the corrected one). */
+  reissueReceipt: (
+    organizationId: string,
+    receiptId: string,
+    input: CreateReceiptInput & { reason: string },
+  ) => apiClient.post<Receipt>(`${sales(organizationId)}/receipts/${receiptId}/reissue`, input),
+  /** "حذف الوصل": void (the receipt stays, marked). */
+  voidReceipt: (organizationId: string, receiptId: string, input: { reason: string }) =>
+    apiClient.post<Receipt>(`${sales(organizationId)}/receipts/${receiptId}/void`, input),
   createReturn: (organizationId: string, receiptId: string, input: CreateReturnInput) =>
     apiClient.post<Receipt>(`${sales(organizationId)}/receipts/${receiptId}/returns`, input),
   returns: (organizationId: string, p: { search?: string; page: number; pageSize: number }) =>

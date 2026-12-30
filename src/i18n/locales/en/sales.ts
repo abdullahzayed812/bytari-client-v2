@@ -3,6 +3,9 @@ import type { TranslationResources } from '../ar';
 /** English — mirrors `ar/sales.ts`. */
 const sales: TranslationResources['sales'] = {
   money: 'IQD {{amount}}',
+  moneyUsd: '$ {{amount}}',
+  moneyNone: '{{amount}}',
+  currencyUnit: { IQD: 'IQD', USD: '$' },
   noAccess: 'You do not have permission for this section.',
   /** "بيع" on a breeder / field / customer card — the new receipt with that client chosen. */
   sell: {
@@ -115,6 +118,9 @@ const sales: TranslationResources['sales'] = {
       SALE: 'Sale · receipt #{{no}}',
       SALE_RETURN: 'Return · receipt #{{no}}',
       CORRECTION: 'Quantity correction',
+      PURCHASE: 'Purchase',
+      PURCHASE_RETURN: 'Purchase return',
+      SALE_VOID: 'Voided · receipt #{{no}}',
     },
     balanceAfter: 'Balance after: {{count}}',
   },
@@ -171,6 +177,24 @@ const sales: TranslationResources['sales'] = {
     paidTooMuch: 'Paid is more than the total',
     removeLine: 'Remove line',
     clinicTypes: 'Breeder or field',
+    totalBare: 'Total',
+    paidBare: 'Paid',
+    unnamedCash: 'Cash sale without a breeder or field',
+    unnamedName: 'Customer name (optional)',
+    unnamedNamePlaceholder: 'A name to show on the receipt',
+    unnamedHint: 'No account behind this receipt: full cash payment only.',
+    pickFromResults: 'Pick the name from the search results or tap “No name”',
+    editTitle: 'Edit receipt #{{no}}',
+    editIntro:
+      'Receipt #{{no}} will be voided and a corrected receipt issued under a new number. Its items go back to stock and what was already paid counts toward the new receipt.',
+    editReason: 'Reason for the edit',
+    editSave: 'Save the edit and issue the receipt',
+    edited: 'Receipt edited — receipt #{{no}} issued',
+    needReason: 'Write the reason for the edit',
+    deleteLine: 'Remove',
+    manualPlaceholder: 'Item or service name',
+    cost: 'Cost: {{amount}}',
+    batchSub: 'Batch: {{batch}} · {{expiry}}',
   },
   receipts: {
     title: 'Receipts',
@@ -186,6 +210,7 @@ const sales: TranslationResources['sales'] = {
     returned: 'Returned {{amount}}',
     withDebt: 'With debt',
     all: 'All',
+    voided: 'Voided',
   },
   receipt: {
     title: 'Receipt preview',
@@ -198,6 +223,20 @@ const sales: TranslationResources['sales'] = {
     returnsHead: 'Returns on this receipt',
     by: 'By {{name}}',
     services: 'Veterinary services',
+    edit: 'Edit receipt',
+    delete: 'Delete receipt',
+    deleteTitle: 'Delete receipt #{{no}}?',
+    deleteBody:
+      'The receipt is voided and stays in the history marked “Voided”. Items not returned go back to stock, the remaining debt is credited to the client, and what was paid is recorded as refunded. This cannot be undone.',
+    deleteReason: 'Reason for deleting',
+    deleteConfirm: 'Delete receipt',
+    deleted: 'Receipt #{{no}} deleted',
+    voidedBanner: 'Voided receipt — {{date}} by {{name}}',
+    voidedReason: 'Reason: {{reason}}',
+    voidedAmounts: 'Debt credited {{credit}} · refunded {{refund}}',
+    replacedBy: 'Replaced by receipt #{{no}}',
+    replaces: 'Corrects receipt #{{no}}',
+    editBlockedReturns: 'A receipt with returns cannot be edited; delete it and issue a new one.',
   },
   returnForm: {
     title: 'Sale return',
@@ -271,6 +310,9 @@ const sales: TranslationResources['sales'] = {
     SALE_RETURN_EXCEEDS: 'The returned quantity is more than can be returned.',
     CLIENT_ACCOUNT_ENTRY_SOURCED:
       'This entry comes from a sales receipt — record a return instead of reversing it.',
+    SALE_RECEIPT_VOIDED: 'This receipt is already voided.',
+    SALE_RECEIPT_HAS_RETURNS:
+      'A receipt with returns cannot be edited; delete it and issue a new one.',
   },
 };
 

@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Modal, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { ChatKeyboardView } from '@/components/layout/ChatKeyboardView';
 import { Text } from '@/components/typography';
 import { useTheme } from '@/theme';
 
@@ -40,7 +41,8 @@ export function BottomSheet({ visible, onClose, title, titleColor, children }: B
        * capped at 90% of the screen so long content scrolls instead of
        * overflowing off-screen.
        */}
-      <View style={{ flex: 1, justifyContent: 'flex-end' }}>
+      {/* Lifted above the software keyboard (Android 16 edge-to-edge / iOS). */}
+      <ChatKeyboardView style={{ justifyContent: 'flex-end' }}>
         <Pressable
           accessibilityLabel="Dismiss"
           onPress={onClose}
@@ -84,7 +86,7 @@ export function BottomSheet({ visible, onClose, title, titleColor, children }: B
           ) : null}
           {children}
         </View>
-      </View>
+      </ChatKeyboardView>
     </Modal>
   );
 }

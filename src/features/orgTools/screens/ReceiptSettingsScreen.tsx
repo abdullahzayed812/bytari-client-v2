@@ -1,7 +1,7 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Image, Pressable, ScrollView, View } from 'react-native';
+import { Image, Pressable, View } from 'react-native';
 
 import {
   DesignButton,
@@ -13,18 +13,21 @@ import {
 } from '@/components/designKit';
 import { EmptyState, ErrorState, Loading, useToast } from '@/components/feedback';
 import { Input } from '@/components/forms';
-import { Row, SafeAreaScreen } from '@/components/layout';
+import { FormScrollView, Row, SafeAreaScreen } from '@/components/layout';
 import { AppHeader } from '@/components/navigation';
 import { Text } from '@/components/typography';
 import {
   PaperBalance,
+  PaperBalances,
   PaperFrame,
   PaperHeader,
   PaperMeta,
+  PaperMetaBox,
   PaperSign,
   PaperTable,
   PaperTotal,
 } from '@/features/sales/components/Paper';
+import type { ReceiptCurrency } from '@/features/sales/types';
 import { usePaperOrg } from '@/features/sales/usePaperOrg';
 import { businessToday } from '@/lib/businessDate';
 import type { PresignProvider } from '@/services/files/types';
@@ -76,6 +79,7 @@ export const RECEIPT_PRESETS: Record<Exclude<ReceiptTemplate, 'CUSTOM'>, Colors>
 const PRESET_KEYS = Object.keys(RECEIPT_PRESETS) as (keyof typeof RECEIPT_PRESETS)[];
 const COLOR_KEYS: (keyof Colors)[] = ['lineColor', 'secondaryColor', 'softColor', 'bgColor'];
 const HEX = /^#[0-9a-fA-F]{6}$/;
+const CURRENCIES: ReceiptCurrency[] = ['IQD', 'USD', 'NONE'];
 
 /** The preset whose four colours are exactly these (else CUSTOM) — `receiptPreviewRender`. */
 export function templateOf(c: Colors): ReceiptTemplate {
@@ -141,6 +145,7 @@ function Editor({ orgId, saved }: { orgId: string; saved: ReceiptTheme }) {
     softColor: saved.softColor,
     bgColor: saved.bgColor,
   });
+  const [currency, setCurrency] = useState<ReceiptCurrency>(saved.currency ?? 'IQD');
   /** `undefined` = unchanged; `null` = back to the org logo; a key = a new upload. */
   const [logoKey, setLogoKey] = useState<string | null | undefined>(undefined);
   const [logoPreview, setLogoPreview] = useState<string | null>(
@@ -195,6 +200,7 @@ function Editor({ orgId, saved }: { orgId: string; saved: ReceiptTheme }) {
         secondaryColor: colors.secondaryColor.trim(),
         softColor: colors.softColor.trim(),
         bgColor: colors.bgColor.trim(),
+        currency,
         ...(logoKey !== undefined ? { logoKey } : {}),
       },
       {
@@ -208,7 +214,7 @@ function Editor({ orgId, saved }: { orgId: string; saved: ReceiptTheme }) {
   };
 
   return (
-    <ScrollView
+    <FormScrollView
       keyboardShouldPersistTaps="handled"
       contentContainerStyle={{
         padding: theme.screenPadding,
@@ -307,6 +313,42 @@ function Editor({ orgId, saved }: { orgId: string; saved: ReceiptTheme }) {
         );
       })}
 
+      <SectionTitle>{t('receipt.currency')}</SectionTitle>
+      <Row gap="sm" style={{ flexWrap: 'wrap', rowGap: 8 }}>
+        {CURRENCIES.map((c) => {
+          const chosen = currency === c;
+          return (
+            <Pressable
+              key={c}
+              testID={`receipt-currency-${c}`}
+              accessibilityRole="radio"
+              accessibilityState={{ selected: chosen }}
+              onPress={() => setCurrency(c)}
+              style={{
+                flexGrow: 1,
+                flexBasis: '30%',
+                minHeight: 40,
+                borderRadius: 10,
+                borderWidth: 1,
+                paddingHorizontal: 8,
+                alignItems: 'center',
+                justifyContent: 'center',
+                borderColor: chosen ? '#a9d6be' : INK.line,
+                backgroundColor: chosen ? '#e4f4eb' : '#fff',
+              }}
+            >
+              <Text
+                weight={chosen ? 'bold' : 'regular'}
+                style={{ color: chosen ? '#087861' : INK.ink, fontSize: 12, textAlign: 'center' }}
+              >
+                {t(`receipt.currencies.${c}`)}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </Row>
+      <Text style={{ color: INK.muted, fontSize: 11 }}>{t('receipt.currencyNote')}</Text>
+
       <SectionTitle>{t('receipt.logo')}</SectionTitle>
       <Row gap="md" style={{ alignItems: 'center' }}>
         <Pressable
@@ -356,13 +398,13 @@ function Editor({ orgId, saved }: { orgId: string; saved: ReceiptTheme }) {
       <View testID="receipt-preview">
         <PaperFrame theme={previewTheme}>
           <PaperHeader org={paperOrg} />
-          <Row gap="sm" style={{ flexWrap: 'wrap' }}>
+          <PaperMetaBox>
             <PaperMeta label={tSales('sale.receiptNo')}>125</PaperMeta>
             <PaperMeta label={tSales('sale.date')}>{formatDate(businessToday())}</PaperMeta>
             <PaperMeta label={tSales('sale.customer')} wide>
               {t('receipt.sampleCustomer')}
             </PaperMeta>
-          </Row>
+          </PaperMetaBox>
           <PaperTable
             lines={[
               {
@@ -375,11 +417,11 @@ function Editor({ orgId, saved }: { orgId: string; saved: ReceiptTheme }) {
             ]}
             minRows={2}
           />
-          <PaperTotal amount="50000" />
-          <Row gap="sm" style={{ flexWrap: 'wrap' }}>
+          <PaperTotal amount="50000" currency={currency} />
+          <PaperBalances>
             <PaperBalance label={tSales('receipt.paidAtSale')} value="30,000" />
             <PaperBalance label={tSales('receipt.remainingAtSale')} value="20,000" />
-          </Row>
+          </PaperBalances>
           <PaperSign />
         </PaperFrame>
       </View>
@@ -394,6 +436,6 @@ function Editor({ orgId, saved }: { orgId: string; saved: ReceiptTheme }) {
         testID="receipt-save"
         style={{ alignSelf: 'stretch' }}
       />
-    </ScrollView>
+    </FormScrollView>
   );
 }
