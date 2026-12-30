@@ -337,6 +337,7 @@ export function ClinicSearch({
 
       <AnimalCodeScannerModal
         visible={scanning}
+        title={t('search.scan')}
         onClose={() => setScanning(false)}
         onScanned={(scanned) => {
           setScanning(false);

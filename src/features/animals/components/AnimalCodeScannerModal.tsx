@@ -14,10 +14,13 @@ export function AnimalCodeScannerModal({
   visible,
   onClose,
   onScanned,
+  title,
 }: {
   visible: boolean;
   onClose: () => void;
   onScanned: (code: string) => void;
+  /** Header text; defaults to the pet-ID scanner title. */
+  title?: string;
 }) {
   const { t } = useTranslation('orgAnimals');
   const handled = useRef(false);
@@ -39,7 +42,7 @@ export function AnimalCodeScannerModal({
         handled.current = false;
         onClose();
       }}
-      title={t('scanner.title')}
+      title={title ?? t('scanner.title')}
     >
       <ScannerCamera
         active={visible}
