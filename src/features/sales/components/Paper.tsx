@@ -4,6 +4,7 @@ import { Image, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-n
 
 import { Row } from '@/components/layout';
 import { Text } from '@/components/typography';
+import { physicalRow } from '@/lib/rtl';
 import { useTheme } from '@/theme';
 
 import { groupDigits, useAmountLabels, useSalesMoney } from '../money';
@@ -90,13 +91,22 @@ export function PaperFrame({
   );
 }
 
-/** `.paper-head`: the soft band with the logo, the name and "للخدمات البيطرية". */
+/**
+ * `.paper-head`: the soft band with the name and "للخدمات البيطرية" on the
+ * physical left and the logo on the physical right, in both directions.
+ */
 export function PaperHeader({ org }: { org: PaperOrg }) {
   const { t } = useTranslation('sales');
   const { colors: P, logoUrl: themeLogo } = usePaper();
   const logo = themeLogo ?? org.logoUrl;
   return (
-    <Row gap="md" style={[styles.head, { backgroundColor: P.soft, borderColor: P.accent }]}>
+    <Row
+      gap="md"
+      style={[
+        styles.head,
+        { flexDirection: physicalRow(), backgroundColor: P.soft, borderColor: P.accent },
+      ]}
+    >
       <View style={{ flex: 1, rowGap: 2, alignItems: 'center' }}>
         <Text
           weight="bold"
@@ -117,7 +127,7 @@ export function PaperHeader({ org }: { org: PaperOrg }) {
           <Text style={{ color: P.ink, fontSize: 11, textAlign: 'center' }}>{org.phone}</Text>
         ) : null}
       </View>
-      <View style={[styles.logo, { borderColor: P.accent }]}>
+      <View testID="paper-logo" style={[styles.logo, { borderColor: P.accent }]}>
         {logo ? (
           <Image source={{ uri: logo }} style={{ width: 47, height: 47 }} resizeMode="cover" />
         ) : (

@@ -471,8 +471,11 @@ function SaleForm({
   // reach however many items match. Rows have a fixed height so three always
   // fit. The list is not capped: the next page loads as the box nears its end.
   const results = sellable.items;
-  // Three text lines in Cairo (with its glyph padding) need ~76px.
-  const PICK_ROW = POS_PICK_ROW;
+  // Three text lines in Cairo (with its glyph padding) need ~76px; when purchase
+  // prices are shown, the price has a line of its own, never sharing the batch's.
+  const PICK_ROW = results.some((i) => i.purchasePrice != null)
+    ? POS_PICK_ROW + POS_PICK_LINE
+    : POS_PICK_ROW;
   const PICK_GAP = 6;
   const PICK_VISIBLE = 3;
   const pickScrolls = results.length > PICK_VISIBLE;
@@ -577,7 +580,7 @@ function SaleForm({
                   accessibilityRole="button"
                   accessibilityLabel={i.name}
                   onPress={() => addItem(i)}
-                  style={pos.product}
+                  style={[pos.product, { height: PICK_ROW }]}
                 >
                   {/* The material's image (or its type icon). */}
                   <View style={pos.thumb}>
@@ -599,22 +602,28 @@ function SaleForm({
                     <Text style={{ color: POS.sub, fontSize: 11 }} numberOfLines={1}>
                       {`${t('items.available', { count: stock })} · ${money(i.salePrice)}`}
                     </Text>
-                    <Text style={{ color: POS.sub, fontSize: 11 }} numberOfLines={1}>
-                      {[
-                        first
-                          ? t('sale.batchSub', {
-                              batch: first.batchNo ?? '—',
-                              expiry: first.expiryDate ? formatDate(first.expiryDate) : '—',
-                            })
-                          : null,
-                        // Purchase price — only sent to members with inventory.cost.read.
-                        i.purchasePrice != null
-                          ? t('items.cost', { amount: money(i.purchasePrice) })
-                          : null,
-                      ]
-                        .filter(Boolean)
-                        .join(' · ')}
-                    </Text>
+                    {first ? (
+                      <Text
+                        testID={`sale-pick-batch-${i.id}`}
+                        style={{ color: POS.sub, fontSize: 11 }}
+                        numberOfLines={1}
+                      >
+                        {t('sale.batchSub', {
+                          batch: first.batchNo ?? '—',
+                          expiry: first.expiryDate ? formatDate(first.expiryDate) : '—',
+                        })}
+                      </Text>
+                    ) : null}
+                    {/* Purchase price — only sent to members with inventory.cost.read. */}
+                    {i.purchasePrice != null ? (
+                      <Text
+                        testID={`sale-pick-cost-${i.id}`}
+                        style={{ color: POS.sub, fontSize: 11 }}
+                        numberOfLines={1}
+                      >
+                        {t('items.cost', { amount: money(i.purchasePrice) })}
+                      </Text>
+                    ) : null}
                   </View>
                   <Row gap="xs" style={{ alignItems: 'center' }}>
                     <Pressable
@@ -1075,6 +1084,8 @@ function LineRow({
 }
 
 const POS_PICK_ROW = 84;
+/** One more text line in a picker row. */
+const POS_PICK_LINE = 26;
 
 const pos = {
   search: {
@@ -1102,7 +1113,6 @@ const pos = {
     alignItems: 'center' as const,
     columnGap: 9,
     paddingHorizontal: 10,
-    height: POS_PICK_ROW,
     borderBottomWidth: 1,
     borderBottomColor: POS.line,
   },

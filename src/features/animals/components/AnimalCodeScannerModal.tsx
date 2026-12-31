@@ -19,7 +19,7 @@ export function AnimalCodeScannerModal({
   visible: boolean;
   onClose: () => void;
   onScanned: (code: string) => void;
-  /** Header text; defaults to the pet-ID scanner title. */
+  /** Header text; defaults to the generic "مسح الباركود". */
   title?: string;
 }) {
   const { t } = useTranslation('orgAnimals');

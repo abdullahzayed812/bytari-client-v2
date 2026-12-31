@@ -11,6 +11,7 @@ import { resetRouterMock, routerMock, setSearchParams } from '@/test-utils/route
 
 import { financeApi } from '../api';
 import { periodRange } from '../period';
+import { AlertsStrip } from '../components/AlertsStrip';
 import AlertsScreen from '../screens/AlertsScreen';
 import ExpensesScreen from '../screens/ExpensesScreen';
 import NewPurchaseScreen from '../screens/NewPurchaseScreen';
@@ -345,5 +346,50 @@ describe('AlertsScreen', () => {
       expect(screen.getByTestId('alerts-unread')).toHaveTextContent('كل التنبيهات مقروءة'),
     );
     expect(mark).toHaveBeenLastCalledWith('o1', undefined);
+  });
+
+  it('the dashboard strip counts unread alerts, not all of them', async () => {
+    const base = await alerts.getMockImplementation()!('o1');
+    alerts.mockReset().mockResolvedValue({ ...base, unread: 1 });
+    const { unmount } = renderWithProviders(<AlertsStrip organizationId="o1" />);
+    await waitFor(() =>
+      expect(screen.getByTestId('finance-alerts-strip')).toHaveTextContent(/لديك 1 /),
+    );
+    unmount();
+    alerts.mockReset().mockResolvedValue({ ...base, unread: 0 });
+    renderWithProviders(<AlertsStrip organizationId="o1" />);
+    await waitFor(() =>
+      expect(screen.getByTestId('finance-alerts-strip')).toHaveTextContent(/كل التنبيهات مقروءة/),
+    );
+  });
+
+  it('two quick marks: the first answer never brings the older count back', async () => {
+    const base = await alerts.getMockImplementation()!('o1');
+    const state = (stockRead: boolean, dueRead: boolean) => ({
+      ...base,
+      unread: Number(!stockRead) + Number(!dueRead),
+      stock: base.stock.map((a) => ({ ...a, key: 'STOCK:i1', read: stockRead })),
+      clientDues: base.clientDues.map((a) => ({ ...a, key: 'CLIENT_DUE:r1', read: dueRead })),
+    });
+    alerts.mockReset().mockResolvedValue(state(false, false));
+    const answers: ((v: unknown) => void)[] = [];
+    const mark = jest
+      .spyOn(financeApi, 'markAlertsRead')
+      .mockReset()
+      .mockImplementation(() => new Promise((r) => answers.push(r)) as never);
+    renderWithProviders(<AlertsScreen />);
+    await waitFor(() => expect(screen.getByTestId('alert-read-STOCK:i1')).toBeOnTheScreen());
+    fireEvent.press(screen.getByTestId('alert-read-STOCK:i1'));
+    fireEvent.press(screen.getByTestId('alert-read-CLIENT_DUE:r1'));
+    const allRead = () =>
+      expect(screen.getByTestId('alerts-unread')).toHaveTextContent('كل التنبيهات مقروءة');
+    await waitFor(allRead);
+    // Saved one at a time.
+    expect(mark).toHaveBeenCalledTimes(1);
+    answers[0]!(state(true, false));
+    await waitFor(() => expect(mark).toHaveBeenCalledTimes(2));
+    allRead();
+    answers[1]!(state(true, true));
+    await waitFor(allRead);
   });
 });

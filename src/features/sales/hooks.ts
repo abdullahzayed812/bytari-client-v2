@@ -8,6 +8,7 @@ import {
 import { useMemo } from 'react';
 
 import { clientAccountKeys } from '@/features/clientAccounts/api/queryKeys';
+import { financeKeys } from '@/features/finance/api/queryKeys';
 import type { ApiError } from '@/services/api';
 
 import { mySalesApi, salesApi, salesKeys } from './api';
@@ -177,6 +178,8 @@ export function useSalesMutations(organizationId: string) {
   const qc = useQueryClient();
   const done = () => {
     void qc.invalidateQueries({ queryKey: salesKeys.org(organizationId) });
+    // Stock and dues decide which alerts are raised (the dashboard badge).
+    void qc.invalidateQueries({ queryKey: financeKeys.alerts(organizationId) });
     void qc.invalidateQueries({ queryKey: clientAccountKeys.org(organizationId) });
   };
   const createItem = useMutation<InventoryItemDetail, ApiError, CreateItemInput>({

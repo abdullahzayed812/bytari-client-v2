@@ -310,6 +310,10 @@ describe('NewSaleScreen — the paper receipt', () => {
     // Purchase price only when the server sent it (inventory.cost.read).
     expect(screen.getByTestId('sale-pick-i1')).toHaveTextContent(/الشراء 9,000/);
     expect(screen.getByTestId('sale-pick-i2')).not.toHaveTextContent(/الشراء/);
+    // The batch and the purchase price are separate lines in a taller row.
+    expect(screen.getByTestId('sale-pick-batch-i1')).not.toHaveTextContent(/الشراء/);
+    expect(screen.getByTestId('sale-pick-cost-i1')).toHaveTextContent(/^الشراء 9,000/);
+    expect(screen.getByTestId('sale-pick-i1')).toHaveStyle({ height: 110 });
     const box = screen.getByTestId('sale-pick-list');
     expect(box.props.style).toEqual(expect.objectContaining({ maxHeight: expect.any(Number) }));
     // Picking still totals by the sale price, not the cost.

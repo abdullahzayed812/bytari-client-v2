@@ -5,7 +5,9 @@ import {
   useQueryClient,
   type InfiniteData,
 } from '@tanstack/react-query';
-import { useMemo } from 'react';
+import { useFocusEffect } from 'expo-router';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { AppState } from 'react-native';
 
 import { clientAccountKeys } from '@/features/clientAccounts/api/queryKeys';
 import { salesKeys } from '@/features/sales/api/queryKeys';
@@ -221,11 +223,37 @@ export function useFinanceMutations(organizationId: string) {
   };
 }
 
-/** The dashboard "التنبيهات" tile badge (same query as the alerts strip). */
-/** The dashboard badge: the caller's UNREAD alerts (all of them on an older server). */
+/** The caller's UNREAD alerts (all of them on an older server). */
+export const unreadAlerts = (data?: FinanceAlerts): number => data?.unread ?? data?.total ?? 0;
+
+const markReadKey = (organizationId: string) => ['finance', 'alerts-read', organizationId] as const;
+
+/**
+ * The dashboard "التنبيهات" badge (same query as the alerts strip). The
+ * dashboard stays mounted under the pages opened from it, so the count is read
+ * again when it regains focus or the app returns to the foreground — except
+ * while a read mark is being saved: its own answer brings the fresh count.
+ */
 export function useFinanceAlertsTotal(organizationId: string, enabled: boolean): number {
-  const data = useFinanceAlerts(organizationId, enabled).data;
-  return data?.unread ?? data?.total ?? 0;
+  const qc = useQueryClient();
+  const refresh = useCallback(() => {
+    if (!enabled || qc.isMutating({ mutationKey: markReadKey(organizationId) }) > 0) return;
+    void qc.invalidateQueries({ queryKey: financeKeys.alerts(organizationId) });
+  }, [qc, organizationId, enabled]);
+  const focusedOnce = useRef(false);
+  useFocusEffect(
+    useCallback(() => {
+      if (focusedOnce.current) refresh();
+      focusedOnce.current = true;
+    }, [refresh]),
+  );
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (next) => {
+      if (next === 'active') refresh();
+    });
+    return () => sub.remove();
+  }, [refresh]);
+  return unreadAlerts(useFinanceAlerts(organizationId, enabled).data);
 }
 
 const ALERT_GROUPS = ['stock', 'clientDues', 'supplierDues', 'dates'] as const;
@@ -249,12 +277,17 @@ function withRead(data: FinanceAlerts, keys: Set<string> | null): FinanceAlerts 
 /**
  * "تحديد كمقروء" / "تحديد الكل كمقروء": the list and the dashboard badge
  * update at once (optimistic), then take the server's answer; a failure
- * restores the previous state.
+ * restores the previous state. Marks are saved one at a time (`scope`) and only
+ * the last answer is taken, so quick taps never bring an older count back.
  */
 export function useMarkAlertsRead(organizationId: string) {
   const qc = useQueryClient();
   const key = financeKeys.alerts(organizationId);
+  const mutationKey = markReadKey(organizationId);
+  const isLast = () => qc.isMutating({ mutationKey }) <= 1;
   return useMutation<FinanceAlerts, ApiError, string[] | undefined, { prev?: FinanceAlerts }>({
+    mutationKey,
+    scope: { id: mutationKey.join(':') },
     mutationFn: (keys) => financeApi.markAlertsRead(organizationId, keys),
     onMutate: async (keys) => {
       await qc.cancelQueries({ queryKey: key });
@@ -263,8 +296,12 @@ export function useMarkAlertsRead(organizationId: string) {
       return { prev };
     },
     onError: (_e, _keys, ctx) => {
+      if (!isLast()) return;
       if (ctx?.prev) qc.setQueryData(key, ctx.prev);
+      void qc.invalidateQueries({ queryKey: key });
     },
-    onSuccess: (fresh) => qc.setQueryData(key, fresh),
+    onSuccess: (fresh) => {
+      if (isLast()) qc.setQueryData(key, fresh);
+    },
   });
 }
